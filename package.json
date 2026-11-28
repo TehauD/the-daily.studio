@@ -21,6 +21,7 @@
     "build:check": "node scripts/build.mjs --check",
     "build:site": "node scripts/assemble.mjs",
     "verify:site": "node scripts/verify-site.mjs && node scripts/audit.mjs",
+    "verify:privacy": "node scripts/verify-privacy.mjs",
     "audit": "node scripts/audit.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node test/smoke.cjs",

@@ -17,7 +17,8 @@ const THIRD = new Set(['cdn.jsdelivr.net', 'storage.googleapis.com']);
 const OWN = /^\/(index\.html|sw\.js|manifest\.webmanifest|icons\/[\w.-]+|samples\/manifest\.json|favicon\.ico|fonts\/[\w-]+\.woff2|rooms\/[a-z]+\.[0-9a-f]{8}\.js|)$/;      /* 2.40: the site's two font files and its rooms, from this site */
 
 suite('e2e-privacy', async t => {
-  const { ok, wait, poll, BASE } = t, home = new URL(BASE).origin;
+  const { ok: ok0, wait, poll, BASE } = t, home = new URL(BASE).origin;
+  let total = 0, failed = 0; const ok = (c, m) => { total++; if (!c) failed++; return ok0(c, m); };      /* counted here so a green run can be recorded (RECORD_VERIFICATION=1, npm run verify:privacy) */
   /** log every request the browser makes for this context (pages, workers, the service worker) and refuse anything that is not this site */
   const watch = async p => {
     const own = [], off = [];
@@ -169,5 +170,13 @@ suite('e2e-privacy', async t => {
     await p.click('#mpAskNo'); await wait(1500);
     ok(await p.evaluate(() => window.__daily.CAM.track === 'motion') && net.off.length === 0, '“Not now” falls back to motion mode, fully offline');
     await p.ctx.close();
+  }
+  /* a result is recorded only when every check above passed and the page reported no error */
+  if (process.env.RECORD_VERIFICATION === '1') {
+    if (failed === 0 && t.errs.length === 0) {
+      const { recordVerification } = await import('../scripts/privacy-block.mjs'), pkg = JSON.parse(t.fs.readFileSync(t.path.join(__dirname, '..', 'package.json'), 'utf8'));
+      const v = recordVerification(t.path.join(__dirname, '..'), { version: pkg.version, checks: total, browser: t.engine === 'chromium' ? 'Chromium' : t.engine });
+      console.log('recorded: version ' + v.version + ', ' + v.checks + ' checks, ' + v.date);
+    } else console.log('not recorded: ' + failed + ' check(s) failed, ' + t.errs.length + ' error(s)');
   }
 });

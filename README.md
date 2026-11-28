@@ -493,7 +493,8 @@ Code: **[MIT License](LICENSE)**, © 2026 Tehau DeBarthe. You may use, copy, cha
 
 * **About me and credits** are inside the app under *Help & shortcuts*. Maker: [Tehau](https://the-daily.studio/guide/about/) (Tehau DeBarthe) · [GitHub](https://github.com/TehauD) · [LinkedIn](https://www.linkedin.com/in/tehau/) · [Instagram](https://www.instagram.com/tehaud/). A sibling project, [The Daily](https://journal.the-daily.studio/), a developer journal in the same spirit, is hosted at its own address, `journal.the-daily.studio` (source: [TehauD/daily](https://github.com/TehauD/daily)).
 * **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**: optional hand tracking uses [MediaPipe Tasks Vision](https://developers.google.com/mediapipe) (Apache-2.0), loaded from a CDN only after you agree to a one-time download. Techniques: YIN pitch estimation (de Cheveigné and Kawahara, 2002), harmonic / percussive separation by median filtering (Fitzgerald, 2010), Karplus–Strong synthesis (1983).
-* **[PRIVACY.md](PRIVACY.md)**: what is processed on your device, what can travel over the network and when, and what is kept.
+* **[PRIVACY.md](PRIVACY.md)**: what is processed on your device, what can travel over the network and when, and what is kept; with the version it was last verified against.
+* **[TERMS.md](TERMS.md)**, **[COMMUNITY.md](COMMUNITY.md)** and **[SECURITY.md](SECURITY.md)**: the terms of use, the community and sharing policy (Drops, reports, copyright complaints), and who to contact. All of them, with the licences, are at [the-daily.studio/legal/](https://the-daily.studio/legal/); the notes for the maintainer are in [docs/LEGAL_SETUP.md](docs/LEGAL_SETUP.md).
 * **[docs/LICENSING.md](docs/LICENSING.md)**: the licence and provenance register: every shipped file, font, dependency, model and downloadable output, and what is still open.
 * Developed with AI assistance (Claude, Anthropic) under the author’s direction.
 

@@ -5,7 +5,8 @@
 - [ ] The real-hardware pass in [HARDWARE_CHECKLIST.md](HARDWARE_CHECKLIST.md) (about 45 minutes: real interface and microphone, kill switch, camera models, MIDI, an iPhone with Add to Home Screen) done on the live site, and the other checks in [TESTING.md](TESTING.md).
 - [ ] `npm run shots` run, and `git diff docs/screenshots` looked at: the pictures in the README match the release.
 - [ ] **Sample track rights.** No music is bundled. If you add a file to `samples/`, record its licence in `samples/LICENSE.md` and, if it came from an AI music service, confirm that service's terms allow public redistribution.
-- [ ] Read `THIRD_PARTY_NOTICES.md`, `PRIVACY.md` and `TERMS.md` once; they should match what you intend. `docs/LICENSING.md` must say it was audited for this version (`npm run audit` fails otherwise); read its *Open items*.
+- [ ] **Re-verify the privacy claim for this version:** `npm run build:site && npm run verify:privacy` (records `docs/verification.json` and the table in PRIVACY.md only if every check passes; `npm run audit` fails until it matches the version). Commit the two files it changes. See [LEGAL_SETUP.md](LEGAL_SETUP.md).
+- [ ] Read `THIRD_PARTY_NOTICES.md`, `PRIVACY.md`, `TERMS.md`, `COMMUNITY.md` and `SECURITY.md` once; they should match what you intend. `docs/LICENSING.md` must say it was audited for this version (`npm run audit` fails otherwise); read its *Open items*.
 - [ ] Walk the guided tour on a computer (✦ Simple and Full Rig) and on a phone: every card should read true for this release (`test/e2e-tour.cjs` checks the targets, not the words).
 - [ ] Look over [GAPS.md](GAPS.md): move what this release closed, and add what it opened.
 - [ ] Optional: delete the "Made with AI assistance" line in `src/parts/28-about.js` if you would rather not state it.
