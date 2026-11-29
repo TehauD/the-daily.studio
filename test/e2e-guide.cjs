@@ -156,5 +156,10 @@ suite('e2e-guide', async t => {
   const pc = await ph.evaluate(() => { const a = document.getElementById('gd').getBoundingClientRect(); return { inside: a.left >= 0 && a.right <= innerWidth && a.top >= 0 && a.bottom <= innerHeight, steps: getComputedStyle(document.querySelector('#gd .gd-steps')).display, over: document.documentElement.scrollWidth > innerWidth, w: Math.round(a.width) }; });
   ok(pc.inside && pc.steps === 'none' && !pc.over, 'on a phone the session card is a compact strip inside the screen (' + pc.w + ' px wide)');
   await ph.ctx.close();
+  /* the public guide's “Try it in the studio” button: /?try=hum begins in the studio and starts that session, and the address is cleaned */
+  { const q = await t.open({ boot: false, init: FRESH }); await q.addInitScript(SPY); await q.goto(t.BASE + '?try=hum&debug'); await poll(() => q.evaluate(() => !document.getElementById('boot') && !!(window.__daily && window.__daily.GD && window.__daily.GD.id)), 20000);
+    const r = await q.evaluate(() => ({ id: window.__daily.GD.id, i: window.__daily.GD.i, url: location.search }));
+    ok(r.id === 'hum' && r.i === 0 && !/try=/.test(r.url), '?try=hum begins in the studio and starts the Hum guided session at its first step, and the address is cleaned (' + r.id + ', step ' + r.i + ')');
+    await q.goto(t.BASE + '?try=nonsense&debug'); await wait(3300); ok(await q.evaluate(() => !!document.getElementById('boot') && !(window.__daily && window.__daily.GD.id)), 'an unknown name does nothing: the start card shows as usual'); await q.ctx.close(); }
   ok(t.errors ? t.errors().length === 0 : true, 'no console errors');
 });

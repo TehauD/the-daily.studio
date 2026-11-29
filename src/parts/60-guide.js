@@ -417,3 +417,14 @@ bus.on('booted', () => {
   setTimeout(go, 150);
 });
 bus.on('booted', () => { const g = gdc(); if (g.sess && GD_SESSIONS[g.sess] && !GD.id && !(CFG.goal || PRJ.goal)) setTimeout(() => guideStart(g.sess, {}), 1200); });
+
+/* ---------- 2.88: “Try it in the studio” on the public guide pages ----------
+   A guide page's button opens the studio at  /?try=hum  (or play, write, record, loop, split, show). The studio begins (no start card), and that guided
+   session starts from its first step. What is after the ? is read here, never sent anywhere, and taken out of the address at once. */
+(function guideDeepLink() {
+  let id = '', q = null; try { q = new URLSearchParams(location.search); id = q.get('try') || ''; } catch (e) { }
+  if (!/^[a-z]{2,12}$/.test(id) || !GD_SESSIONS[id]) return;
+  try { q.delete('try'); const rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch (e) { }
+  const g = gdc(); g.sess = id; g.prog[id] = 0; GD.manual = false; try { saveCfg(); } catch (e) { }
+  let n = 0; const go = () => { const b = document.getElementById('bootNoMic'); if (b && b.onclick) b.click(); else if (n++ < 60) setTimeout(go, 150); }; setTimeout(go, 300);
+})();

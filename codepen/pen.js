@@ -57,7 +57,7 @@ window.__dailyRoom = (id, make) => {
    Single-file vanilla JS · Web Audio · AudioWorklet · WebMIDI · getUserMedia
    Part 01 · core helpers, settings, music theory, chord voicing engine
    ============================================================ */
-const VERSION = '2.88.0', BUILD = 'ebfd013', PARTS_N = +'140' || 0, LINES_N = +'23660' || 0;   /* filled in by scripts/build.mjs: the package version, and a code from the bundle's own hash */
+const VERSION = '2.88.0', BUILD = '0254ce9', PARTS_N = +'140' || 0, LINES_N = +'23671' || 0;   /* filled in by scripts/build.mjs: the package version, and a code from the bundle's own hash */
 /* support: paste your tip-jar page here (Ko-fi, Buy Me a Coffee, GitHub Sponsors, PayPal.me...). Empty = no support link is shown anywhere. */
 const BRAND = { ghApp: { clientId: 'Iv23liTjqEBQsgmGaE1Q', slug: 'tehaud-the-daily-studio' },   /* Sign in with GitHub: the GitHub App's public client id and its slug (docs/GITHUB.md); empty = only the token way */
   support: '', supportLabel: 'Buy me a coffee', name: 'the-daily.studio', short: 'the-daily.studio', tag: 'Write. Play. Create.', domain: 'the-daily.studio', url: 'https://the-daily.studio/', author: 'Tehau DeBarthe', github: 'https://github.com/TehauD', instagram: 'https://www.instagram.com/tehaud/', linkedin: 'https://www.linkedin.com/in/tehau/', repo: 'https://github.com/TehauD/the-daily.studio', journal: 'https://journal.the-daily.studio/' };
@@ -14417,6 +14417,17 @@ bus.on('booted', () => {
   setTimeout(go, 150);
 });
 bus.on('booted', () => { const g = gdc(); if (g.sess && GD_SESSIONS[g.sess] && !GD.id && !(CFG.goal || PRJ.goal)) setTimeout(() => guideStart(g.sess, {}), 1200); });
+
+/* ---------- 2.88: “Try it in the studio” on the public guide pages ----------
+   A guide page's button opens the studio at  /?try=hum  (or play, write, record, loop, split, show). The studio begins (no start card), and that guided
+   session starts from its first step. What is after the ? is read here, never sent anywhere, and taken out of the address at once. */
+(function guideDeepLink() {
+  let id = '', q = null; try { q = new URLSearchParams(location.search); id = q.get('try') || ''; } catch (e) { }
+  if (!/^[a-z]{2,12}$/.test(id) || !GD_SESSIONS[id]) return;
+  try { q.delete('try'); const rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch (e) { }
+  const g = gdc(); g.sess = id; g.prog[id] = 0; GD.manual = false; try { saveCfg(); } catch (e) { }
+  let n = 0; const go = () => { const b = document.getElementById('bootNoMic'); if (b && b.onclick) b.click(); else if (n++ < 60) setTimeout(go, 150); }; setTimeout(go, 300);
+})();
 
 /* >>> parts/61-looper.js */
 /* ============================================================
