@@ -6,17 +6,18 @@ the-daily.studio is mostly a page that runs in your browser. It has a small serv
 
 ## Who to contact, and how
 
-The project is run by **Tehau DeBarthe** (TehauD), an independent developer. The routes below are the ones that exist today; a dedicated project email address will be added here when it is set up.
+The project is run by **Tehau DeBarthe** (TehauD), an independent developer. Email is read by one person, as time allows.
 
 | About | Route |
 | --- | --- |
 | **A security problem** | GitHub's private **Report a vulnerability** form: <https://github.com/TehauD/the-daily.studio/security/advisories/new> |
-| **A privacy request** (see, correct or delete what the site holds about you) | The same private form, with "Privacy request" at the start of the title. Your own recordings can also be removed with **Take them back** in the send window |
-| **A copyright complaint**, or a counter-notice | The same private form, with "Copyright" at the start of the title and the details listed in the [community and sharing policy](#community); or **⚑ Report** on the drop or in the song link's window |
+| **A privacy request** (see, correct or delete what the site holds about you) | Email <tehau@the-daily.studio> with "Privacy request" as the subject. Your own recordings can also be removed with **Take them back** in the send window |
+| **A copyright complaint**, or a counter-notice | Email <tehau@the-daily.studio> with "Copyright" as the subject and the details listed in the [community and sharing policy](#community); or **⚑ Report** on the drop or in the song link's window |
+| **Legal or terms questions** | Email <tehau@the-daily.studio> |
 | **A report about a drop or a shared recording** | **⚑ Report** in the app, which tells the operator what the item is and what you typed |
-| **Anything else, not private** | An issue at <https://github.com/TehauD/the-daily.studio/issues> |
+| **Help, questions and feedback** | Email <support@the-daily.studio>, or open an issue at <https://github.com/TehauD/the-daily.studio/issues> for anything that is not private |
 
-Reports are read by one person, as time allows, usually within a few days. Please do not put private details in a public issue.
+Messages are read by one person, as time allows, usually within a few days. Please do not put private details in a public issue. For anything that could be used against you or someone else, use the private routes.
 
 ## Supported versions
 

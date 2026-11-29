@@ -32,7 +32,7 @@ Everything else (songs, samples, exports, share pages, videos) is made and kept 
 
 ## Copyright complaints
 
-If you believe a drop or a recording hosted on this site infringes your copyright, send a notice by the routes in [Security and contact](#contact) that includes:
+If you believe a drop or a recording hosted on this site infringes your copyright, send a notice by email to <tehau@the-daily.studio> (subject: Copyright; the routes are also in [Security and contact](#contact)) that includes:
 
 1. your name and a way to reach you;
 2. what the work is, and where you hold the rights in it;
@@ -41,9 +41,9 @@ If you believe a drop or a recording hosted on this site infringes your copyrigh
 5. a statement that the information in your notice is accurate and that you are the owner or authorised to act for the owner, under penalty of perjury (where your law asks for that);
 6. your signature, typed is fine.
 
-The operator removes material that is shown to infringe, usually within a few days, and tells the account that sent it. A formal designated agent has **not** yet been registered with the US Copyright Office; notices are handled directly by the operator in the meantime, and this page will say when an agent is registered.
+The operator removes material that is shown to infringe, usually within a few days, and tells the account that sent it. A formal designated agent has **not** yet been registered with the US Copyright Office; notices sent to the address above are handled directly by the operator in the meantime, and this page will say when an agent is registered.
 
-**Counter-notice.** If your own work was removed by mistake, say so by the same routes: tell us what it was, where it was, that you believe in good faith it was removed by mistake or misidentification, and that you are the owner or authorised. The operator may restore it after a reasonable time unless the complainant says they have started legal action.
+**Counter-notice.** If your own work was removed by mistake, say so by the same email: tell us what it was, where it was, that you believe in good faith it was removed by mistake or misidentification, and that you are the owner or authorised. The operator may restore it after a reasonable time unless the complainant says they have started legal action.
 
 **Repeat infringers.** An account that is the subject of repeated valid complaints loses access to the hosted features.
 

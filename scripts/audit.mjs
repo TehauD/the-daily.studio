@@ -151,6 +151,8 @@ console.log('\nLegal documents');
   ok(/## Copyright complaints/.test(comm) && /Counter-notice/.test(comm) && /Repeat infringers/.test(comm) && /## How review and removal work/.test(comm), 'the community and sharing policy covers review, reports, copyright complaints, counter-notices and repeat infringers');
   ok(/## Who is responsible, and how to reach them/.test(priv) && /## Children/.test(priv) && /not directed at children under 13/.test(priv), 'the privacy statement names the person responsible and says how children are handled');
   ok(/Who to contact, and how/.test(sec) && /advisories\/new/.test(sec) && /copyright complaint/i.test(sec) && /privacy request/i.test(sec), 'SECURITY.md lists where to send security reports, privacy requests and copyright complaints');
+  const mails = [...new Set((terms + priv + comm + sec).match(/[a-z0-9._-]+@the-daily\.studio/g) || [])].sort();
+  ok(mails.length > 0 && mails.every(m => /^(tehau|support)@/.test(m)) && /tehau@the-daily\.studio/.test(sec) && /tehau@the-daily\.studio/.test(comm) && /tehau@the-daily\.studio/.test(priv), 'the legal documents give one contact address for legal, privacy and copyright matters and one for help (' + mails.join(', ') + ')');
   ok(['terms', 'privacy', 'licences', 'community', 'contact'].every(id => new RegExp('<section id="' + id + '">').test(legal)) && /id="licence"/.test(legal) && /id="notices"/.test(legal) && /id="fonts"/.test(legal), 'the legal page has all five destinations (terms, privacy, licences, community, contact), and the old licence, notices and fonts anchors still work');
   /* the privacy claim is only as current as its last verification */
   const { readVerification, withTable } = await import('./privacy-block.mjs'), vf = readVerification(root);

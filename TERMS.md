@@ -6,7 +6,7 @@ the-daily.studio is free software that runs in your web browser. By using it, yo
 
 ## Who runs this
 
-the-daily.studio is built and operated by **Tehau DeBarthe** (TehauD), an independent developer and musician, as an open-source project. It is run by an individual, not by a company. Below, "the project" and "the operator" mean that person. Questions about these terms, privacy requests and copyright complaints go through the routes in [Security and contact](#contact).
+the-daily.studio is built and operated by **Tehau DeBarthe** (TehauD), an independent developer and musician, as an open-source project. It is run by an individual, not by a company. Below, "the project" and "the operator" mean that person. Questions about these terms, privacy requests and copyright complaints go to <tehau@the-daily.studio> (more in [Security and contact](#contact)).
 
 These terms cover using the website at the-daily.studio and its few hosted features: recordings sent with a song link, Drops and Sign in with GitHub. The code itself is under the [MIT licence](#licence).
 
