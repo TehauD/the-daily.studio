@@ -76,7 +76,7 @@ mkdirSync(join(out, 'legal'), { recursive: true });
 {
   const repo = 'https://github.com/TehauD/the-daily.studio/blob/main/', slug = x => x.toLowerCase().replace(/[^a-z0-9 -]/g, '').trim().replace(/ +/g, '-');
   const rd = f => readFileSync(join(root, f), 'utf8'), esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const inline = x => esc(x).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>').replace(/\[([^\]]+)\]\(((?:https?:|#)[^)\s]+)\)/g, (_, t, u) => '<a href="' + u + '"' + (u[0] === '#' ? '' : ' rel="noopener noreferrer"') + '>' + t + '</a>').replace(/\[([^\]]+)\]\(([\w./-]+\.(?:md|txt))(#[\w-]+)?\)/g, (_, t, u, a) => '<a href="' + repo + u + (a || '') + '" rel="noopener noreferrer">' + t + '</a>').replace(/&lt;(https?:[^&\s]+)&gt;/g, '<a href="$1" rel="noopener noreferrer">$1</a>');
+  const inline = x => esc(x).replace(/&lt;(https:\/\/[^\s&]+)&gt;/g, '<a href="$1" rel="noopener noreferrer">$1</a>').replace(/&lt;([a-z0-9._-]+@[a-z0-9.-]+\.[a-z]+)&gt;/g, '<a href="mailto:$1">$1</a>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>').replace(/\[([^\]]+)\]\(((?:https?:|#)[^)\s]+)\)/g, (_, t, u) => '<a href="' + u + '"' + (u[0] === '#' ? '' : ' rel="noopener noreferrer"') + '>' + t + '</a>').replace(/\[([^\]]+)\]\(([\w./-]+\.(?:md|txt))(#[\w-]+)?\)/g, (_, t, u, a) => '<a href="' + repo + u + (a || '') + '" rel="noopener noreferrer">' + t + '</a>').replace(/&lt;(https?:[^&\s]+)&gt;/g, '<a href="$1" rel="noopener noreferrer">$1</a>');
   const md = src => {   // the small subset these files use: headings, paragraphs, bullets, tables
     const lines = src.replace(/\r/g, '').split('\n'), o = []; let list = '', tbl = null, para = [];
     const flush = () => { if (para.length) { o.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } }, endList = () => { if (list) { o.push('</' + list + '>'); list = ''; } };
@@ -93,16 +93,21 @@ mkdirSync(join(out, 'legal'), { recursive: true });
     flush(); endList(); endTbl(); return o.join('\n');
   };
   const pre = t => '<pre>' + esc(t.trim()) + '</pre>';
+  /* drops whole-line HTML comments (the verification markers) by line, not by pattern, so nothing like "<!<!---->--" can be left over; every other character goes through esc() anyway */
+  const noComments = t => t.split('\n').filter(l => !(l.trim().startsWith('<!--') && l.trim().endsWith('-->'))).join('\n');
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<meta name="robots" content="noindex"><title>Terms, licences, notices and privacy — the-daily.studio</title>
+<meta name="robots" content="noindex"><title>Legal: terms, privacy, licences, community policy and contact — the-daily.studio</title>
 <style>:root{color-scheme:light dark}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:Canvas;color:CanvasText}main{max-width:820px;margin:0 auto;padding:24px 16px 64px}h1{font-size:26px;margin:.2em 0}h2{font-size:21px;margin:1.6em 0 .4em;padding-top:.6em;border-top:1px solid color-mix(in srgb,CanvasText 18%,transparent)}h3,h4{margin:1.2em 0 .3em}a{color:LinkText}code,pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:color-mix(in srgb,CanvasText 7%,transparent);padding:12px;border-radius:8px}table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}th,td{border:1px solid color-mix(in srgb,CanvasText 22%,transparent);padding:6px 9px;text-align:left;vertical-align:top}nav a{margin-right:14px}</style></head><body><main>
-<p><a href="../">← the-daily.studio</a></p><h1>Terms, licences, notices and privacy</h1>
-<nav><a href="#terms">Terms of use</a><a href="#licence">Licence</a><a href="#notices">Third-party notices</a><a href="#privacy">Privacy</a><a href="#fonts">Font licences</a></nav>
+<p><a href="../">← the-daily.studio</a></p><h1>Legal</h1><p>Terms, privacy, open-source licences, the community and sharing policy, and how to contact the person who runs this.</p>
+<nav aria-label="Legal documents"><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><a href="#licences">Open-source licences</a><a href="#community">Community &amp; sharing</a><a href="#contact">Security &amp; contact</a></nav>
 <section id="terms">${md(rd('TERMS.md').replace(/^# /, '## '))}</section>
+<section id="privacy">${md(noComments(rd('PRIVACY.md')).replace(/^# /, '## '))}</section>
+<section id="licences"><h2>Open-source licences</h2><p>The studio’s own code is MIT-licensed. Below: that licence, the third-party code, models and attribution, and the font licences.</p></section>
 <section id="licence"><h2>Licence</h2>${pre(rd('LICENSE'))}</section>
 <section id="notices">${md(rd('THIRD_PARTY_NOTICES.md').replace(/^# /, '## '))}</section>
-<section id="privacy">${md(rd('PRIVACY.md').replace(/^# /, '## '))}</section>
 <section id="fonts"><h2>Font licences</h2><h3>Inter</h3>${pre(rd('src/fonts/OFL-Inter.txt'))}<h3>Montserrat</h3>${pre(rd('src/fonts/OFL-Montserrat.txt'))}</section>
+<section id="community">${md(rd('COMMUNITY.md').replace(/^# /, '## '))}</section>
+<section id="contact">${md(rd('SECURITY.md').replace(/^# /, '## '))}</section>
 </main></body></html>`;
   writeFileSync(join(out, 'legal', 'index.html'), page);
 }

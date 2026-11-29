@@ -1,8 +1,18 @@
 # Privacy
 
-**the-daily.studio collects nothing: no server keeps your data, and there is no account of its own, no analytics, no cookies and no advertising.** What you play, sing, record, type or drop in is processed in your browser and stays on your device. Nothing you make is uploaded, with one exception you choose each time: recordings you send with a song link (2.54) are kept on this site, encrypted so the site cannot open them, for 7 days (item 6 below).
+**the-daily.studio does not operate user accounts, advertising, behavioural analytics, cookies or a central music library.** Most of what the studio does happens locally in your browser: what you play, sing, record, type or drop in is processed there and stays on your device. Certain optional features communicate with third-party services or temporarily store information, and this page explains each of them: who receives what, when, and for how long.
 
-That sentence is a claim about how the software behaves, so this page also says exactly what *can* travel over the network, to whom, and when. Last checked against version 2.47.0 with `test/e2e-privacy.cjs`, whose session now includes the beats, Song build, a song link and vocal tuning (see [How this is checked](#how-this-is-checked)).
+Two things are always true of a website. Loading it goes through Cloudflare, which sees your IP address and request details (item 1 below). And two optional features keep something on this site for a short time, only when you choose them: recordings you send with a song link are kept encrypted for 7 days (item 6), and songs you drop are kept for review and then public for 7 days (item 7).
+
+Those sentences are claims about how the software behaves, so this page says exactly what *can* travel over the network, to whom, and when, and [How this is checked](#how-this-is-checked) shows which version was last verified, when, and the result.
+
+## Who is responsible, and how to reach them
+
+The studio is built and operated by **Tehau DeBarthe** (TehauD), an independent developer, as an open-source project. It is run by an individual, not a company. That person decides how the few hosted features work and is the only one who can see what they hold: the account number and, for a drop, the login of the GitHub account that sent something, the encrypted recordings or the drop itself, and the reports made about them.
+
+- **Privacy questions and requests** (to see, correct or delete something this site holds about you, or to object to how it is used): email <tehau@the-daily.studio> with "Privacy request" as the subject (more in [Security and contact](#contact)). You can also delete your own recordings yourself with **Take them back** in the send window, and drops and recordings are deleted automatically after 7 days. Whatever your country, you can ask; where the law there gives you rights over personal data (for example under the EU and UK GDPR or in California), the operator will honour them for the data it holds.
+- **Copyright complaints** go to the same place, as set out in the [community and sharing policy](#community).
+- What Cloudflare, GitHub, Google and jsDelivr keep is kept by them, under their own policies; ask them directly.
 
 ## What happens to your data
 
@@ -26,6 +36,7 @@ That sentence is a claim about how the software behaves, so this page also says 
 | Hum to Song recordings | Analysed in memory | No | Not stored. Only the notes, chords and settings derived from it are saved |
 | Soundprint (2.61): a sound you record or choose, a take, the song | Analysed in memory into a print (about 1 kB of shapes: loudness, brightness, motion, notes, spectrum, onsets, key, pulse); the pictures and the piece are made from it in the page | No. A link carries the print only (item 8) | The sound: not stored. Prints: this browser's local storage (`fw.prints`, newest 48) until you remove them; since 2.65.2 also in your backups (`prints.json`) and, if you turned them on, folder sync and your private GitHub repository (`notes.json`). The Soundprint look keeps the open song's print in the song itself (shapes only, about 1.4 kB), so it goes wherever the song goes: backups, folder sync and, if you connected it, your private GitHub repository. Song links don't carry it |
 | Shower mode (a hidden singing room): its songs, and your takes | The songs you add are read in the page (with any words in them or beside them) and split into parts as they play. The microphone opens only while you press ●, with the browser's echo cancellation on; your voice is recorded and scored in the page and never played through the speakers while you sing | No | The songs and the set's list: this browser's IndexedDB, apart from your Songs, until you remove them. With folder sync on, a copy of each song you add goes into the `shower` folder of your studio folder (your cloud drive carries it under that drive's terms). A take: in memory until you leave Shower mode; 💾 Keep it saves your voice (with the reverb) as a WAV file in your downloads |
+| Samples (Record on the start card, 🎙 in the header, 2.88) | The microphone opens when you press Record, never before, and closes when you stop. The recording is kept as it came in (16-bit audio, a mono mix of the input, up to 10 minutes each) | No | This browser's IndexedDB, next to your songs, until you delete it. Not yet in backups or sync: save a WAV to keep a copy. The recording Level you set, and Light or Dark, are kept in this browser's settings |
 | Exports (WAV, M4A, MIDI, share page, print sheet, Sky poster, stage video, backup zips) | Built in the page | No | A file in your downloads. What you do with it afterwards is up to you |
 | Screen recordings (Practice ▸ ⋯ More ▸ ⏺ Record screen) | Your browser asks which tab, window or screen to share; the picture, the studio's sound and (if you allow it) your microphone are recorded in the page | No | In memory for Studio Replay until you record another or close the page; saved only as a file you download |
 | Studio Replay, thumbnails, ↗ Share and share pages (a video, or a track or clip made into a small M4A) | The recording is played back from memory; a track is turned into M4A in the page; a thumbnail or a one-file share page is made in the page | No. **↗ Share** hands the file to your device's own share sheet, and only when you press it. A share page is a file you download; where it goes next is up to you (see the [terms of use](#terms)) | Nowhere, unless you save it or pick an app to share it with |
@@ -41,7 +52,7 @@ Clearing the site's data in your browser, or **Settings ▸ Data ▸ Reset…**,
 
 ## What can be sent over the network
 
-1. **Loading the site (always).** Your browser asks Cloudflare, which hosts the site at the-daily.studio, for the page and its small files. Like any web host, Cloudflare sees your IP address, browser details and the address requested, and may keep standard access logs and aggregate traffic statistics (page requests, approximate visitor counts, countries) that the site owner can see in the Cloudflare dashboard. This project adds no analytics, cookies or tracking scripts of its own. Cloudflare's own retention is not something this project controls.
+1. **Loading the site (always).** Your browser asks Cloudflare, which hosts the site at the-daily.studio, for the page and its small files. Like any web host, Cloudflare sees your IP address, browser details and the address requested, and may keep standard access logs and aggregate traffic statistics (page requests, approximate visitor counts, countries) that the site owner can see in the Cloudflare dashboard. This project adds no analytics, cookies or tracking scripts of its own. Cloudflare's own retention is not something this project controls. Cloudflare's *Speed Brain* feature (the `/cdn-cgi/speculation` address) can also tell your browser to fetch a page of this site a moment before you open it, when you press on a link to it. Those are ordinary requests to this same site, made by the browser, and nothing is sent to anyone else.
 2. **MediaPipe (only after you say yes).** Hand tracking and the **Me in front (green screen)** camera look use Google's MediaPipe. The first time you use either, the page asks. If you agree, your browser downloads the MediaPipe code from `cdn.jsdelivr.net` and a small model from `storage.googleapis.com`, about 10 MB. Those two services see your IP address and browser details, as with any download. Your camera pictures are processed on your device and are never uploaded. If you say no, nothing is requested and the app uses the edges-in look or motion-only mode instead. The stage route (**Begin on stage**, **Go on stage while I sing**, **📷 Camera backdrop**) chooses the Me in front look by default, so it asks the first time; the question does not appear until the camera is on.
    Since 2.40 the page's two fonts and a few rarely used parts of the studio (the transcription engine, MIDI import, Shower mode, vocal tuning) are separate small files on the same site. Once the app has installed its offline copy, it has fetched all of them, so they work without a connection; before then, one is fetched the first time it is used. (So the site's traffic statistics cannot tell which of these parts anyone uses.) They come from the-daily.studio like the page itself, are checked against a fingerprint built into the page, and send nothing about you.
 3. **Links you click.** GitHub, LinkedIn and The Daily open in a new tab only when you click them, and so does your own tip link when you press **Test the link** in the tip jar.
@@ -90,11 +101,29 @@ Humming uses your microphone (and your camera if you leave "center stage" on) on
 
 ## Children
 
-The app has no accounts, messaging or data collection. Songs you create stay on the device you use.
+the-daily.studio is a general-audience music tool. It is **not directed at children under 13**, and it does not knowingly collect personal information from them.
+
+- **On the device:** a child using the studio keeps everything on the device they use. The studio has no sign-up of its own, no messaging, no ads, no profiles and no analytics, and what a child plays or records is not sent anywhere unless a grown-up chooses a feature that says so.
+- **The hosted features** (recordings sent with a song link, Drops) need a GitHub account, and GitHub's own terms set a minimum age. The only personal information this site then holds is that account's number (and, for a drop, its login). Please ask a parent or guardian before using them, or the camera, or signing in.
+- **If a child's information is here:** if a parent or guardian tells the operator that a child under 13 has sent recordings or dropped a song, or the operator finds out some other way, it is deleted promptly. Parents and guardians can ask through [Security and contact](#contact).
+- **To clear everything** the studio keeps on a device, use **Settings ▸ Data ▸ Reset…** or clear the site's data in the browser.
 
 ## How this is checked
 
-- `test/e2e-privacy.cjs` opens the app in a real browser, plays a whole session (first visit, demo song, playback, Concert and its Sky poster, the Show setup console worked through tab by tab with a looks file saved, a stem split, a recording, every kind of export and the backup, and since 2.47 a beat with Song build, a song link and a tuned take) and fails if any request goes to another site, if a cookie is set, or if anything is stored outside the app's own names. It also checks that the camera and hand tracking ask before they touch jsDelivr or Google, and that "no" stays offline. After a deploy, run it against the live site: `BASE_URL=https://the-daily.studio/ node test/e2e-privacy.cjs`.
+<!-- verification:start -->
+| Check | Result |
+| --- | --- |
+| Application version | 2.88.0 |
+| Last verified | 2026-11-28 |
+| Automated privacy test | Passed (41 checks, Chromium) |
+| Network allowlist | Passed: a whole session made no request to any site outside the list above |
+| Storage audit | Passed: only the app’s own `fw.*` keys and databases, and no cookies |
+| Camera and hand tracking | Passed: they ask before anything is downloaded, and “no” stays offline |
+<!-- verification:end -->
+
+That table is written by the privacy test itself, only when every check passed (`npm run verify:privacy`), and `npm run audit` fails if its version is not the version being shipped. If it says an older version, this page has not been re-verified since.
+
+- `test/e2e-privacy.cjs` opens the app in a real browser, plays a whole session (first visit, demo song, playback, Concert and its Sky poster, the Show setup console worked through tab by tab with a looks file saved, a stem split, a recording, every kind of export and the backup, and since 2.47 a beat with Song build, a song link and a tuned take) and fails if any request goes to another site, if a cookie is set, or if anything is stored outside the app's own names. It also checks that the camera and hand tracking ask before they touch jsDelivr or Google, and that "no" stays offline. The test covers what the page does in the browser. The site's hosted features (song-link recordings, Drops, sign-in) run on the Worker and are covered by their own tests (`npm run test:worker`), not by this one. After a deploy, run it against the live site: `BASE_URL=https://the-daily.studio/ node test/e2e-privacy.cjs`.
 - `npm run audit` checks the shipped files, hosts and licences against [docs/LICENSING.md](docs/LICENSING.md).
 
-If this ever changes, the change will be listed in the [changelog](CHANGELOG.md) before it ships. Questions: open an issue at <https://github.com/TehauD/the-daily.studio/issues>.
+If this ever changes, the change will be listed in the [changelog](CHANGELOG.md) before it ships. Questions: see [Security and contact](#contact), or open an issue at <https://github.com/TehauD/the-daily.studio/issues> for anything that is not private.

@@ -137,7 +137,28 @@ const OVER = /\b(100\s?% (private|offline|local|secure|safe)|completely offline|
 const say = [...srcFiles, 'README.md', 'PRIVACY.md', 'SECURITY.md', 'docs/USER_GUIDE.md', 'docs/HOSTING.md', 'docs/SECURITY_MODEL.md'].filter(has), over = [];
 for (const f of say) rd(f).split('\n').forEach((l, i) => { const m = OVER.exec(l); if (m) over.push(f + ':' + (i + 1) + ' "' + m[0] + '"'); });
 ok(over.length === 0, 'no over-claiming phrases in the app text or documents' + (over.length ? ' · ' + over.join('; ') : ''));
-ok(/collects nothing|has no server/i.test(priv) && /can be sent over the network/i.test(priv) && /What is kept/i.test(priv), 'PRIVACY.md says what is processed, what can be transmitted and what is retained');
+ok(/does not operate user accounts, advertising, behavioural analytics/i.test(priv) && /can be sent over the network/i.test(priv) && /What is kept/i.test(priv), 'PRIVACY.md says what is processed, what can be transmitted and what is retained');
+ok(!/collects nothing/i.test(priv), 'PRIVACY.md does not say the site "collects nothing" (it does say what Cloudflare, GitHub and the hosted features hold)');
+
+/* ---------- 4b · the legal documents ---------- */
+console.log('\nLegal documents');
+{
+  const terms = rd('TERMS.md'), comm = has('COMMUNITY.md') ? rd('COMMUNITY.md') : '', sec = rd('SECURITY.md'), legal = has('dist/legal/index.html') ? rd('dist/legal/index.html') : '';
+  ok(/## Who runs this/.test(terms) && /Tehau DeBarthe/.test(terms) && /independent developer/.test(terms) && /Security and contact/.test(terms), 'the terms say who operates the service and where to reach them');
+  const need = [['acceptable use', /## Using the service/], ['suspension', /## Suspension and removal/], ['indemnity', /## Claims about what you share \(indemnity\)/], ['disputes and governing law', /## Disputes and governing law/], ['severability', /## If part of these terms does not work/], ['entire agreement', /## The whole agreement/], ['termination or discontinuation', /## If a feature, or the service, ends/]];
+  const missing = need.filter(([, re]) => !re.test(terms)).map(([n]) => n);
+  ok(missing.length === 0, 'the terms cover acceptable use, suspension, indemnity, disputes, severability, the whole agreement and discontinuation' + (missing.length ? ' · MISSING: ' + missing.join(', ') : ''));
+  ok(/## Copyright complaints/.test(comm) && /Counter-notice/.test(comm) && /Repeat infringers/.test(comm) && /## How review and removal work/.test(comm), 'the community and sharing policy covers review, reports, copyright complaints, counter-notices and repeat infringers');
+  ok(/## Who is responsible, and how to reach them/.test(priv) && /## Children/.test(priv) && /not directed at children under 13/.test(priv), 'the privacy statement names the person responsible and says how children are handled');
+  ok(/Who to contact, and how/.test(sec) && /advisories\/new/.test(sec) && /copyright complaint/i.test(sec) && /privacy request/i.test(sec), 'SECURITY.md lists where to send security reports, privacy requests and copyright complaints');
+  const mails = [...new Set((terms + priv + comm + sec).match(/[a-z0-9._-]+@the-daily\.studio/g) || [])].sort();
+  ok(mails.length > 0 && mails.every(m => /^(tehau|support)@/.test(m)) && /tehau@the-daily\.studio/.test(sec) && /tehau@the-daily\.studio/.test(comm) && /tehau@the-daily\.studio/.test(priv), 'the legal documents give one contact address for legal, privacy and copyright matters and one for help (' + mails.join(', ') + ')');
+  ok(['terms', 'privacy', 'licences', 'community', 'contact'].every(id => new RegExp('<section id="' + id + '">').test(legal)) && /id="licence"/.test(legal) && /id="notices"/.test(legal) && /id="fonts"/.test(legal), 'the legal page has all five destinations (terms, privacy, licences, community, contact), and the old licence, notices and fonts anchors still work');
+  /* the privacy claim is only as current as its last verification */
+  const { readVerification, withTable } = await import('./privacy-block.mjs'), vf = readVerification(root);
+  ok(!!vf && vf.version === ver, 'the privacy verification (docs/verification.json) is for this version' + (vf ? ' (it says ' + vf.version + ', this is ' + ver + ')' : ' (there is none)') + (vf && vf.version === ver ? '' : ' · run: npm run build:site && npm run verify:privacy'));
+  ok(withTable(priv, vf) === priv, 'the table under “How this is checked” in PRIVACY.md is the recorded result, not hand-edited · run: npm run verify:privacy');
+}
 
 /* ---------- 5 · the repository (2.87.2): the CI that runs on a public repository ---------- */
 console.log('\nRepository');
