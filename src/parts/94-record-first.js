@@ -245,6 +245,42 @@ async function rcfRestoreFrom(z) {
   return n;
 }
 
+/* ---------- samples in folder sync (2.88) ----------
+   With Folder sync on (Settings ▸ Folder sync), the Samples shelf is kept in step too: samples/<id>.json (name, kind, flags) and samples/<id>.wav
+   (16-bit, as kept) in the folder, copied BOTH WAYS and never merged: a sample is only ever added. A sample is copied to the folder when the folder lacks it,
+   and brought in when this browser lacks it. Rename: the newer of the two names wins. Delete: removing a sample here removes it from the folder
+   (this browser remembers which samples it has synced); a computer that still has it will put it back, so delete it there too.
+   A file the cloud drive has not finished bringing is left for the next sync. Nothing leaves your own folder and cloud drive; GitHub sync does not carry audio. */
+const fsSmpId = v => typeof v === 'string' && /^[\w-]{1,48}$/.test(v);
+const fsSmpMeta = m => ({ format: 'the-daily-sample', id: m.id, name: m.name, kind: m.kind, sr: m.sr, dur: m.dur, marks: m.marks || [], t: m.t, mod: m.mod || m.t || 0 });
+async function fsSamples() {
+  if (!SYNC.dir || !CFG.sync) return; await rcfLoad(); const loc = new Map(RCF.items.map(m => [m.id, m])), seen = new Set(CFG.fsync.smp || []), ls = await fsLs('samples');
+  const names = new Set(ls.filter(e => e.h.kind === 'file').map(e => e.n)), inF = new Set([...names].filter(n => /^[\w-]{1,48}\.json$/.test(n)).map(n => n.slice(0, -5)));
+  let sent = 0, got = 0, gone = 0, late = 0;
+  for (const id of seen) if (!loc.has(id) && inF.has(id)) { await fsDel('samples/' + id + '.json'); await fsDel('samples/' + id + '.wav'); inF.delete(id); gone++; }      /* deleted here since the last sync */
+  for (const [id, m] of loc) {      /* this browser → the folder */
+    if (!fsSmpId(id)) continue; FS.smpLM = FS.smpLM || {};
+    if (!inF.has(id) || !names.has(id + '.wav')) { const a = await pdbGet('blobs', RCF_A + id); if (!a || !a.length) continue; await fsPut('samples/' + id + '.wav', wavI16(a, m.sr)); await fsPut('samples/' + id + '.json', JSON.stringify(fsSmpMeta(m))); sent++; fsStatus('Copying samples to the folder… ' + sent); inF.add(id); continue; }
+    const jf = await fsGet('samples/' + id + '.json'); if (!jf) continue; let fm = null;
+    if (FS.smpLM[id] !== jf.lastModified || (m.mod || 0) > (m.fsMod || 0)) { try { fm = JSON.parse(await jf.text()); } catch (e) { } FS.smpLM[id] = jf.lastModified; }
+    if (fm && (+fm.mod || +fm.t || 0) > (m.mod || m.t || 0) && typeof fm.name === 'string') { m.name = fm.name.slice(0, 60); m.mod = +fm.mod || Date.now(); m.fsMod = m.mod; await pdbPut('blobs', m, RCF_I + id); bus.emit('samples'); }      /* renamed on another computer */
+    else if ((m.mod || 0) > (m.fsMod || 0)) { await fsPut('samples/' + id + '.json', JSON.stringify(fsSmpMeta(m))); m.fsMod = m.mod; await pdbPut('blobs', m, RCF_I + id); const nf = await fsGet('samples/' + id + '.json'); if (nf) FS.smpLM[id] = nf.lastModified; }      /* renamed here */
+  }
+  for (const id of inF) {      /* the folder → this browser: samples it lacks */
+    if (loc.has(id) || !fsSmpId(id)) continue; const jf = await fsGet('samples/' + id + '.json'), wf = await fsGet('samples/' + id + '.wav'); if (!jf || !wf) { late++; continue; }
+    let fm = null; try { fm = JSON.parse(await jf.text()); } catch (e) { late++; continue; } if (!fm || fm.id !== id) continue;
+    const u = new Uint8Array(await wf.arrayBuffer()); if (u.length < 44 || new DataView(u.buffer).getUint32(4, true) + 8 !== u.length) { late++; continue; }      /* the cloud drive is still bringing it */
+    let w = null; try { w = wavParse(u); } catch (e) { late++; continue; } if (!w || !w.i16 || !w.i16.length || w.i16.length > RCF_MAX * w.sr * 1.05) continue;
+    const meta = { id, name: String(fm.name || 'Sample').slice(0, 60), kind: fm.kind === 'gtr' ? 'gtr' : 'vox', sr: w.sr, dur: w.i16.length / w.sr, marks: (Array.isArray(fm.marks) ? fm.marks : []).filter(x => typeof x === 'number' && x >= 0 && x <= w.i16.length / w.sr).slice(0, 200), t: +fm.t > 0 ? +fm.t : Date.now(), mod: +fm.mod || 0, fsMod: +fm.mod || 0 };
+    await rcfSaveI16(meta, w.i16); got++; fsStatus('Bringing samples in… ' + got);
+  }
+  const now = new Set([...RCF.items.map(m => m.id)].filter(id => inF.has(id))); const was = (CFG.fsync.smp || []).join(), next = [...now].slice(-2000);
+  if (next.join() !== was) { CFG.fsync.smp = next; const q = FS.quiet; FS.quiet = true; try { saveCfg(); } finally { FS.quiet = q; } }
+  if (late) FS.mediaDue = true;
+  return { sent, got, gone, late };
+}
+bus.on('samples', () => { try { if (typeof fsKick === 'function' && !FS.busy) fsKick(); } catch (e) { } });
+
 /* ---------- sound controls: always one touch away while the recorder is open ----------
    Input (the microphone or interface), the recording Level with a real peak meter that shows clipping, the Master volume, Hear myself and a KILL
    button (the same one as Ctrl + . everywhere in the studio). Killing while recording keeps what was captured; Resume brings the engine back and the
@@ -312,7 +348,7 @@ async function rcfShelf() {
     if (!RCF.items.length) list.append(h('div', { class: 'rf-empty' }, h('b', {}, 'Nothing recorded yet.'), h('span', { class: 'muted' }, 'A hum, a riff, a clap: press Record and it lands here, on this device.')));
     RCF.items.forEach(m => {
       const pb = h('button', { class: 'btn sm rf-pbtn', type: 'button', 'aria-label': 'Play ' + m.name, onclick: e => rcfPlaySample(m.id, e.currentTarget) }, '▶');
-      const nm = h('input', { class: 'in rf-nm', type: 'text', value: m.name, maxlength: 60, 'aria-label': 'Name', onchange: async e => { m.name = e.target.value.trim().slice(0, 60) || m.name; e.target.value = m.name; try { await pdbPut('blobs', m, RCF_I + m.id); } catch (x) { } } });
+      const nm = h('input', { class: 'in rf-nm', type: 'text', value: m.name, maxlength: 60, 'aria-label': 'Name', onchange: async e => { m.name = e.target.value.trim().slice(0, 60) || m.name; m.mod = Date.now(); e.target.value = m.name; try { await pdbPut('blobs', m, RCF_I + m.id); } catch (x) { } bus.emit('samples'); } });
       let sure = false; const del = h('button', { class: 'btn sm rf-del', type: 'button', onclick: async e => { const el = e.currentTarget; if (!sure) { sure = true; el.textContent = 'Sure?'; setTimeout(() => { sure = false; el.textContent = 'Delete'; }, 3500); return; } rcfPlayStop(); await rcfDel(m.id); draw(); } }, 'Delete');
       list.append(h('div', { class: 'rf-item' }, pb, h('div', { class: 'rf-info' }, nm, h('span', { class: 'tiny muted' }, rcfLen(m.dur) + ' · ' + (m.kind === 'gtr' ? 'Instrument' : 'Voice') + ' · ' + rcfBytes(m.bytes || 0) + ' · ' + new Date(m.t).toLocaleDateString())),
         h('button', { class: 'btn sm primary', type: 'button', onclick: () => rcfUse(m.id) }, 'Use in a song'),
