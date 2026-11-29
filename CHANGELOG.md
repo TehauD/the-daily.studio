@@ -14,6 +14,9 @@ The first thing on the start screen is now a big Record button, and what you rec
 
 - **The start card takes its colours from the field behind it**, not from the app’s theme, so “the-daily.studio” and the other words are never dark on dark (a dark field with a light theme used to do that). The field also leans toward your pointer, and a page taller than the window now starts at its top instead of being cut off.
 
+### Guide
+- **The public guide is brought up to date for Record first.** The guide's front page lists it under New lately; Getting started leads with the gold Record hexagon and explains the recorder (clock, Mark, Pause, trim, Keep, Back/Done), the sound dock (input, level, master, Hear myself, Kill audio), Samples, and the room names (Writing room, Stage, Practice room, Control room), with a new picture of the first page; Sing and Record gain a short “catch a sound first” section; the About page says how to reach support and legal, and mentions Drops. The Markdown twins and `llms-full.txt` follow from the same pages.
+
 ### Legal
 - **The legal documents are brought up to date and organised in five places** on `/legal/`: Terms of service, Privacy policy, Open-source licences, Community and sharing policy (new, `COMMUNITY.md`: review and removal, reports, copyright complaints, counter-notices, repeat infringers) and Security and contact (`SECURITY.md`, now with who to contact for security problems, privacy requests and copyright complaints). The old `#licence`, `#notices` and `#fonts` anchors still work.
 - **The operator is named** (Tehau DeBarthe, an individual, not a company) in the terms and the privacy statement. The contact is **tehau@the-daily.studio** for legal, privacy and copyright matters and **support@the-daily.studio** for help (Cloudflare Email Routing; the addresses forward to the maintainer and none is published as a personal one).
