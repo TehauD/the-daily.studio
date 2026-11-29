@@ -1,6 +1,6 @@
 # Licensing and provenance register
 
-Audited for **v2.88.0** (26 November 2026). Every file the site serves, everything it can fetch, every dependency and every file a person can download is listed here with where it came from and what licence covers it. `npm run audit` checks this page against the real build and fails if a shipped file, a host or a dependency is not accounted for, so it stays true.
+Audited for **v2.88.0** (29 November 2026). Every file the site serves, everything it can fetch, every dependency and every file a person can download is listed here with where it came from and what licence covers it. `npm run audit` checks this page against the real build and fails if a shipped file, a host or a dependency is not accounted for, so it stays true.
 
 This is an engineering audit of the project, written by its maintainers. It is not legal advice. The items only a person can settle (authorship of the demo words, terms for a commercial launch, trademark clearance) are collected in [Open items](#open-items-for-the-maintainer).
 
@@ -117,7 +117,7 @@ These are decisions or facts only the project's owner can confirm. None blocks t
 
 1. **Demo words.** Confirm you wrote (or commissioned) the four lyric lines in `demoSong()`. They are described as original throughout; the web check found no match but is not a clearance.
 2. **Model terms.** Before any commercial or self-hosted use of `selfie_segmenter.tflite` (and for the hand model, to be certain), read the terms on the model cards linked from Google's MediaPipe pages, or ask in the MediaPipe repository. Today the project does not host either file.
-3. **Terms of use.** Done: [TERMS.md](../TERMS.md), published at `/legal/#terms` (updated 7 November 2026 for song links and the beats). Still open: a contact for takedown requests, if the site becomes a public product. The MIT licence covers the code and its warranty disclaimer only.
+3. **Terms of use.** Done: [TERMS.md](../TERMS.md), published at `/legal/#terms` (updated 29 November 2026: operator and contact, acceptable use, warranty and liability, governing law). Takedown and privacy contacts are in [SECURITY.md](../SECURITY.md) and the community policy ([COMMUNITY.md](../COMMUNITY.md)); a DMCA designated agent is registered. The MIT licence covers the code and its warranty disclaimer only.
 4. **Authorship note.** The code was developed with AI assistance under your direction (stated in About). Copyright in AI-assisted work depends on the human contribution and differs by country; the MIT notice grants whatever rights exist. A lawyer can say how that affects a commercial launch.
 5. **Names.** "Ultimate Guitar", "Focusrite" and "Scarlett" appear only to describe compatibility and carry a not-affiliated notice. No trademark search was done for `the-daily.studio` or "The Daily". The drum machines and the sub bass had style names taken from classic machines ("808", "909") until 2.47.1, when they were renamed to neutral ones (Deep Machine, Club Machine, Glide Sub); done.
 6. **Cloudflare Web Analytics.** Leave its automatic script injection off. If it is ever turned on, the security policy will block the script and `test/e2e-privacy.cjs` will fail against the live site, and the privacy statement must change first.

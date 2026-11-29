@@ -1,6 +1,6 @@
 # Community and sharing policy
 
-Last updated 28 November 2026.
+Last updated 29 November 2026.
 
 Most of the studio never leaves your device. This policy is about the few places where something you make can be kept on, or shown through, this site, and what happens when there is a problem with it. It sits under the [terms of use](#terms).
 

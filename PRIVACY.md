@@ -1,5 +1,7 @@
 # Privacy
 
+Last updated 29 November 2026.
+
 **the-daily.studio does not operate user accounts, advertising, behavioural analytics, cookies or a central music library.** Most of what the studio does happens locally in your browser: what you play, sing, record, type or drop in is processed there and stays on your device. Certain optional features communicate with third-party services or temporarily store information, and this page explains each of them: who receives what, when, and for how long.
 
 Two things are always true of a website. Loading it goes through Cloudflare, which sees your IP address and request details (item 1 below). And two optional features keep something on this site for a short time, only when you choose them: recordings you send with a song link are kept encrypted for 7 days (item 6), and songs you drop are kept for review and then public for 7 days (item 7).
@@ -114,7 +116,7 @@ the-daily.studio is a general-audience music tool. It is **not directed at child
 | Check | Result |
 | --- | --- |
 | Application version | 2.88.0 |
-| Last verified | 2026-11-28 |
+| Last verified | 2026-11-29 |
 | Automated privacy test | Passed (41 checks, Chromium) |
 | Network allowlist | Passed: a whole session made no request to any site outside the list above |
 | Storage audit | Passed: only the app’s own `fw.*` keys and databases, and no cookies |

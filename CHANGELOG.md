@@ -2,7 +2,7 @@
 
 All notable changes to the-daily.studio (earlier versions were released under the name FRETWORK). Versions follow [Semantic Versioning](https://semver.org/).
 
-## 2.88.0 — 2026-11-26 — Record first
+## 2.88.0 — 2026-11-29 — Record first
 
 The first thing on the start screen is now a big Record button, and what you record is a **sample**: not a song, but something that goes into any song.
 

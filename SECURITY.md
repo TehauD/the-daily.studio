@@ -1,6 +1,6 @@
 # Security policy and contact
 
-Last updated 28 November 2026.
+Last updated 29 November 2026.
 
 the-daily.studio is mostly a page that runs in your browser. It has a small server side on this site (a Cloudflare Worker) for the hosted features only: Sign in with GitHub, recordings sent with a song link, and Drops. The relevant risks are **what the page can access** (microphone, camera, MIDI, local storage), **what it loads**, and **what the Worker holds**. The only other sites the page can reach are jsDelivr and Google storage (only after the visitor agrees to a one-time MediaPipe download) and GitHub's API (only after you connect GitHub); see [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md).
 
