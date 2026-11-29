@@ -287,7 +287,8 @@ async function projExportAll() {
     await projSave(); toast('Packing ' + PRJ.list.length + ' songs…'); let files = []; const seen = {};
     for (const r of PRJ.list) { let d = slug(r.title); if (seen[d]) d += '-' + r.id.slice(-4); seen[d] = 1; files = files.concat(await projEntries(r.id, 'songs/' + d + '/')); }
     { const pr = prtShelfAll(); if (pr.length) files.push({ name: 'prints.json', data: new TextEncoder().encode(JSON.stringify({ format: 'the-daily-studio-prints', version: 1, prints: pr })) }); }      /* 2.65.2: Your soundprints */
-    const blob = zipBuild(files); download('the-daily.studio-backup-' + new Date().toISOString().slice(0, 10) + '.zip', blob, 'application/zip'); toast('Backup saved (' + projBytes(blob.size) + ')', 'ok'); CFG.lastBackup = Date.now(); saveCfg(); return true;
+    let ns = 0; if (typeof rcfBackupEntries === 'function') { try { const sf = await rcfBackupEntries(); ns = Math.max(0, sf.length - 1); files = files.concat(sf); } catch (e) { console.warn('samples', e); } }      /* 2.88: the Samples shelf */
+    const blob = zipBuild(files); download('the-daily.studio-backup-' + new Date().toISOString().slice(0, 10) + '.zip', blob, 'application/zip'); toast('Backup saved (' + projBytes(blob.size) + (ns ? ', with ' + ns + ' sample' + (ns === 1 ? '' : 's') : '') + ')', 'ok'); CFG.lastBackup = Date.now(); saveCfg(); return true;
   } catch (e) { console.warn(e); toast('Could not back up: ' + (e.message || e), 'bad'); return false; }
 }
 /** a .daily-song.zip (or a backup of several), a lyric sheet (.txt/.md/.lrc) or an older project .json */
@@ -301,7 +302,9 @@ async function projImport(file) {
     }
     const z = await zipRead(file), arrs = [...z.keys()].filter(k => /(^|\/)arrangement\.json$/.test(k));
     let prints = 0; if (z.get('prints.json')) { try { const P = JSON.parse(new TextDecoder().decode(await z.get('prints.json').get())), n0 = prtShelfAll().length; if (prtShelfMerge(P.prints)) prints = Math.max(0, prtShelfAll().length - n0); } catch (e) { } }      /* 2.65.2 */
-    if (!arrs.length) { if (z.get('prints.json')) { toast(prints ? prints + ' soundprint' + (prints === 1 ? '' : 's') + ' added to Your soundprints' : 'Your soundprints already have these', 'ok'); return; } throw new Error('no song found in this zip'); }
+    let smp = 0; if (typeof rcfRestoreFrom === 'function') { try { smp = await rcfRestoreFrom(z); } catch (e) { console.warn('samples', e); } }      /* 2.88: the Samples shelf */
+    const smpSay = smp ? smp + ' sample' + (smp === 1 ? '' : 's') + ' put back on your Samples shelf' : '';
+    if (!arrs.length) { if (z.get('prints.json') || z.get('samples.json')) { const bits = [prints ? prints + ' soundprint' + (prints === 1 ? '' : 's') + ' added to Your soundprints' : '', smpSay].filter(Boolean); toast(bits.length ? bits.join(' · ') : 'You already have everything in this backup', 'ok'); return; } throw new Error('no song found in this zip'); }
     let last = null; const dec = new TextDecoder();
     for (const ak of arrs) {
       const pre = ak.slice(0, ak.length - 'arrangement.json'.length), arr = JSON.parse(dec.decode(await z.get(ak).get())), id = projId(); if (!arr.song) continue;
@@ -316,7 +319,7 @@ async function projImport(file) {
       if (arr.track && arr.track.file && z.get(pre + arr.track.file)) { const u = await z.get(pre + arr.track.file).get(), buf = u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); await pdbPut('blobs', { buf, type: arr.track.type || 'audio/mp4', name: arr.track.fileName || 'track' }, id + '/track'); rec.track = { name: arr.track.name, title: arr.track.title, artist: arr.track.artist, dur: arr.track.dur, fileName: arr.track.fileName || 'track', type: arr.track.type || 'audio/mp4', bytes: buf.byteLength }; bytes += buf.byteLength; }
       rec.title = rec.song.title || 'Untitled'; rec.artist = rec.song.artist || ''; rec.size = bytes; rec.nTakes = rec.takes.length; await pdbPut('projects', rec); last = id;
     }
-    await projRefresh(); bus.emit('projects'); if (last) { await projLoad(last); toast('Imported “' + S.title + '”' + (arrs.length > 1 ? ' (and ' + (arrs.length - 1) + ' more in the library)' : ''), 'ok'); }
+    await projRefresh(); bus.emit('projects'); if (last) { await projLoad(last); toast('Imported “' + S.title + '”' + (arrs.length > 1 ? ' (and ' + (arrs.length - 1) + ' more in the library)' : '') + (smpSay ? ' · ' + smpSay : ''), 'ok'); }
   } catch (e) { console.warn(e); toast('Import failed: ' + (e.message || e), 'bad'); }
 }
 

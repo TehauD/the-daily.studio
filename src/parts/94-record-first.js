@@ -19,9 +19,10 @@ async function rcfLoad(force) {
   if (await rcfDb()) try { for (const k of await pdbKeys('blobs', RCF_I)) { const m = await pdbGet('blobs', k); if (m && m.id) out.push(m); } } catch (e) { console.warn('samples', e); }
   out.sort((a, b) => b.t - a.t); RCF.items = out; RCF.loaded = true; rcfCount(); bus.emit('samples'); return out;
 }
-async function rcfSave(meta, pcm) {
+async function rcfSave(meta, pcm) { return rcfSaveI16(meta, toI16(pcm)); }
+async function rcfSaveI16(meta, a) {
   if (!(await rcfDb())) throw new Error('this browser will not let the studio keep recordings here');
-  const a = toI16(pcm); meta.bytes = a.length * 2; await pdbPut('blobs', a, RCF_A + meta.id); await pdbPut('blobs', meta, RCF_I + meta.id);
+  meta.bytes = a.length * 2; await pdbPut('blobs', a, RCF_A + meta.id); await pdbPut('blobs', meta, RCF_I + meta.id);
   RCF.items = [meta].concat(RCF.items.filter(x => x.id !== meta.id)); rcfCount(); bus.emit('samples');
 }
 async function rcfPcm(id) { try { const a = await pdbGet('blobs', RCF_A + id); return a ? fromI16(a) : null; } catch (e) { return null; } }
@@ -220,6 +221,28 @@ function rcfDraw() {
   if (RCF.st === 'rec' && RCF.from && performance.now() - RCF.from.t < 8000) { const sg = m.querySelector('.rf-stop-glow'), fr = RCF.from; RCF.from = null;
     if (sg && sg.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { const r = sg.getBoundingClientRect(); if (r.width) try { sg.animate([{ transform: 'translate(' + (fr.cx - (r.left + r.width / 2)) + 'px,' + (fr.cy - (r.top + r.height / 2)) + 'px) scale(' + (fr.w / r.width).toFixed(3) + ')', filter: 'hue-rotate(50deg) brightness(1.12)' }, { transform: 'none', filter: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)' }); } catch (e) { } } }
   rcfDockSync();
+}
+
+/* ---------- samples in the backup (2.88) ----------
+   "Back up all songs" now carries the Samples shelf too: samples.json (the list: names, kinds, flags) and samples/<id>.wav (the audio as it was kept, 16-bit).
+   Importing that zip puts back every sample that is not already on the shelf (matched by its id), so restoring twice never doubles them. Nothing is uploaded. */
+async function rcfBackupEntries() {
+  await rcfLoad(); const files = [], list = [];
+  for (const m of RCF.items) { let a = null; try { a = await pdbGet('blobs', RCF_A + m.id); } catch (e) { } if (!a || !a.length) continue; files.push({ name: 'samples/' + m.id + '.wav', data: wavI16(a, m.sr) }); list.push(Object.assign({}, m, { file: 'samples/' + m.id + '.wav' })); }
+  if (list.length) files.unshift({ name: 'samples.json', data: new TextEncoder().encode(JSON.stringify({ format: 'the-daily-studio-samples', version: 1, samples: list })) });
+  return files;
+}
+/** put back the samples in a backup zip that are not on the shelf yet; returns how many were added */
+async function rcfRestoreFrom(z) {
+  const f = z.get('samples.json'); if (!f) return 0; let P = null; try { P = JSON.parse(new TextDecoder().decode(await f.get())); } catch (e) { return 0; }
+  if (!P || !Array.isArray(P.samples)) return 0; await rcfLoad(); const have = new Set(RCF.items.map(x => x.id)); let n = 0;
+  for (const m of P.samples.slice(0, 500)) {
+    if (!m || typeof m.id !== 'string' || !/^[A-Za-z0-9_-]{1,40}$/.test(m.id) || have.has(m.id)) continue; const wf = z.get('samples/' + m.id + '.wav'); if (!wf) continue;
+    let w = null; try { w = wavParse(await wf.get()); } catch (e) { continue; } if (!w || !w.i16 || !w.i16.length || w.i16.length > RCF_MAX * w.sr * 1.05) continue;
+    const meta = { id: m.id, name: String(m.name || 'Sample').slice(0, 60), kind: m.kind === 'gtr' ? 'gtr' : 'vox', sr: w.sr, dur: w.i16.length / w.sr, marks: (Array.isArray(m.marks) ? m.marks : []).filter(x => typeof x === 'number' && x >= 0 && x <= w.i16.length / w.sr).slice(0, 200), t: +m.t > 0 ? +m.t : Date.now() };
+    await rcfSaveI16(meta, w.i16); n++; have.add(m.id);
+  }
+  return n;
 }
 
 /* ---------- sound controls: always one touch away while the recorder is open ----------

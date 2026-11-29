@@ -57,7 +57,7 @@ window.__dailyRoom = (id, make) => {
    Single-file vanilla JS · Web Audio · AudioWorklet · WebMIDI · getUserMedia
    Part 01 · core helpers, settings, music theory, chord voicing engine
    ============================================================ */
-const VERSION = '2.88.0', BUILD = '530ae23', PARTS_N = +'140' || 0, LINES_N = +'23672' || 0;   /* filled in by scripts/build.mjs: the package version, and a code from the bundle's own hash */
+const VERSION = '2.88.0', BUILD = '2cdd867', PARTS_N = +'140' || 0, LINES_N = +'23698' || 0;   /* filled in by scripts/build.mjs: the package version, and a code from the bundle's own hash */
 /* support: paste your tip-jar page here (Ko-fi, Buy Me a Coffee, GitHub Sponsors, PayPal.me...). Empty = no support link is shown anywhere. */
 const BRAND = { ghApp: { clientId: 'Iv23liTjqEBQsgmGaE1Q', slug: 'tehaud-the-daily-studio' },   /* Sign in with GitHub: the GitHub App's public client id and its slug (docs/GITHUB.md); empty = only the token way */
   support: '', supportLabel: 'Buy me a coffee', name: 'the-daily.studio', short: 'the-daily.studio', tag: 'Write. Play. Create.', domain: 'the-daily.studio', url: 'https://the-daily.studio/', author: 'Tehau DeBarthe', github: 'https://github.com/TehauD', instagram: 'https://www.instagram.com/tehaud/', linkedin: 'https://www.linkedin.com/in/tehau/', repo: 'https://github.com/TehauD/the-daily.studio', journal: 'https://journal.the-daily.studio/' };
@@ -7886,7 +7886,8 @@ async function projExportAll() {
     await projSave(); toast('Packing ' + PRJ.list.length + ' songs…'); let files = []; const seen = {};
     for (const r of PRJ.list) { let d = slug(r.title); if (seen[d]) d += '-' + r.id.slice(-4); seen[d] = 1; files = files.concat(await projEntries(r.id, 'songs/' + d + '/')); }
     { const pr = prtShelfAll(); if (pr.length) files.push({ name: 'prints.json', data: new TextEncoder().encode(JSON.stringify({ format: 'the-daily-studio-prints', version: 1, prints: pr })) }); }      /* 2.65.2: Your soundprints */
-    const blob = zipBuild(files); download('the-daily.studio-backup-' + new Date().toISOString().slice(0, 10) + '.zip', blob, 'application/zip'); toast('Backup saved (' + projBytes(blob.size) + ')', 'ok'); CFG.lastBackup = Date.now(); saveCfg(); return true;
+    let ns = 0; if (typeof rcfBackupEntries === 'function') { try { const sf = await rcfBackupEntries(); ns = Math.max(0, sf.length - 1); files = files.concat(sf); } catch (e) { console.warn('samples', e); } }      /* 2.88: the Samples shelf */
+    const blob = zipBuild(files); download('the-daily.studio-backup-' + new Date().toISOString().slice(0, 10) + '.zip', blob, 'application/zip'); toast('Backup saved (' + projBytes(blob.size) + (ns ? ', with ' + ns + ' sample' + (ns === 1 ? '' : 's') : '') + ')', 'ok'); CFG.lastBackup = Date.now(); saveCfg(); return true;
   } catch (e) { console.warn(e); toast('Could not back up: ' + (e.message || e), 'bad'); return false; }
 }
 /** a .daily-song.zip (or a backup of several), a lyric sheet (.txt/.md/.lrc) or an older project .json */
@@ -7900,7 +7901,9 @@ async function projImport(file) {
     }
     const z = await zipRead(file), arrs = [...z.keys()].filter(k => /(^|\/)arrangement\.json$/.test(k));
     let prints = 0; if (z.get('prints.json')) { try { const P = JSON.parse(new TextDecoder().decode(await z.get('prints.json').get())), n0 = prtShelfAll().length; if (prtShelfMerge(P.prints)) prints = Math.max(0, prtShelfAll().length - n0); } catch (e) { } }      /* 2.65.2 */
-    if (!arrs.length) { if (z.get('prints.json')) { toast(prints ? prints + ' soundprint' + (prints === 1 ? '' : 's') + ' added to Your soundprints' : 'Your soundprints already have these', 'ok'); return; } throw new Error('no song found in this zip'); }
+    let smp = 0; if (typeof rcfRestoreFrom === 'function') { try { smp = await rcfRestoreFrom(z); } catch (e) { console.warn('samples', e); } }      /* 2.88: the Samples shelf */
+    const smpSay = smp ? smp + ' sample' + (smp === 1 ? '' : 's') + ' put back on your Samples shelf' : '';
+    if (!arrs.length) { if (z.get('prints.json') || z.get('samples.json')) { const bits = [prints ? prints + ' soundprint' + (prints === 1 ? '' : 's') + ' added to Your soundprints' : '', smpSay].filter(Boolean); toast(bits.length ? bits.join(' · ') : 'You already have everything in this backup', 'ok'); return; } throw new Error('no song found in this zip'); }
     let last = null; const dec = new TextDecoder();
     for (const ak of arrs) {
       const pre = ak.slice(0, ak.length - 'arrangement.json'.length), arr = JSON.parse(dec.decode(await z.get(ak).get())), id = projId(); if (!arr.song) continue;
@@ -7915,7 +7918,7 @@ async function projImport(file) {
       if (arr.track && arr.track.file && z.get(pre + arr.track.file)) { const u = await z.get(pre + arr.track.file).get(), buf = u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); await pdbPut('blobs', { buf, type: arr.track.type || 'audio/mp4', name: arr.track.fileName || 'track' }, id + '/track'); rec.track = { name: arr.track.name, title: arr.track.title, artist: arr.track.artist, dur: arr.track.dur, fileName: arr.track.fileName || 'track', type: arr.track.type || 'audio/mp4', bytes: buf.byteLength }; bytes += buf.byteLength; }
       rec.title = rec.song.title || 'Untitled'; rec.artist = rec.song.artist || ''; rec.size = bytes; rec.nTakes = rec.takes.length; await pdbPut('projects', rec); last = id;
     }
-    await projRefresh(); bus.emit('projects'); if (last) { await projLoad(last); toast('Imported “' + S.title + '”' + (arrs.length > 1 ? ' (and ' + (arrs.length - 1) + ' more in the library)' : ''), 'ok'); }
+    await projRefresh(); bus.emit('projects'); if (last) { await projLoad(last); toast('Imported “' + S.title + '”' + (arrs.length > 1 ? ' (and ' + (arrs.length - 1) + ' more in the library)' : '') + (smpSay ? ' · ' + smpSay : ''), 'ok'); }
   } catch (e) { console.warn(e); toast('Import failed: ' + (e.message || e), 'bad'); }
 }
 
@@ -23376,9 +23379,10 @@ async function rcfLoad(force) {
   if (await rcfDb()) try { for (const k of await pdbKeys('blobs', RCF_I)) { const m = await pdbGet('blobs', k); if (m && m.id) out.push(m); } } catch (e) { console.warn('samples', e); }
   out.sort((a, b) => b.t - a.t); RCF.items = out; RCF.loaded = true; rcfCount(); bus.emit('samples'); return out;
 }
-async function rcfSave(meta, pcm) {
+async function rcfSave(meta, pcm) { return rcfSaveI16(meta, toI16(pcm)); }
+async function rcfSaveI16(meta, a) {
   if (!(await rcfDb())) throw new Error('this browser will not let the studio keep recordings here');
-  const a = toI16(pcm); meta.bytes = a.length * 2; await pdbPut('blobs', a, RCF_A + meta.id); await pdbPut('blobs', meta, RCF_I + meta.id);
+  meta.bytes = a.length * 2; await pdbPut('blobs', a, RCF_A + meta.id); await pdbPut('blobs', meta, RCF_I + meta.id);
   RCF.items = [meta].concat(RCF.items.filter(x => x.id !== meta.id)); rcfCount(); bus.emit('samples');
 }
 async function rcfPcm(id) { try { const a = await pdbGet('blobs', RCF_A + id); return a ? fromI16(a) : null; } catch (e) { return null; } }
@@ -23577,6 +23581,28 @@ function rcfDraw() {
   if (RCF.st === 'rec' && RCF.from && performance.now() - RCF.from.t < 8000) { const sg = m.querySelector('.rf-stop-glow'), fr = RCF.from; RCF.from = null;
     if (sg && sg.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { const r = sg.getBoundingClientRect(); if (r.width) try { sg.animate([{ transform: 'translate(' + (fr.cx - (r.left + r.width / 2)) + 'px,' + (fr.cy - (r.top + r.height / 2)) + 'px) scale(' + (fr.w / r.width).toFixed(3) + ')', filter: 'hue-rotate(50deg) brightness(1.12)' }, { transform: 'none', filter: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)' }); } catch (e) { } } }
   rcfDockSync();
+}
+
+/* ---------- samples in the backup (2.88) ----------
+   "Back up all songs" now carries the Samples shelf too: samples.json (the list: names, kinds, flags) and samples/<id>.wav (the audio as it was kept, 16-bit).
+   Importing that zip puts back every sample that is not already on the shelf (matched by its id), so restoring twice never doubles them. Nothing is uploaded. */
+async function rcfBackupEntries() {
+  await rcfLoad(); const files = [], list = [];
+  for (const m of RCF.items) { let a = null; try { a = await pdbGet('blobs', RCF_A + m.id); } catch (e) { } if (!a || !a.length) continue; files.push({ name: 'samples/' + m.id + '.wav', data: wavI16(a, m.sr) }); list.push(Object.assign({}, m, { file: 'samples/' + m.id + '.wav' })); }
+  if (list.length) files.unshift({ name: 'samples.json', data: new TextEncoder().encode(JSON.stringify({ format: 'the-daily-studio-samples', version: 1, samples: list })) });
+  return files;
+}
+/** put back the samples in a backup zip that are not on the shelf yet; returns how many were added */
+async function rcfRestoreFrom(z) {
+  const f = z.get('samples.json'); if (!f) return 0; let P = null; try { P = JSON.parse(new TextDecoder().decode(await f.get())); } catch (e) { return 0; }
+  if (!P || !Array.isArray(P.samples)) return 0; await rcfLoad(); const have = new Set(RCF.items.map(x => x.id)); let n = 0;
+  for (const m of P.samples.slice(0, 500)) {
+    if (!m || typeof m.id !== 'string' || !/^[A-Za-z0-9_-]{1,40}$/.test(m.id) || have.has(m.id)) continue; const wf = z.get('samples/' + m.id + '.wav'); if (!wf) continue;
+    let w = null; try { w = wavParse(await wf.get()); } catch (e) { continue; } if (!w || !w.i16 || !w.i16.length || w.i16.length > RCF_MAX * w.sr * 1.05) continue;
+    const meta = { id: m.id, name: String(m.name || 'Sample').slice(0, 60), kind: m.kind === 'gtr' ? 'gtr' : 'vox', sr: w.sr, dur: w.i16.length / w.sr, marks: (Array.isArray(m.marks) ? m.marks : []).filter(x => typeof x === 'number' && x >= 0 && x <= w.i16.length / w.sr).slice(0, 200), t: +m.t > 0 ? +m.t : Date.now() };
+    await rcfSaveI16(meta, w.i16); n++; have.add(m.id);
+  }
+  return n;
 }
 
 /* ---------- sound controls: always one touch away while the recorder is open ----------
