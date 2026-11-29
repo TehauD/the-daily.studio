@@ -26,7 +26,7 @@ The glowing gold **Record** hexagon is the first thing on the start screen. Tap 
 - **Samples** are not songs. They live on the **Samples** shelf (🎙 at the top right, or **Samples** on the start card), on this device, never uploaded. **Use in a song** puts one in as a Vocal or Guitar take at the playhead; the song is not changed until you do. A sample can also be played, renamed, saved as a WAV or deleted from the shelf.
 - **Sound controls (the dock at the bottom of the recorder):** pick the **Input**, set the recording **Level** (watch the meter: red means it clipped; the review also tells you if it did), set **Master** volume, turn on **Hear myself** (headphones!) and hit **Kill audio** (or Ctrl + .) if something peaks or feeds back. Killing mid-take keeps what you recorded; **Resume audio** brings the engine back, the microphone stays off until you press Record. On a phone, tap 🎚 Sound for the sliders; Kill is always visible.
 - **Hexagons:** Appearance ▸ Hexagons sets the field behind the recorder to Moving, Calm or Off. The Control room (the workspaces) never has it.
-- Samples are not yet in backups, folder sync or GitHub sync, so save a WAV of anything you cannot lose.
+- **Back up all songs** (☰ Songs) includes your Samples shelf (`samples.json` and `samples/*.wav` in the zip); importing that zip puts back any sample that is not already there, once. With **Folder sync** on they are also kept in a `samples/` folder beside your songs and copied both ways between computers (a rename follows; deleting one removes it from the folder, so delete it on the other computer too). GitHub sync sends no audio, so use a backup or a WAV for anything you cannot lose.
 
 ## ◎ Soundprint (2.61)
 

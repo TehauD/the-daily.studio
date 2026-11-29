@@ -7,6 +7,7 @@
      · the files are a GitHub studio's (part 74: studio.json, settings.json, songs/<id>.json …), in "the-daily.studio" inside the
        folder you pick (or the folder itself, if it already is one). A song here also lists its recordings, and media/<song id>/
        holds them: each recording as a WAV (dry, and the amp print if there is one), each backing track as the file you loaded.
+       Since 2.88 samples/ holds the Samples shelf (part 94): <id>.json and <id>.wav each, copied both ways, never merged.
        A recording never changes once it is made, so its file is only ever copied to the side that lacks it.
      · merges are GitHub's (part 74's engine): settings key by key, a song changed in both places keeps both versions, a song
        deleted here is removed there and one deleted elsewhere is kept here. A song whose recordings are still on their way keeps
@@ -96,7 +97,7 @@ async function fsCommit(at, send) {
 /** a song as a file here: the GitHub text, and the recordings it has (their settings; the audio is in media/) */
 const fsSongOut = rec => Object.assign(ghSongOut(rec), { format: 'the-daily-song-folder', takes: (rec.takes || []).map(m => Object.assign({}, m)), track: rec.track ? Object.assign({}, rec.track) : null, stemMix: rec.stemMix || null });
 const FS_ABOUT = 'This folder is a the-daily.studio studio: settings, presets, looks, notes, songs as text, and their recordings in media/. It is kept in step by the app; edit with care.';
-const FS_README = '# My the-daily.studio\n\nKept in step by [the-daily.studio](https://the-daily.studio/) (Settings ▸ Folder sync) on every computer that uses this folder. `songs/` holds each song as text, `media/<song id>/` its recordings (WAV) and backing track, and the rest your settings, rig presets, stage looks and scenes, and notes.\n';
+const FS_README = '# My the-daily.studio\n\nKept in step by [the-daily.studio](https://the-daily.studio/) (Settings ▸ Folder sync) on every computer that uses this folder. `songs/` holds each song as text, `media/<song id>/` its recordings (WAV) and backing track, `samples/` your Samples (a .json and a .wav each), and the rest your settings, rig presets, stage looks and scenes, and notes.\n';
 const fsLocal = () => ghLocal({ songOut: fsSongOut, st: CFG.fsync, max: FS_MAX, about: FS_ABOUT, readme: FS_README });
 
 /* ---------- recordings and backing tracks ---------- */
@@ -238,6 +239,7 @@ async function fsSync(why) {
       await fsOpen(); await fsAbsorb();      /* the cloud drive's second versions first, then the engine (which may find more) */
       rep = await studioSync(FS_B, why); SYNC.at = Date.now(); CFG.syncAt = SYNC.at; FS_B.quiet(saveCfg);
       const clash = FS.clashes; if (rep) rep.clash = clash; if (clash) toast(clash + (clash === 1 ? ' song was' : ' songs were') + ' saved on two computers before the cloud drive caught up, so both versions are kept (“… (from another device)”).', 'warn');
+      try { if (typeof fsSamples === 'function') await fsSamples(why); } catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'NotFoundError')) throw e; console.warn('[folder] samples', e); }      /* 2.88: the Samples shelf, both ways (part 94) */
       if (CFG.fsync.zips) await syncZips(why === 'now' || why === 'connect');
       if (!CFG.fsync.told) { CFG.fsync.told = true; FS_B.quiet(saveCfg); toast('Your backup folder now keeps your whole studio in step (songs, recordings, settings and looks) in “' + fsWhere() + '”. Choose the same folder on another computer to have the same studio there. Each song’s .daily-song.zip is still saved too.', 'ok'); }
     } catch (e) {
