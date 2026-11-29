@@ -13,8 +13,8 @@ suite('e2e-guide', async t => {
 
   // ---- the first page: goals, not levels
   const p = await open({ w: 1440, h: 900 });
-  const f = await p.evaluate(() => ({ q: (document.getElementById('bootQ') || {}).textContent, goals: [...document.querySelectorAll('.boot-goal')].map(b => b.dataset.goal + ':' + b.querySelector('b').textContent), pro: !!document.querySelector('.boot-door[data-door="explore"]'), doors: [...document.querySelectorAll('.boot-door')].map(b => b.dataset.door + ':' + b.querySelector('small').textContent).join('|'), me: [...document.querySelectorAll('#bootMe [data-me]')].map(b => b.dataset.me).join(), over: document.documentElement.scrollWidth > innerWidth, gum: window.__gum, lvl: /level|beginner|expert|skill/i.test(document.querySelector('.boot-card').textContent) }));
-  ok(/choose a room/i.test(f.q) && f.doors === 'song:Opens Songwriter|stage:Opens Studio|learn:Opens Practice|explore:Opens the Full Rig' && f.me === 'sing,guitar,new,tech', '2.67, 2.88: Rooms offers four ways in, one per workspace (each says which it opens), and an optional “I’m mostly a” (' + f.doors + ')');
+  const f = await p.evaluate(() => ({ q: (document.getElementById('bootQ') || {}).textContent, goals: [...document.querySelectorAll('.boot-goal')].map(b => b.dataset.goal + ':' + b.querySelector('b').textContent), pro: !!document.querySelector('.boot-door[data-door="explore"]'), doors: [...document.querySelectorAll('.boot-door')].map(b => b.dataset.door + ':' + b.querySelector('b').textContent).join('|'), me: [...document.querySelectorAll('#bootMe [data-me]')].map(b => b.dataset.me).join(), over: document.documentElement.scrollWidth > innerWidth, gum: window.__gum, lvl: /level|beginner|expert|skill/i.test(document.querySelector('.boot-card').textContent) }));
+  ok(/choose a room/i.test(f.q) && f.doors === 'song:Writing room|stage:Stage|learn:Practice room|explore:Control room' && f.me === 'sing,guitar,new,tech', '2.67, 2.88: Rooms offers four ways in, one per workspace (each says which it opens), and an optional “I’m mostly a” (' + f.doors + ')');
   ok(f.goals.join('|') === 'play:Play with a band|write:Write down what you play|hum:Turn a hum into a song|loop:Record, loop and layer|split:Learn a song|show:Run a show', 'then the six single tasks (' + f.goals.join(' | ') + ')');
   ok(!f.lvl && f.pro && !f.over && f.gum.audio === 0 && f.gum.video === 0, 'it never asks how good you are, offers a way to open everything, and asks for neither microphone nor camera');
   await p.ctx.close();
@@ -156,5 +156,10 @@ suite('e2e-guide', async t => {
   const pc = await ph.evaluate(() => { const a = document.getElementById('gd').getBoundingClientRect(); return { inside: a.left >= 0 && a.right <= innerWidth && a.top >= 0 && a.bottom <= innerHeight, steps: getComputedStyle(document.querySelector('#gd .gd-steps')).display, over: document.documentElement.scrollWidth > innerWidth, w: Math.round(a.width) }; });
   ok(pc.inside && pc.steps === 'none' && !pc.over, 'on a phone the session card is a compact strip inside the screen (' + pc.w + ' px wide)');
   await ph.ctx.close();
+  /* the public guide's “Try it in the studio” button: /?try=hum begins in the studio and starts that session, and the address is cleaned */
+  { const q = await t.open({ boot: false, init: FRESH }); await q.addInitScript(SPY); await q.goto(t.BASE + '?try=hum&debug'); await poll(() => q.evaluate(() => !document.getElementById('boot') && !!(window.__daily && window.__daily.GD && window.__daily.GD.id)), 20000);
+    const r = await q.evaluate(() => ({ id: window.__daily.GD.id, i: window.__daily.GD.i, url: location.search }));
+    ok(r.id === 'hum' && r.i === 0 && !/try=/.test(r.url), '?try=hum begins in the studio and starts the Hum guided session at its first step, and the address is cleaned (' + r.id + ', step ' + r.i + ')');
+    await q.goto(t.BASE + '?try=nonsense&debug'); await wait(3300); ok(await q.evaluate(() => !!document.getElementById('boot') && !(window.__daily && window.__daily.GD.id)), 'an unknown name does nothing: the start card shows as usual'); await q.ctx.close(); }
   ok(t.errors ? t.errors().length === 0 : true, 'no console errors');
 });

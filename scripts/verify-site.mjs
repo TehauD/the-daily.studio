@@ -36,9 +36,6 @@ ok(sw.includes('daily-songs-' + ver), 'service worker cache name matches package
 const man = JSON.parse(rd('manifest.webmanifest')); ok(man.name && man.start_url && man.icons.length >= 3, 'manifest has name, start_url and icons');
 ok(!/fretwork/i.test(rd('manifest.webmanifest') + rd('404.html')), 'no old product name in manifest or 404 page');
 const j = rd('journal/index.html'); ok(/Content-Security-Policy/.test(j), 'The Daily page keeps its own CSP');
-/* 2.50: The Daily has its own address; the pages that move a journal there each allow only their own script */
-for (const f of ['journal/moving.html', 'journal/move.html']) { const t = existsSync(join(d, f)) ? rd(f) : '', sc = (t.match(/<script>([\s\S]*?)<\/script>/) || [])[1] || '', pol = (t.match(/Content-Security-Policy" content="([^"]+)/) || [])[1] || '';
-  ok(sc && pol.includes("script-src 'sha256-" + createHash('sha256').update(sc).digest('base64') + "'") && /default-src 'none'/.test(pol) && !/__SCRIPT_HASH__/.test(t), f + ': present, and its policy allows only its own script'); }
 /* 2.53.1: nothing private is deployed or committed */
 { const all = []; const walk = dir => readdirSync(join(d, dir), { withFileTypes: true }).forEach(e => { const rel = dir ? dir + '/' + e.name : e.name; if (e.isDirectory()) walk(rel); else all.push(rel); }); walk('');
   const bad = all.filter(f => /(^|\/)\.(?!well-known\/|assetsignore$)/.test(f) || /(^|\/)(\.env[^/]*|\.dev\.vars[^/]*|package(-lock)?\.json|wrangler\.[a-z]+|[^/]+\.(pem|key|p12))$/.test(f) || /(^|\/)(node_modules|\.git|\.wrangler)\//.test(f));
@@ -112,7 +109,7 @@ for (const p of PAGES) {
     ok(['https://github.com/TehauD"', 'https://www.linkedin.com/in/tehau/"', 'https://www.instagram.com/tehaud/"', 'https://journal.the-daily.studio/"'].every(u => h.includes('href="' + u)) && /My mom put a guitar in my hands/.test(h) && /The rest of what I make/.test(h) && /may it bring you joy/.test(h) && !/my line is simple/.test(h), name + 'it links to GitHub, LinkedIn, Instagram and the journal, explains the relationship, and keeps the origin story'); }
   ok(p.faq ? p.faq.every(([q]) => b.includes(q.replace(/&/g, '&amp;'))) : true, name + 'every FAQ question in the data is visible on the page');
   ok(!/<script[^>]+\bsrc=/i.test(h) && !/<img(?![^>]*\balt="[^"]+")/i.test(h) && !/<img(?![^>]*\bwidth=)/i.test(h), name + 'no external script; every image has alt text and a size');
-  const bad2 = [...h.matchAll(/(?:href|src)="([^"#]+)(?:#[^"]*)?"/g)].map(m => m[1]).filter(u => !/^(https?:|mailto:|data:)/.test(u)).filter(u => { const f = posix.normalize(posix.join(here, u)); const g = f.endsWith('/') ? f + 'index.html' : f; return !existsSync(join(d, g)); });
+  const bad2 = [...h.matchAll(/(?:href|src)="([^"#]+)(?:#[^"]*)?"/g)].map(m => m[1].replace(/\?[^#]*$/, '')).filter(u => !/^(https?:|mailto:|data:)/.test(u)).filter(u => { const f = posix.normalize(posix.join(here, u)); const g = f.endsWith('/') ? f + 'index.html' : f; return !existsSync(join(d, g)); });
   ok(!bad2.length, name + 'every local link and picture exists' + (bad2.length ? ': ' + bad2.join(', ') : ''));
 }
 ok(known.size === PAGES.length, 'every guide page has its own title');

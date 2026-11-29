@@ -1,6 +1,6 @@
 # Community and sharing policy
 
-Last updated 28 November 2026.
+Last updated 29 November 2026.
 
 Most of the studio never leaves your device. This policy is about the few places where something you make can be kept on, or shown through, this site, and what happens when there is a problem with it. It sits under the [terms of use](#terms).
 
@@ -41,7 +41,7 @@ If you believe a drop or a recording hosted on this site infringes your copyrigh
 5. a statement that the information in your notice is accurate and that you are the owner or authorised to act for the owner, under penalty of perjury (where your law asks for that);
 6. your signature, typed is fine.
 
-The operator removes material that is shown to infringe, usually within a few days, and tells the account that sent it. A formal designated agent has **not** yet been registered with the US Copyright Office; notices sent to the address above are handled directly by the operator in the meantime, and this page will say when an agent is registered.
+The operator removes material that is shown to infringe, usually within a few days, and tells the account that sent it. The service has a designated agent registered with the US Copyright Office (listed in its DMCA Designated Agent Directory under “the-daily.studio”). Send notices to the email address above, or to the agent's contact details in that directory.
 
 **Counter-notice.** If your own work was removed by mistake, say so by the same email: tell us what it was, where it was, that you believe in good faith it was removed by mistake or misidentification, and that you are the owner or authorised. The operator may restore it after a reasonable time unless the complainant says they have started legal action.
 

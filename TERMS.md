@@ -1,12 +1,12 @@
 # Terms of use
 
-Last updated 28 November 2026.
+Last updated 29 November 2026.
 
 the-daily.studio is free software that runs in your web browser. By using it, you agree to these terms. They sit alongside the licence (MIT), the [privacy statement](#privacy) and the [community and sharing policy](#community) on this page.
 
 ## Who runs this
 
-the-daily.studio is built and operated by **Tehau DeBarthe** (TehauD), an independent developer and musician, as an open-source project. It is run by an individual, not by a company. Below, "the project" and "the operator" mean that person. Questions about these terms, privacy requests and copyright complaints go to <tehau@the-daily.studio> (more in [Security and contact](#contact)).
+the-daily.studio is built and operated by **Tehau DeBarthe** (TehauD), an independent developer and musician based in Kansas, United States, as an open-source project. It is run by an individual, not by a company. Below, "the project" and "the operator" mean that person. Questions about these terms, privacy requests and copyright complaints go to <tehau@the-daily.studio> (more in [Security and contact](#contact)).
 
 These terms cover using the website at the-daily.studio and its few hosted features: recordings sent with a song link, Drops and Sign in with GitHub. The code itself is under the [MIT licence](#licence).
 
@@ -15,10 +15,11 @@ These terms cover using the website at the-daily.studio and its few hosted featu
 - **Use it lawfully and considerately.** Do not use the studio or its hosted features to break the law, infringe anyone's rights, harass or threaten anyone, spread malware, try to reach other people's data, probe or overload the service, get around its limits (such as the daily limits on sending and dropping), scrape or bulk-download what others have shared, or misuse the report button.
 - **Some content is never welcome:** anything sexual involving a minor, anything that incites violence or hatred against people, and anything that exposes private information about someone. It will be removed and the sender stopped.
 - **Age.** The studio is for a general audience and is not directed at children under 13. The hosted features need a GitHub account, and GitHub's own terms set a minimum age. If you are under the age of majority where you live, ask a parent or guardian before you use them. See [Children](#children) in the privacy statement.
-- **No accounts of its own.** The studio has no sign-up. Sign in with GitHub only tells the site which account is sending something, so limits can be applied and abuse can be traced.
+- **No accounts of its own.** The studio has no sign-up. Sign in with GitHub is used solely to identify the account using hosted features, apply service limits, investigate abuse, and protect the security of the service.
 
 ## Your content
 
+- **You keep ownership of content you create or upload.** By using hosted features that share or transmit content, you give the operator only the permissions reasonably necessary to store, process, display and deliver that content as part of the service, and nothing more.
 - **What you make is yours.** The project claims no rights in your songs, words, recordings or anything else you make with the app.
 - **The beats and the band are yours to use.** The beats, grooves, progressions and instrument sounds are made by the app's own code and were written for it, not taken from recordings. What you make over them is yours, and you may release it.
 - **What you bring in is your responsibility.** You need the right to use the audio, lyrics, chord sheets, tab, MIDI files and backing tracks you open, paste or record in the app. The app ships with no one else's recordings or lyrics.
@@ -36,6 +37,7 @@ These terms cover using the website at the-daily.studio and its few hosted featu
 - **One exception: recordings sent with a song link (2.54).** If you tick **Include my recordings**, the project keeps them on this site, encrypted, for 7 days, so the people you send the link to can open them. You need to be signed in with GitHub, and there's a daily limit. Anyone with the link can report them. The site's owner may remove recordings, or stop an account from sending, when a report shows they break these terms. You are still the one sharing them, and the rules below apply to them too.
 - **Share only what you have the right to share.** Share your own songs, words and recordings, or other people's work with their permission. Posting a cover, someone else's lyrics or a backing track you did not make usually needs permission or a licence from the people who own them (songwriters, publishers, record labels). Many platforms have their own rules and licences for music; following them is up to you.
 - **Do not use the app to infringe anyone's rights**, or to make or share anything unlawful, harmful or misleading.
+- **Copyright complaints.** If you believe material on the service infringes your copyright, email <tehau@the-daily.studio> with: identification of the copyrighted work; identification of the allegedly infringing material (where it is); your contact information; a statement, made in good faith, that the use is not authorised by the owner, its agent or the law; and a statement, under penalty of perjury, that the information is accurate and that you are the owner or authorised to act for the owner. How complaints, counter-notices and repeat infringers are handled is in the [community and sharing policy](#community).
 - **The project cannot take down what it never had.** If someone asks you to remove something you shared, that is between you and them. Recordings sent with a link are the exception: report them with **⚑ Report** in the link's window, or through the contact in [SECURITY.md](SECURITY.md), and the site's owner can remove them.
 - The app asks you to confirm that you have the right to share before you share for the first time on a device, shows a reminder each time, and puts a notice in every share page it makes.
 
@@ -54,23 +56,27 @@ These terms cover using the website at the-daily.studio and its few hosted featu
 
 ## Suspension and removal
 
-The operator may, at any time and with or without notice, remove or refuse content that is hosted on this site (a drop, or recordings sent with a link), limit or stop sharing, block a GitHub account from the hosted features, or suspend access to them. Reasons include breaking these terms or the [community and sharing policy](#community), a valid complaint, a legal requirement, abuse, or protecting the service and other people. The studio itself keeps working on your device. If you think a decision was a mistake, use the contact routes and say why; the operator will look at it in good faith, but the decision is the operator's to make.
+The operator may, at any time and with or without notice, remove or refuse content that is hosted on this site (a drop, or recordings sent with a link), limit or stop sharing, block a GitHub account from the hosted features, or suspend access to them. Reasons include breaking these terms or the [community and sharing policy](#community), a valid complaint, a legal requirement, abuse, activity that threatens the safety, stability or lawful operation of the service, or protecting other people. The studio itself keeps working on your device. If you think a decision was a mistake, use the contact routes and say why; the operator will look at it in good faith, but the decision is the operator's to make.
 
 ## If a feature, or the service, ends
 
 The studio runs in your browser and keeps your work on your device, so it keeps working from the copy already in your browser even if the website changes or goes away. Back up your songs (**☰ Songs ▸ Back up all songs**) and save a WAV of any sample you cannot lose.
 
-The hosted features are provided as available. Any of them may change, be limited, or be stopped at any time. Recordings sent with a link and drops are deleted after 7 days in any case, and if a hosted feature ends, whatever it still holds is deleted. Because the code is MIT-licensed, anyone may run their own copy.
+The service is provided free of charge, and you accept that it may change, become unavailable, or be discontinued at any time. The project is experimental: features may be added, modified, restricted or removed without notice. The hosted features are provided as available, and any of them may change, be limited, or be stopped at any time. Recordings sent with a link and drops are deleted after 7 days in any case, and if a hosted feature ends, whatever it still holds is deleted. Because the code is MIT-licensed, anyone may run their own copy.
 
 ## AI agents
 
 An AI agent you run in your browser acts on your behalf. Whatever it reads, changes, makes or shares through the studio is your responsibility, as if you had done it yourself.
 
-## No warranty, and who is responsible
+## No warranty
 
-- The app is provided "as is", without warranty of any kind, under the MIT licence shown on this page.
-- To the fullest extent the law allows, the authors and maintainers of the-daily.studio are not liable for any claim, damages or other liability arising from your use of the app, or from content you make, share or publish with it.
-- You, not the project or its maintainers, are responsible for the content you share and for any claims that arise from it.
+the-daily.studio and its hosted features are provided "as is" and "as available". The operator does not promise that the service will be uninterrupted, secure, error-free, or suitable for any particular purpose. To the extent permitted by law, all warranties, whether express or implied, are disclaimed. The code itself is under the MIT licence shown on this page, which carries its own warranty disclaimer.
+
+## Limitation of liability
+
+To the extent permitted by law, the operator is not liable for indirect, incidental, special, consequential, or punitive damages, or for loss of data, profits, goodwill, or business opportunities arising from use of the service. The same goes for the project's contributors, and for any claim or other liability arising from content you make, share or publish with the app.
+
+You, not the project or its maintainers, are responsible for the content you share and for any claims that arise from it. Nothing in these terms limits a right or a liability that the law does not allow to be limited.
 
 ## Claims about what you share (indemnity)
 
@@ -80,7 +86,7 @@ To the extent the law allows, you agree to defend and compensate the operator an
 
 If you have a problem with the service or these terms, please contact the operator first (see [Security and contact](#contact)) and give about 30 days to sort it out together; most things can be.
 
-These terms are governed by the law of the place where the operator is based, and disputes that cannot be settled informally go to the courts there, unless the law where you live gives you the right to bring a claim in your own courts, or protects you in ways these terms cannot take away. The place will be named here if the project later has a legal entity of its own.
+These terms are governed by the laws of the State of Kansas, United States, without regard to its conflict-of-laws rules. Disputes that cannot be settled informally go to the state and federal courts located in Kansas, and you and the operator consent to those courts, unless the law where you live gives you the right to bring a claim in your own courts, or protects you in ways these terms cannot take away. If the project later has a legal entity of its own, this clause will be updated to say so.
 
 ## If part of these terms does not work
 

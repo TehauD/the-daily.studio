@@ -1,5 +1,7 @@
 # Privacy
 
+Last updated 29 November 2026.
+
 **the-daily.studio does not operate user accounts, advertising, behavioural analytics, cookies or a central music library.** Most of what the studio does happens locally in your browser: what you play, sing, record, type or drop in is processed there and stays on your device. Certain optional features communicate with third-party services or temporarily store information, and this page explains each of them: who receives what, when, and for how long.
 
 Two things are always true of a website. Loading it goes through Cloudflare, which sees your IP address and request details (item 1 below). And two optional features keep something on this site for a short time, only when you choose them: recordings you send with a song link are kept encrypted for 7 days (item 6), and songs you drop are kept for review and then public for 7 days (item 7).
@@ -8,7 +10,7 @@ Those sentences are claims about how the software behaves, so this page says exa
 
 ## Who is responsible, and how to reach them
 
-The studio is built and operated by **Tehau DeBarthe** (TehauD), an independent developer, as an open-source project. It is run by an individual, not a company. That person decides how the few hosted features work and is the only one who can see what they hold: the account number and, for a drop, the login of the GitHub account that sent something, the encrypted recordings or the drop itself, and the reports made about them.
+The studio is built and operated by **Tehau DeBarthe** (TehauD), an independent developer based in Kansas, United States, as an open-source project. It is run by an individual, not a company. That person decides how the few hosted features work and is the only one who can see what they hold: the account number and, for a drop, the login of the GitHub account that sent something, the encrypted recordings or the drop itself, and the reports made about them.
 
 - **Privacy questions and requests** (to see, correct or delete something this site holds about you, or to object to how it is used): email <tehau@the-daily.studio> with "Privacy request" as the subject (more in [Security and contact](#contact)). You can also delete your own recordings yourself with **Take them back** in the send window, and drops and recordings are deleted automatically after 7 days. Whatever your country, you can ask; where the law there gives you rights over personal data (for example under the EU and UK GDPR or in California), the operator will honour them for the data it holds.
 - **Copyright complaints** go to the same place, as set out in the [community and sharing policy](#community).
@@ -91,9 +93,8 @@ An agent is software you run, and it usually works with an AI service. When it r
 
 ## The Daily at journal.the-daily.studio
 
-The site also hosts [The Daily](https://journal.the-daily.studio/), a separate journal app by the same author, at its own address (2.50; it was at `/journal/` before). Its entries stay in your browser. It contacts GitHub, Azure DevOps or an AI provider only if you enter your own credentials and use those features, and it sends them straight from your browser to that provider, never to this site. Its page also allows images from any `https` address, so an entry that links to a remote picture makes your browser fetch it. Because it has its own address, your browser keeps its data apart from the studio's. The studio never loads The Daily unless you open it.
+The site also hosts [The Daily](https://journal.the-daily.studio/), a separate journal app by the same author, at its own address (2.50; it was at `/journal/` before, and that address now forwards to the new one). Its entries stay in your browser. It contacts GitHub, Azure DevOps or an AI provider only if you enter your own credentials and use those features, and it sends them straight from your browser to that provider, never to this site. Its page also allows images from any `https` address, so an entry that links to a remote picture makes your browser fetch it. Because it has its own address, your browser keeps its data apart from the studio's. The studio never loads The Daily unless you open it.
 
-**Moving from the old address.** A journal kept at `the-daily.studio/journal/` moves with **Move my journal** on that page: the page reads it in your browser and hands it to the new address in your browser, through a window it opens. Nothing is uploaded, and each page accepts the hand-over only from the other. Once it has moved, **Remove the old copy** clears it from the old address.
 
 ## Hum to Song
 
@@ -114,7 +115,7 @@ the-daily.studio is a general-audience music tool. It is **not directed at child
 | Check | Result |
 | --- | --- |
 | Application version | 2.88.0 |
-| Last verified | 2026-11-28 |
+| Last verified | 2026-11-29 |
 | Automated privacy test | Passed (41 checks, Chromium) |
 | Network allowlist | Passed: a whole session made no request to any site outside the list above |
 | Storage audit | Passed: only the app’s own `fw.*` keys and databases, and no cookies |

@@ -138,7 +138,7 @@ Object.defineProperty(GD_SESSIONS.song = {
   { id: 'words', on: 'desk', short: 'Write a line', text: 'Write a line of words. Words (or Both) at the top of Write shows the lyrics box: type, and put a chord in [brackets] before the syllable it lands on. ✎ Rhymes helps.', target: '.wr-mode', go: () => { gdInSongwriter(); dockGo('tab'); try { if (WR.mode === 'tab') wrMode('both'); } catch (e) { } }, setup: () => gdInSongwriter(), done: () => S.sections.some(s => (s.lyrics || '').trim().length > 3) },
   { id: 'part', on: 'desk', short: 'Add a second part', text: 'A song needs somewhere to go. Press ＋ beside the section chips and add a Chorus (or a Verse): it is named and placed for you, and can copy the chords of another part.', target: '#wrSecAdd', go: () => { gdInSongwriter(); dockGo('tab'); }, setup: () => { GD.base = S.sections.length; }, done: () => S.sections.length > (GD.base || 0) },
   { id: 'take', on: 'desk', short: 'Record a take', text: () => 'Connect your microphone or guitar (Audio, top right) if you have not. Press ● Record at the top (or R), ' + (meNow() === 'sing' ? 'sing' : 'play or sing') + ' it once through after the count-in, then ■ Stop.', target: () => UI.rec, setup: () => { GD.base = TAKES.length; }, done: () => TAKES.length > (GD.base || 0) && !REC },
-  { id: 'stage', on: 'desk', short: 'Take it to the stage', text: 'Press Into the Studio → at the end of the tools row. The same song, on a stage: visuals that move with it, and ★ Showtime to play it full screen.', target: '#gtNext', done: () => !!goalNow() && goalNow().id === 'performer' },
+  { id: 'stage', on: 'desk', short: 'Take it to the stage', text: 'Press Into the Stage → at the end of the tools row. The same song, on a stage: visuals that move with it, and ★ Showtime to play it full screen.', target: '#gtNext', done: () => !!goalNow() && goalNow().id === 'performer' },
   { id: 'out', on: 'desk', short: 'Send it', text: 'Press ⇩ Export in the tools row. Audio, a one-file share page, the lyric sheet, or the whole song as a link: choose how it leaves.', target: '#gtExp', done: () => DOCK.cur === 'exp' || !!document.getElementById('slUrl') },
   /* on a phone: the same song, on the phone's own screens (Beats, Words, Sing, and the whole song) */
   { id: 'idea', on: 'phone', short: 'Start with an idea', text: () => (meNow() === 'sing' ? 'Tap ● Sing or hum an idea, hum or sing for 10 to 30 seconds, then ■ Stop and Done. A band plays it back with chords.' : 'Tap Beats at the bottom, then tap one. It plays, and its chords become your song.'),
@@ -417,3 +417,14 @@ bus.on('booted', () => {
   setTimeout(go, 150);
 });
 bus.on('booted', () => { const g = gdc(); if (g.sess && GD_SESSIONS[g.sess] && !GD.id && !(CFG.goal || PRJ.goal)) setTimeout(() => guideStart(g.sess, {}), 1200); });
+
+/* ---------- 2.88: “Try it in the studio” on the public guide pages ----------
+   A guide page's button opens the studio at  /?try=hum  (or play, write, record, loop, split, show). The studio begins (no start card), and that guided
+   session starts from its first step. What is after the ? is read here, never sent anywhere, and taken out of the address at once. */
+(function guideDeepLink() {
+  let id = '', q = null; try { q = new URLSearchParams(location.search); id = q.get('try') || ''; } catch (e) { }
+  if (!/^[a-z]{2,12}$/.test(id) || !GD_SESSIONS[id]) return;
+  try { q.delete('try'); const rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch (e) { }
+  const g = gdc(); g.sess = id; g.prog[id] = 0; GD.manual = false; try { saveCfg(); } catch (e) { }
+  let n = 0; const go = () => { const b = document.getElementById('bootNoMic'); if (b && b.onclick) b.click(); else if (n++ < 60) setTimeout(go, 150); }; setTimeout(go, 300);
+})();

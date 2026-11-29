@@ -1203,7 +1203,7 @@ body[data-form=phone] .wr-sp{display:none}
 .gl-sec{border-style:dashed}.gl-more{color:var(--muted);font-weight:800}.gl-more[aria-expanded=true]{color:var(--text)}
 .gl-tools .gl-next{margin-left:auto}
 .gl-how{max-width:280px;display:grid;gap:6px}.gl-how b{font:800 13px var(--display);color:var(--goal,var(--accent))}.gl-how ol{margin:0;padding-left:18px;display:grid;gap:3px;font-size:12px}.gl-how p{margin:0}
-@container (max-width:1060px){.gl-b:not(.on) .gl-t{display:none}.gl-flow{display:none}}
+@container (max-width:1180px){.gl-b:not(.on) .gl-t{display:none}.gl-flow{display:none}}      /* 2.88: the room names are longer (Writing room, Practice room, Control room), so the other tabs fold to their icons a little sooner */
 @container (max-width:900px){.gl-nt{display:none}}
 body[data-form=phone] .goalbar{display:none}
 /* Studio Replay, lesson notes, annotate (part 68) */

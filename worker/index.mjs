@@ -8,9 +8,8 @@
      POST /auth/github/refresh  { r }         → { t, r, exp, rexp }   a new token when the old one runs out (from this site only)
    /share/* (2.54) keeps encrypted recordings for 7 days for song links (worker/share.mjs, in the R2 bucket bound as SHARES).
    Secrets (npx wrangler secret put …): GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET. Without them both routes say so and the site works as before.
-   The Daily (2.50) has its own address, journal.<site>: there "/" is The Daily and "/move/" receives a journal handed over from the old
-   address. On the site itself, /journal/ is a page that moves a journal kept there to the new address; the receiving page is not served
-   here. A short list of scanner/bot-bait paths (/.env, /wp-login.php, /.git/config, …) is deliberately routed here too and taxed with a
+   The Daily (2.50) has its own address, journal.<site>: there "/" is The Daily. The old address, the-daily.studio/journal/, only forwards
+   (301) to it; there is no page that moves a journal from one to the other any more (removed in 2.88). A short list of scanner/bot-bait paths (/.env, /wp-login.php, /.git/config, …) is deliberately routed here too and taxed with a
    slow, empty 404 (worker/honeypot.mjs, 2.69), with an optional auto-block of repeat offenders (2.69.1, off until set up) — everything
    else is the site, as before. */
 import { share } from './share.mjs';
@@ -38,11 +37,9 @@ export async function handle(req, env, fetchFn = fetch, now = Date.now(), sleepF
   if (isHoneyPath(u.pathname)) return honeypot(req, u, env, fetchFn, sleepFn);      /* scanner/bot bait (2.69, worker/honeypot.mjs) */
   if (/^journal\./.test(u.hostname)) {      /* The Daily's own address */
     if (u.pathname === '/' || u.pathname === '/index.html') return asset(env, req, u, '/journal/');
-    if (u.pathname === '/move/' || u.pathname === '/move') return asset(env, req, u, '/journal/move');
     return asset(env, req, u, '/journal/not-here');      /* everything else: the site's not-found page */
   }
-  if (u.pathname === '/journal' || u.pathname === '/journal/' || u.pathname === '/journal/index.html') return asset(env, req, u, '/journal/moving');
-  if (/^\/journal\/move(\.html)?$/.test(u.pathname)) return asset(env, req, u, '/journal/not-here');      /* the receiving page belongs to the new address only */
+  if (u.pathname === '/journal' || u.pathname.startsWith('/journal/')) return new Response(null, { status: 301, headers: { Location: 'https://journal.' + u.hostname.replace(/^www\./, '') + '/', 'Cache-Control': 'public, max-age=86400' } });      /* the old address of The Daily just forwards */
   if (u.pathname.startsWith('/share/')) return share(req, env, u, fetchFn, now);
   if (u.pathname.startsWith('/drops/api/') || u.pathname.startsWith('/drops/a/')) return drops(req, env, u, fetchFn, now);      /* Drops (2.60, worker/drops.mjs) */      /* Send with recordings (2.54, worker/share.mjs) */
   if (u.pathname === '/auth/github/callback') {

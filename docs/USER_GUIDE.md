@@ -247,6 +247,8 @@ A beat is a ready band to play, sing or write over. Tap one at the top of the **
 | 🌱 Someone new | Opens on the words · Beats · Hum an idea · Paste chords · Pads · Send | as it comes | as it comes |
 | 🎛 A producer | Beats · Piano roll · Keys · Pads · Send · the arrangement open · Backing track on the strip | Record video · video shape · Camera · Stream window · Export | as it comes |
 
+**Names (2.88):** the four workspaces now carry the same names as the rooms on the first page: **Songwriter is the Writing room, Studio is the Stage, Practice is the Practice room and Full Rig is the Control room**. Older sections of this guide, and the screenshots in them, may still use the former names.
+
 The row at the top of the centre holds four workspaces. Each one is a whole workspace with its own shape: which panel fills the middle, whether the arrangement sits above or below it, which sidebars show and what is in them, which Monitor widgets are on. Each also has its own colour and one row: the workspaces, the main tools (the first highlighted), **⋯ More** for the rest, and a button to the next workspace (2.65). The **?** at the start of the tools shows the workspace's mission and three steps. A tool that is switched on stays showing when More is folded. Choosing one replaces the last completely. Nothing is removed: every panel is still under **☰**, and **▦ Workspace** shows the four as cards with a picture of each shape, then lets you move panels anywhere.
 
 | Workspace | Opens on | Its tools |

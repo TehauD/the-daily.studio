@@ -57,7 +57,7 @@ window.__dailyRoom = (id, make) => {
    Single-file vanilla JS · Web Audio · AudioWorklet · WebMIDI · getUserMedia
    Part 01 · core helpers, settings, music theory, chord voicing engine
    ============================================================ */
-const VERSION = '2.88.0', BUILD = 'ebfd013', PARTS_N = +'140' || 0, LINES_N = +'23660' || 0;   /* filled in by scripts/build.mjs: the package version, and a code from the bundle's own hash */
+const VERSION = '2.88.0', BUILD = '530ae23', PARTS_N = +'140' || 0, LINES_N = +'23672' || 0;   /* filled in by scripts/build.mjs: the package version, and a code from the bundle's own hash */
 /* support: paste your tip-jar page here (Ko-fi, Buy Me a Coffee, GitHub Sponsors, PayPal.me...). Empty = no support link is shown anywhere. */
 const BRAND = { ghApp: { clientId: 'Iv23liTjqEBQsgmGaE1Q', slug: 'tehaud-the-daily-studio' },   /* Sign in with GitHub: the GitHub App's public client id and its slug (docs/GITHUB.md); empty = only the token way */
   support: '', supportLabel: 'Buy me a coffee', name: 'the-daily.studio', short: 'the-daily.studio', tag: 'Write. Play. Create.', domain: 'the-daily.studio', url: 'https://the-daily.studio/', author: 'Tehau DeBarthe', github: 'https://github.com/TehauD', instagram: 'https://www.instagram.com/tehaud/', linkedin: 'https://www.linkedin.com/in/tehau/', repo: 'https://github.com/TehauD/the-daily.studio', journal: 'https://journal.the-daily.studio/' };
@@ -1991,7 +1991,7 @@ function openHelp(at) {
       h('div', { class: 'hub-tiles' },
         h('button', { class: 'hub-tile primary', id: 'helpSessions', onclick: () => { close(); guideMenu(); } }, h('b', {}, '✦ Guided sessions'), h('span', {}, 'Play with a band, write a riff down, hum a song, loop and layer…')),
         h('button', { class: 'hub-tile', id: 'helpTour', onclick: () => { close(); tourStart(); } }, h('b', {}, '▶ Take the guided tour'), h('span', {}, 'A spotlight on each part of the screen.')),
-        h('button', { class: 'hub-tile', onclick: () => { close(); workspaceOpen(); } }, h('b', {}, '▦ Pick a workspace'), h('span', {}, 'Songwriter, Studio, Practice or Full Rig.')))] },
+        h('button', { class: 'hub-tile', onclick: () => { close(); workspaceOpen(); } }, h('b', {}, '▦ Pick a room'), h('span', {}, 'Writing room, Stage, Practice room or Control room.')))] },
     { key: 'keys', label: 'Shortcuts', ico: '⌨', wide: true, body: () => [h('div', { class: 'help-k' }, K.map(([a, b]) => [h('kbd', {}, a), h('span', {}, b)]))] },
     { key: 'data', label: 'Your work', ico: '🔒', sub: 'Local, private, kept on this device.', wide: true, body: () => [
       h('p', { class: 'small' }, 'Everything runs locally in your browser. Nothing is uploaded unless you choose to: GitHub sync (to your own account), a folder, or recordings sent with a link (encrypted, kept 7 days). Your work is autosaved to this browser: songs, recordings and backing tracks stay on this device (☰ Songs).'),
@@ -5987,11 +5987,11 @@ function tourSteps() { const all = document.body.dataset.form === 'phone' ? tour
 function tourStepsDesk() {
   return [
     { t: null, title: 'Welcome to the-daily.studio', b: 'A studio for writing, singing and playing that runs entirely in this browser tab. <b>Write</b> the words and chords, put a <b>beat</b> under them, <b>record</b> your voice and guitar, tune the vocal, and <b>send</b> the song to someone. Your songs stay on this device: nothing is uploaded unless you choose to sync or send it.<br><br>This tour takes about two minutes and never changes your song. Use <kbd>→</kbd> and <kbd>←</kbd>, or <kbd>Esc</kbd> to leave.' },
-    { t: tq('#goalbar .gl-pick'), side: 'bottom', title: 'Pick what you want to do', b: 'Four workspaces: <b>Songwriter</b> to write, <b>Studio</b> to play it and share it, <b>Practice</b> to learn it (or teach it) and <b>Full Rig</b> for everything. Each arranges the studio for that job and brings its own tools. Nothing is ever removed: every panel is still under <b>☰</b>.' },
+    { t: tq('#goalbar .gl-pick'), side: 'bottom', title: 'Pick what you want to do', b: 'Four rooms: the <b>Writing room</b> to write, the <b>Stage</b> to play it and share it, the <b>Practice room</b> to learn it (or teach it) and the <b>Control room</b> for everything. Each arranges the studio for that job and brings its own tools. Nothing is ever removed: every panel is still under <b>☰</b>.' },
     { t: tq('#simpleBtn'), side: 'bottom', title: '✦ Simple', b: '<b>✦ Simple</b> keeps each workspace to the few panels and tools it needs, for anyone new to a studio. Press it again for everything. <b>Full Rig</b> is the one workspace with it all, so choosing it turns Simple off.' },
     { t: tq('#left'), pre: tourSide('io'), drawer: 'left', side: 'right', title: 'Connect your input', b: '<b>Audio input</b> opens first until something is connected: choose your microphone or audio interface and check the level moves when you sing or play. If the list is empty, allow microphone access in the browser and press ⟳.', tip: 'Wired headphones give the lowest delay and stop the speakers feeding back into the mic. Bluetooth adds a lot of delay.' },
     { t: tq('#transport'), side: 'bottom', title: 'Play, record and the tempo', b: '<kbd>Space</kbd> plays and stops. <b>●</b> records with a count-in. <b>Loop</b>, <b>Click</b>, the tempo and the key are here too. <kbd>Ctrl</kbd> + <kbd>.</kbd> turns all audio input off at once.' },
-    { t: tq('#goalbar .gl-tools'), side: 'bottom', title: 'The workspace\'s tools', b: 'Each workspace has a row of tools. In Songwriter: <b>🥁 Beats</b>, <b>Paste chords</b>, Pads, Keys and <b>🔗 Send as a link</b>. In Studio: record a video, the camera and the vocal pedals. The main one is highlighted, <b>⋯ More</b> has the rest, <b>?</b> says what the workspace is for, and the button at the end takes you to the next workspace. <b>★ Showtime</b> in the song bar plays the song full screen.' },
+    { t: tq('#goalbar .gl-tools'), side: 'bottom', title: 'The workspace\'s tools', b: 'Each room has a row of tools. In the Writing room: <b>🥁 Beats</b>, <b>Paste chords</b>, Pads, Keys and <b>🔗 Send as a link</b>. On the Stage: record a video, the camera and the vocal pedals. The main one is highlighted, <b>⋯ More</b> has the rest, <b>?</b> says what the room is for, and the button at the end takes you to the next room. <b>★ Showtime</b> in the song bar plays the song full screen.' },
     { t: tq('#dock > .dockbar, #dock .tabs'), side: 'bottom', title: 'Panels are tabs', b: 'Each workspace shows the tabs it needs. <b>Drag</b> a tab to reorder it, <b>double-click</b> it to float it as a window, and use <b>▦</b> in the top bar to rearrange. <kbd>Alt</kbd>+<kbd>1…9</kbd> jumps by position.' },
     { t: tq('#pane-band'), pane: 'band', side: 'left', title: 'Beats and the band', b: 'Tap a <b>beat</b> and a band plays it in your key: drums, bass, and guitar or keys. Choose <b>who plays</b> and how loud. With <b>Song build</b> on, each section plays at its own energy: quiet verses, big choruses, and fills and risers between them.' },
     { t: tq('#pane-tab'), pane: 'tab', side: 'left', title: 'Write: words, chords and tab', b: 'Type the words with chords over them, or paste a chord sheet. <b>☰ Whole song</b> shows every section in order with a map of the song, and <b>＋</b> adds an intro, a verse, a chorus, an interlude and the rest, named for you. For tab, click a cell and type a fret number; <kbd>h</kbd> <kbd>p</kbd> <kbd>/</kbd> <kbd>\\</kbd> <kbd>b</kbd> <kbd>~</kbd> <kbd>x</kbd> set hammer-ons, pull-offs, slides, bends, vibrato and mutes.' },
@@ -14138,7 +14138,7 @@ Object.defineProperty(GD_SESSIONS.song = {
   { id: 'words', on: 'desk', short: 'Write a line', text: 'Write a line of words. Words (or Both) at the top of Write shows the lyrics box: type, and put a chord in [brackets] before the syllable it lands on. ✎ Rhymes helps.', target: '.wr-mode', go: () => { gdInSongwriter(); dockGo('tab'); try { if (WR.mode === 'tab') wrMode('both'); } catch (e) { } }, setup: () => gdInSongwriter(), done: () => S.sections.some(s => (s.lyrics || '').trim().length > 3) },
   { id: 'part', on: 'desk', short: 'Add a second part', text: 'A song needs somewhere to go. Press ＋ beside the section chips and add a Chorus (or a Verse): it is named and placed for you, and can copy the chords of another part.', target: '#wrSecAdd', go: () => { gdInSongwriter(); dockGo('tab'); }, setup: () => { GD.base = S.sections.length; }, done: () => S.sections.length > (GD.base || 0) },
   { id: 'take', on: 'desk', short: 'Record a take', text: () => 'Connect your microphone or guitar (Audio, top right) if you have not. Press ● Record at the top (or R), ' + (meNow() === 'sing' ? 'sing' : 'play or sing') + ' it once through after the count-in, then ■ Stop.', target: () => UI.rec, setup: () => { GD.base = TAKES.length; }, done: () => TAKES.length > (GD.base || 0) && !REC },
-  { id: 'stage', on: 'desk', short: 'Take it to the stage', text: 'Press Into the Studio → at the end of the tools row. The same song, on a stage: visuals that move with it, and ★ Showtime to play it full screen.', target: '#gtNext', done: () => !!goalNow() && goalNow().id === 'performer' },
+  { id: 'stage', on: 'desk', short: 'Take it to the stage', text: 'Press Into the Stage → at the end of the tools row. The same song, on a stage: visuals that move with it, and ★ Showtime to play it full screen.', target: '#gtNext', done: () => !!goalNow() && goalNow().id === 'performer' },
   { id: 'out', on: 'desk', short: 'Send it', text: 'Press ⇩ Export in the tools row. Audio, a one-file share page, the lyric sheet, or the whole song as a link: choose how it leaves.', target: '#gtExp', done: () => DOCK.cur === 'exp' || !!document.getElementById('slUrl') },
   /* on a phone: the same song, on the phone's own screens (Beats, Words, Sing, and the whole song) */
   { id: 'idea', on: 'phone', short: 'Start with an idea', text: () => (meNow() === 'sing' ? 'Tap ● Sing or hum an idea, hum or sing for 10 to 30 seconds, then ■ Stop and Done. A band plays it back with chords.' : 'Tap Beats at the bottom, then tap one. It plays, and its chords become your song.'),
@@ -14417,6 +14417,17 @@ bus.on('booted', () => {
   setTimeout(go, 150);
 });
 bus.on('booted', () => { const g = gdc(); if (g.sess && GD_SESSIONS[g.sess] && !GD.id && !(CFG.goal || PRJ.goal)) setTimeout(() => guideStart(g.sess, {}), 1200); });
+
+/* ---------- 2.88: “Try it in the studio” on the public guide pages ----------
+   A guide page's button opens the studio at  /?try=hum  (or play, write, record, loop, split, show). The studio begins (no start card), and that guided
+   session starts from its first step. What is after the ? is read here, never sent anywhere, and taken out of the address at once. */
+(function guideDeepLink() {
+  let id = '', q = null; try { q = new URLSearchParams(location.search); id = q.get('try') || ''; } catch (e) { }
+  if (!/^[a-z]{2,12}$/.test(id) || !GD_SESSIONS[id]) return;
+  try { q.delete('try'); const rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch (e) { }
+  const g = gdc(); g.sess = id; g.prog[id] = 0; GD.manual = false; try { saveCfg(); } catch (e) { }
+  let n = 0; const go = () => { const b = document.getElementById('bootNoMic'); if (b && b.onclick) b.click(); else if (n++ < 60) setTimeout(go, 150); }; setTimeout(go, 300);
+})();
 
 /* >>> parts/61-looper.js */
 /* ============================================================
@@ -15118,18 +15129,19 @@ document.addEventListener('input', e => { if (!LH.el || !e.target || !e.target.m
 /* ============================================================
    Part 64 · Goal workspaces: the studio arranged around what a musician wants to do, not around its features.
    Each goal is a complete workspace with its own shape, so the four do not look alike (2.64: Performer and Creator Studio became
-   Studio, Practice and Teacher became Practice; their old ids still open them):
-     🎸 Songwriter  a notebook: the words and the tab together in the middle, theory beside it, no meters, the arrangement a strip
-     🎤 Studio   a stage: the visuals large, your tones on the left, tuner, levels and the audience view on the right; play it
+   Studio, Practice and Teacher became Practice; their old ids still open them). Since 2.88 the person sees them as ROOMS, the names the first
+   page uses (the ids and the stored layout names are unchanged): Songwriter = Writing room, Studio = Stage, Practice = Practice room, Full Rig = Control room:
+     🎸 Writing room  a notebook: the words and the tab together in the middle, theory beside it, no meters, the arrangement a strip
+     🎤 Stage        a stage: the visuals large, your tones on the left, tuner, levels and the audience view on the right; play it
                     live (★ Showtime is in the song bar), record it, watch it back, make it postable
-     🎼 Practice    a practice room: the fretboard large in the middle, scales on the left; loop, slow down and speed up; lessons
+     🎼 Practice room a practice room: the fretboard large in the middle, scales on the left; loop, slow down and speed up; lessons
                     that listen; and for teaching someone else, draw, keep notes and record the screen
-     ⚙️ Full Rig    everything: every panel, both sidebars, every Monitor widget
+     ⚙️ Control room everything: every panel, both sidebars, every Monitor widget
    Each has a colour, a one-line mission with three steps (behind ?), one row of its main tools (the first highlighted) with ⋯ More for
    the rest (2.65), and a button to the next workspace. Nothing is removed: every panel is still under ☰ and ▦. The tools are in part 68.
    ============================================================ */
 const GOALS = [
-  { id: 'songwriter', ico: '🎸', name: 'Songwriter', layout: 'Songwriter', hue: '#d08a2e', next: ['performer', 'Into the Studio'],
+  { id: 'songwriter', ico: '🎸', name: 'Writing room', layout: 'Songwriter', hue: '#d08a2e', next: ['performer', 'Into the Stage'],
     blurb: 'Lyrics, chords and progressions, and a quick way to catch an idea before it goes.',
     mission: 'Write the song', steps: ['Pick a key and a progression', 'Press ● Capture and play a riff', 'Put the words under the chords'],
     simple: { mission: 'Make a song', steps: ['Pick a beat', 'Play or sing over it, ● to record', 'Put the words under the chords'] },
@@ -15149,7 +15161,7 @@ const GOALS = [
 
 
     ] },
-  { id: 'performer', ico: '🎤', name: 'Studio', layout: 'Studio workspace', hue: '#d6355a', next: ['songwriter', 'Write the next one'],
+  { id: 'performer', ico: '🎤', name: 'Stage', layout: 'Studio workspace', hue: '#d6355a', next: ['songwriter', 'Write the next one'],
     blurb: 'Play it live or record it: the stage visuals, your tone and camera, the record button, replay, and everything to make it postable.',
     mission: 'Play it, record it, share it', steps: ['Pick a look and a tone', 'Play it with ★ Showtime, or ⏺ record a video', 'Watch it back, then save or share it'],
     simple: { mission: 'Play it, record it, share it', steps: ['Pick a look', '⏺ Record a video', 'Watch it back and save it'] },
@@ -15169,7 +15181,7 @@ const GOALS = [
       ['gtPrint', '◎ Soundprint', 'Any sound becomes a fingerprint, moving worlds, a reading and an ambient piece, to save or share', () => prtOpen()],
       ['gtExp', '⇩ Export', 'Audio, the share page, the lyric sheet and more', () => dockGo('exp')]
     ] },
-  { id: 'practice', ico: '🎼', name: 'Practice', layout: 'Practice', hue: '#1c9a63', next: ['performer', 'Into the Studio'],
+  { id: 'practice', ico: '🎼', name: 'Practice room', layout: 'Practice', hue: '#1c9a63', next: ['performer', 'Into the Stage'],
     blurb: 'Learn it and get it under your fingers: lessons that listen, loop and slow down, the scale on the neck. Teaching someone? Draw, keep notes and record the screen.',
     mission: 'Learn it, then get it under your fingers', steps: ['Start 📅 Today, or 🎵 This song', 'Loop the hard bars and slow them down', 'Speed it up 5 at a time'],
     shape: 'Learn in the middle (lessons, riffs, the atlas, Scales & ear) · the fretboard a tab away · Theory on the left · Tuner and levels on the right',
@@ -15187,7 +15199,7 @@ const GOALS = [
       ['gtScreen', '⏺ Record screen', 'Teaching: record this tab or your screen, with the studio’s sound and your voice', () => kitScreen(), () => !!KIT.scr],
       ['gtTx', '♪ Transcribe', 'Turn a recording into notes and chords to learn or teach from', () => dockGo('tx')]
     ] },
-  { id: 'fullrig', ico: '⚙️', name: 'Full Rig', layout: 'Full Rig', hue: '#5b6b79', next: null, all: true,
+  { id: 'fullrig', ico: '⚙️', name: 'Control room', layout: 'Full Rig', hue: '#5b6b79', next: null, all: true,
     blurb: 'Every panel, both sidebars and every Monitor widget.',
     mission: 'Everything, your way', steps: ['Every panel on the strip', 'Both sidebars', 'Every Monitor widget'],
     shape: 'The rig in the middle · I/O and the Monitor either side · every panel on the strip',
@@ -15281,7 +15293,7 @@ function meMenu(btn) {
   popover(btn, h('div', { class: 'gl-me-pop', role: 'radiogroup', 'aria-label': 'Who the workspaces are set up for' }, h('h5', {}, 'Set the workspaces up for'),
     opt('sing', '🎤 A singer', 'Words first, vocal pedals, your pitch, singing warm-ups'), opt('guitar', '🎸 A guitarist', 'Tab and the neck, tones and the rig, lessons that listen'),
     opt('new', '🌱 Someone new to music', 'A beat, a few words, the first lessons'), opt('tech', '🎛 A producer', 'The piano roll, lanes, stems and exports'), opt('', 'Anyone', 'Each workspace as it comes'),
-    h('p', { class: 'tiny muted' }, 'Songwriter, Studio and Practice lead with different tools and panels. Nothing is removed: the rest is under ⋯ More and ☰. Full Rig always has everything.')));
+    h('p', { class: 'tiny muted' }, 'The Writing room, Stage and Practice room lead with different tools and panels. Nothing is removed: the rest is under ⋯ More and ☰. Full Rig always has everything.')));
 }
 function goalBarBuild() {
   const box = GOALBAR.el; if (!box) return; box.innerHTML = ''; const cur = goalNow(); goalMark();
@@ -20918,7 +20930,7 @@ const LESSONS = [
       LPC.rhythm('The folk pattern', 'Down, down-up, up-down-up. Keep the hand moving even where it misses the strings.', 'D...d.u...u.d.u.', { bpm: 72 })] },
     { id: 'f5', name: 'Your first song', steps: [
       LPC.changes('G – D – Em – C', 'The four chords under countless songs. A bar each, with the band.', ['G', 'D', 'Em', 'C'], { bpm: 72, bars: 8 }),
-      LPC.info('Now make it yours', 'Open Songwriter and put these four chords in a section: the band will play them while you hum a melody on top.')] }
+      LPC.info('Now make it yours', 'Open the Writing room and put these four chords in a section: the band will play them while you hum a melody on top.')] }
   ] },
   { id: 'lead', ico: '🎸', name: 'Lead', blurb: 'The pentatonic box, bends, vibrato, your first licks, playing them in time, soloing over a band.', lessons: [
     { id: 'l1', name: 'The minor pentatonic, box one', steps: [

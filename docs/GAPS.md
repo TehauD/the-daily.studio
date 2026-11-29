@@ -14,7 +14,7 @@ How to use it: before a release, move what the release closed into *Closed* with
 - The start card still leads with the song-shaped ways in below Record; the start card's Rooms are named as rooms (Writing room, Stage, Practice room, Control room) and say which workspace each opens; renaming the workspaces on the studio bar itself (Songwriter, Studio, Practice, Full Rig) is a later, optional step.
 
 *Needs you (maintainer)*
-- **Legal agent** (docs/LEGAL_SETUP.md; the email addresses are set up and used): register a DMCA designated agent with the US Copyright Office; name the governing law in TERMS.md; a lawyer's read before the audience grows. The pages are honest about each of these being unset.
+- **Legal** (docs/LEGAL_SETUP.md; the email addresses are set up and the DMCA agent is registered, renew by late 2029; governing law is named: Kansas): a lawyer's read before the audience grows. The pages are honest about each of these being unset.
 - **Repository settings** (docs/REPO_SECURITY.md): protect `main` with a ruleset, turn on secret scanning and push protection and private vulnerability reporting, set the Actions fork-approval rule, check Cloudflare Workers Builds, and keep your email private for new commits. None of these can be set from a commit.
 - **Markdown for agents: add the Transform Rule** (CLOUDFLARE_SETUP.md, Part K, two minutes), then press Rescan in Agent Readiness. The Markdown files ship with 2.87.1; the rule is what sends `Accept: text/markdown` to them.
 - **Network Error Logging is on at Cloudflare.** The live site sends `nel` and `report-to` headers (Cloudflare ▸ Speed ▸ Network Error Logging). PRIVACY.md and CLOUDFLARE_SETUP.md say it is off; switch it off, or say so in PRIVACY.md.
@@ -240,7 +240,7 @@ The song is already one shared project (sections, words, chords, tab, band, mix,
 
 ## Closed in 2.50.0
 
-- The Daily has its own address, `journal.the-daily.studio`, with a page at `/journal/` that moves a journal kept there.
+- The Daily has its own address, `journal.the-daily.studio`; the old `/journal/` address forwards to it (the page that moved a journal between them was removed in 2.88).
 
 ## Closed in 2.49.2
 

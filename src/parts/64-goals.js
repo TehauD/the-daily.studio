@@ -1,18 +1,19 @@
 /* ============================================================
    Part 64 · Goal workspaces: the studio arranged around what a musician wants to do, not around its features.
    Each goal is a complete workspace with its own shape, so the four do not look alike (2.64: Performer and Creator Studio became
-   Studio, Practice and Teacher became Practice; their old ids still open them):
-     🎸 Songwriter  a notebook: the words and the tab together in the middle, theory beside it, no meters, the arrangement a strip
-     🎤 Studio   a stage: the visuals large, your tones on the left, tuner, levels and the audience view on the right; play it
+   Studio, Practice and Teacher became Practice; their old ids still open them). Since 2.88 the person sees them as ROOMS, the names the first
+   page uses (the ids and the stored layout names are unchanged): Songwriter = Writing room, Studio = Stage, Practice = Practice room, Full Rig = Control room:
+     🎸 Writing room  a notebook: the words and the tab together in the middle, theory beside it, no meters, the arrangement a strip
+     🎤 Stage        a stage: the visuals large, your tones on the left, tuner, levels and the audience view on the right; play it
                     live (★ Showtime is in the song bar), record it, watch it back, make it postable
-     🎼 Practice    a practice room: the fretboard large in the middle, scales on the left; loop, slow down and speed up; lessons
+     🎼 Practice room a practice room: the fretboard large in the middle, scales on the left; loop, slow down and speed up; lessons
                     that listen; and for teaching someone else, draw, keep notes and record the screen
-     ⚙️ Full Rig    everything: every panel, both sidebars, every Monitor widget
+     ⚙️ Control room everything: every panel, both sidebars, every Monitor widget
    Each has a colour, a one-line mission with three steps (behind ?), one row of its main tools (the first highlighted) with ⋯ More for
    the rest (2.65), and a button to the next workspace. Nothing is removed: every panel is still under ☰ and ▦. The tools are in part 68.
    ============================================================ */
 const GOALS = [
-  { id: 'songwriter', ico: '🎸', name: 'Songwriter', layout: 'Songwriter', hue: '#d08a2e', next: ['performer', 'Into the Studio'],
+  { id: 'songwriter', ico: '🎸', name: 'Writing room', layout: 'Songwriter', hue: '#d08a2e', next: ['performer', 'Into the Stage'],
     blurb: 'Lyrics, chords and progressions, and a quick way to catch an idea before it goes.',
     mission: 'Write the song', steps: ['Pick a key and a progression', 'Press ● Capture and play a riff', 'Put the words under the chords'],
     simple: { mission: 'Make a song', steps: ['Pick a beat', 'Play or sing over it, ● to record', 'Put the words under the chords'] },
@@ -32,7 +33,7 @@ const GOALS = [
 
 
     ] },
-  { id: 'performer', ico: '🎤', name: 'Studio', layout: 'Studio workspace', hue: '#d6355a', next: ['songwriter', 'Write the next one'],
+  { id: 'performer', ico: '🎤', name: 'Stage', layout: 'Studio workspace', hue: '#d6355a', next: ['songwriter', 'Write the next one'],
     blurb: 'Play it live or record it: the stage visuals, your tone and camera, the record button, replay, and everything to make it postable.',
     mission: 'Play it, record it, share it', steps: ['Pick a look and a tone', 'Play it with ★ Showtime, or ⏺ record a video', 'Watch it back, then save or share it'],
     simple: { mission: 'Play it, record it, share it', steps: ['Pick a look', '⏺ Record a video', 'Watch it back and save it'] },
@@ -52,7 +53,7 @@ const GOALS = [
       ['gtPrint', '◎ Soundprint', 'Any sound becomes a fingerprint, moving worlds, a reading and an ambient piece, to save or share', () => prtOpen()],
       ['gtExp', '⇩ Export', 'Audio, the share page, the lyric sheet and more', () => dockGo('exp')]
     ] },
-  { id: 'practice', ico: '🎼', name: 'Practice', layout: 'Practice', hue: '#1c9a63', next: ['performer', 'Into the Studio'],
+  { id: 'practice', ico: '🎼', name: 'Practice room', layout: 'Practice', hue: '#1c9a63', next: ['performer', 'Into the Stage'],
     blurb: 'Learn it and get it under your fingers: lessons that listen, loop and slow down, the scale on the neck. Teaching someone? Draw, keep notes and record the screen.',
     mission: 'Learn it, then get it under your fingers', steps: ['Start 📅 Today, or 🎵 This song', 'Loop the hard bars and slow them down', 'Speed it up 5 at a time'],
     shape: 'Learn in the middle (lessons, riffs, the atlas, Scales & ear) · the fretboard a tab away · Theory on the left · Tuner and levels on the right',
@@ -70,7 +71,7 @@ const GOALS = [
       ['gtScreen', '⏺ Record screen', 'Teaching: record this tab or your screen, with the studio’s sound and your voice', () => kitScreen(), () => !!KIT.scr],
       ['gtTx', '♪ Transcribe', 'Turn a recording into notes and chords to learn or teach from', () => dockGo('tx')]
     ] },
-  { id: 'fullrig', ico: '⚙️', name: 'Full Rig', layout: 'Full Rig', hue: '#5b6b79', next: null, all: true,
+  { id: 'fullrig', ico: '⚙️', name: 'Control room', layout: 'Full Rig', hue: '#5b6b79', next: null, all: true,
     blurb: 'Every panel, both sidebars and every Monitor widget.',
     mission: 'Everything, your way', steps: ['Every panel on the strip', 'Both sidebars', 'Every Monitor widget'],
     shape: 'The rig in the middle · I/O and the Monitor either side · every panel on the strip',
@@ -164,7 +165,7 @@ function meMenu(btn) {
   popover(btn, h('div', { class: 'gl-me-pop', role: 'radiogroup', 'aria-label': 'Who the workspaces are set up for' }, h('h5', {}, 'Set the workspaces up for'),
     opt('sing', '🎤 A singer', 'Words first, vocal pedals, your pitch, singing warm-ups'), opt('guitar', '🎸 A guitarist', 'Tab and the neck, tones and the rig, lessons that listen'),
     opt('new', '🌱 Someone new to music', 'A beat, a few words, the first lessons'), opt('tech', '🎛 A producer', 'The piano roll, lanes, stems and exports'), opt('', 'Anyone', 'Each workspace as it comes'),
-    h('p', { class: 'tiny muted' }, 'Songwriter, Studio and Practice lead with different tools and panels. Nothing is removed: the rest is under ⋯ More and ☰. Full Rig always has everything.')));
+    h('p', { class: 'tiny muted' }, 'The Writing room, Stage and Practice room lead with different tools and panels. Nothing is removed: the rest is under ⋯ More and ☰. Full Rig always has everything.')));
 }
 function goalBarBuild() {
   const box = GOALBAR.el; if (!box) return; box.innerHTML = ''; const cur = goalNow(); goalMark();

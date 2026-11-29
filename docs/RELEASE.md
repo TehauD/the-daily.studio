@@ -33,7 +33,7 @@ Follow [HOSTING.md](HOSTING.md) sections 1 and 2: import the repo as Worker `the
 ## The Daily's address
 The Daily is vendored at `journal/index.html` and deploys with the site. Since 2.50 it is served at its own address, `https://journal.the-daily.studio/` (the Worker routes that address; `wrangler.jsonc` attaches it as a custom domain).
 1. After the first deploy with 2.50, open `https://journal.the-daily.studio/`: The Daily loads.
-2. In a browser that had a journal at `https://the-daily.studio/journal/`, open that address and press **Move my journal**; check the entries at the new address, then **Remove the old copy**. The page explains this to everyone who opens the old address.
+2. Open `https://the-daily.studio/journal/`: it forwards to the new address. (There is no page that moves a journal between the two any more; it was removed in 2.88.)
 3. When The Daily's source changes, refresh the copy: `node scripts/sync-journal.mjs ../daily/public/index.html <commit>`, then commit and push.
 4. The token you enter in The Daily is kept at The Daily's own address. Use a fine-grained, repo-scoped token.
 
