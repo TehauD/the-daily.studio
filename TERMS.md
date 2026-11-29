@@ -6,7 +6,7 @@ the-daily.studio is free software that runs in your web browser. By using it, yo
 
 ## Who runs this
 
-the-daily.studio is built and operated by **Tehau DeBarthe** (TehauD), an independent developer and musician, as an open-source project. It is run by an individual, not by a company. Below, "the project" and "the operator" mean that person. Questions about these terms, privacy requests and copyright complaints go to <tehau@the-daily.studio> (more in [Security and contact](#contact)).
+the-daily.studio is built and operated by **Tehau DeBarthe** (TehauD), an independent developer and musician based in Kansas, United States, as an open-source project. It is run by an individual, not by a company. Below, "the project" and "the operator" mean that person. Questions about these terms, privacy requests and copyright complaints go to <tehau@the-daily.studio> (more in [Security and contact](#contact)).
 
 These terms cover using the website at the-daily.studio and its few hosted features: recordings sent with a song link, Drops and Sign in with GitHub. The code itself is under the [MIT licence](#licence).
 
@@ -86,7 +86,7 @@ To the extent the law allows, you agree to defend and compensate the operator an
 
 If you have a problem with the service or these terms, please contact the operator first (see [Security and contact](#contact)) and give about 30 days to sort it out together; most things can be.
 
-These terms are governed by the law of the place where the operator is based, and disputes that cannot be settled informally go to the courts there, unless the law where you live gives you the right to bring a claim in your own courts, or protects you in ways these terms cannot take away. The place will be named here if the project later has a legal entity of its own.
+These terms are governed by the laws of the State of Kansas, United States, without regard to its conflict-of-laws rules. Disputes that cannot be settled informally go to the state and federal courts located in Kansas, and you and the operator consent to those courts, unless the law where you live gives you the right to bring a claim in your own courts, or protects you in ways these terms cannot take away. If the project later has a legal entity of its own, this clause will be updated to say so.
 
 ## If part of these terms does not work
 

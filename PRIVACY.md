@@ -8,7 +8,7 @@ Those sentences are claims about how the software behaves, so this page says exa
 
 ## Who is responsible, and how to reach them
 
-The studio is built and operated by **Tehau DeBarthe** (TehauD), an independent developer, as an open-source project. It is run by an individual, not a company. That person decides how the few hosted features work and is the only one who can see what they hold: the account number and, for a drop, the login of the GitHub account that sent something, the encrypted recordings or the drop itself, and the reports made about them.
+The studio is built and operated by **Tehau DeBarthe** (TehauD), an independent developer based in Kansas, United States, as an open-source project. It is run by an individual, not a company. That person decides how the few hosted features work and is the only one who can see what they hold: the account number and, for a drop, the login of the GitHub account that sent something, the encrypted recordings or the drop itself, and the reports made about them.
 
 - **Privacy questions and requests** (to see, correct or delete something this site holds about you, or to object to how it is used): email <tehau@the-daily.studio> with "Privacy request" as the subject (more in [Security and contact](#contact)). You can also delete your own recordings yourself with **Take them back** in the send window, and drops and recordings are deleted automatically after 7 days. Whatever your country, you can ask; where the law there gives you rights over personal data (for example under the EU and UK GDPR or in California), the operator will honour them for the data it holds.
 - **Copyright complaints** go to the same place, as set out in the [community and sharing policy](#community).
