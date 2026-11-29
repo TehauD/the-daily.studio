@@ -52,11 +52,14 @@ export const PAGES = [
     slug: 'guide', ico: '📖', title: 'How it works: guide and answers',
     description: 'What the-daily.studio does, what it needs, what stays on your device and where its limits are: short answers on recording, stems, chords, tab and the show.',
     h1: 'How the-daily.studio works', eyebrow: 'Guide',
-    lead: 'A guitar and voice studio in one web page. Record, play along with any song, write chords, tab and lyrics, shape your tone and put on a light show. It is free and open source, there is no account to make, and your audio stays on your device unless you choose to send it.',
+    lead: 'A guitar and voice studio in one web page. Record a sound, write the song, play it live. Free, private, nothing to install.',
+    img: { src: 'start.webp', alt: 'The first page of the-daily.studio: a gold Record hexagon in a field of hexagons, under the words Begin with a sound, with Samples, Rooms and Control room underneath', w: 1280, h: 720 },
     sections: [
-      { h: 'Pick a topic', topics: true },
-      { h: 'New lately', ul: ['Record first (2.88): the first page is now one gold Record hexagon. Press it and a full-screen recorder opens over the hexagon field: record a voice, an instrument or the room around you, cut the start and the end, and keep it as a sample. Samples are not songs; any of them can go into any song as a take. The recorder has its own input, level, master volume and a Kill audio button, and Samples, Rooms and the Control room (the whole studio) are one tap away.', 'Set up for you (2.68): say whether you mostly sing, play guitar, are new to music or produce, and Songwriter, Studio and Practice lead with what you need. Singers get lessons the coach follows as they sing, on a keyboard, in their own range.', 'Four ways in (2.67): Write a song, Play it live, Learn and practise or Explore everything, each shaped by whether you mostly sing, play guitar, are new to music or produce. Write a song goes the whole way, from an idea to sending it.', 'Learn is Practice (2.66): lessons, riffs, the atlas and Scales & ear in Practice’s own panel, with the band and tuner in reach; and the rig as a pedalboard, only the pedals on it, the one you pick opened large, and big footswitches for gigs.', 'Less on screen (2.65): each workspace is one row of its main tools with ⋯ More for the rest, the Visuals bar is one row with a Look button, and the arrangement folds to an edge like the sidebars.', 'Four workspaces (2.64): Songwriter, Studio (play it, record it, share it) and Practice (learn it, or teach it), plus Full Rig. ★ Showtime plays the song full screen.', 'Better instruments (2.45, 2.46.1): a piano with a real ring, strings with vibrato, acoustic guitars with a wooden body and a double-tracked rhythm guitar.', 'Songs that build (2.44): quiet verses, big choruses, fills and risers between sections, and an ending.', 'Vocal tuning (2.43): put a vocal take in key, from natural to the hard tuned sound, and back to the original whenever you like.', 'Beats and drum machines (2.39, 2.42): fourteen ready beats in your key, on acoustic kits or drum machines with a heavy sub bass.', 'Send a song as a link (2.40): the chords, words and beat inside the link itself, with nothing uploaded.', 'The phone, for singers (2.41): Words, Sing, Beats and Tracks at the bottom of the screen.'] }
+      { h: 'Start in a minute', ol: ['Open the studio and press the gold Record hexagon. Allow the microphone when your browser asks.', 'Hum, sing or play something. Press stop, trim the ends, and keep it as a sample.', 'Put the sample into a song, or pick a room (Writing room, Stage, Practice room or Control room) and keep going.'] },
+      { h: 'Pick a topic', topics: true }
     ],
+    glanceKick: 'New lately', glanceTitle: 'What is new', glanceLast: true,
+    glance: [['⬢', 'Record first', 'Press the gold hexagon, record a sound and keep it as a sample for any song.'], ['🚪', 'Rooms', 'Writing room, Stage, Practice room and Control room, put in order for how you play.'], ['🎯', 'Set up for you', 'Say whether you sing, play guitar, are new or produce, and the studio leads with what you need.'], ['🎚', 'Vocal tuning', 'Put a vocal in key, gently or hard, and get the original back any time.'], ['🔗', 'Send a song as a link', 'The chords, words and beat travel inside the link. Nothing is uploaded.']],
     limits: ['It is not a plugin host: there is no VST, AU or ASIO support, and the effects are built in.', 'It is not a full desktop DAW. It is a fast, private sketchpad and practice room that also records, mixes and exports.', 'The stem splitter, the chord finder and the tab transcriber are light, private tools that give good estimates, not studio-grade results.'],
     faq: [
       ['Is it free?', 'Yes. It is free to use and open source under the MIT licence. There is no account, no subscription and no advert.'],
@@ -73,18 +76,18 @@ export const PAGES = [
     slug: 'getting-started', blurb: 'Pick what you want to do; a short guided session shows you how.', ico: '🧭', title: 'Getting started: your first song in two minutes',
     description: 'New here? Press Record on the first page to catch a sound, or pick what you want to do and a short guided session shows you how. Free, in your browser.',
     h1: 'Getting started with the-daily.studio', eyebrow: 'Start here',
-    lead: 'You do not need to know a studio from a stage. The first page is one gold hexagon: press it and record a sound. Everything else is one tap away, and when you want more, the first page asks what you want to do, not how good you are, and a small card takes you through it one step at a time. Each step ticks off when the app sees you do it.',
+    lead: 'Press the gold hexagon, record a sound, keep it. Everything else is one tap away.',
     img: { src: 'start.webp', alt: 'The first page of the-daily.studio: a gold Record hexagon in the middle of a field of hexagons, under the words Begin with a sound, with Samples, Rooms and Control room underneath', w: 1280, h: 720 },
+    glanceTitle: 'Or start another way',
     glance: [['⬢', 'Record a sound first', 'Press the gold hexagon: a voice, a riff or the room around you. Keep it as a sample, then put it in any song.'], ['🎵', 'Turn a hum into a song', 'Hum or sing a few seconds and a whole band plays it back, with chords.'], ['🎙', 'Record, loop and layer', 'Plug in or use your microphone, loop a few bars and play a lead on top.'], ['🎧', 'Learn a song', 'Load a track, mute your part and play along, looping the hard bit.'], ['💡', 'Run a show', 'A preflight for the stage: look, rig, output, test pattern, levels, blackout.']],
     sections: [
-      { h: 'Record first', p: ['The first page opens on one gold Record hexagon, part of the field of hexagons behind it. Press it (or press Space) and a full-screen recorder opens. The first time, a short note says why the browser will ask for your microphone; the studio listens only while you record, and nothing leaves your device.', 'While you record you see the clock and a rolling waveform; ⚑ Mark drops a flag, Pause holds the take, and the red hexagon (or Space) stops it. Then you can cut the start and the end with two handles on the waveform, trim the quiet from both ends, hear it, name it, and choose Voice or Instrument. Keep sample puts it on your Samples shelf; Keep and use in a song adds it to a song as a take where the playhead is. ‹ Back and ‹ Done are always at the top, so you are never stuck.', 'At the bottom of the recorder is a small sound dock: choose the input, set the recording level (a meter shows when it clips), the master volume, Hear myself, and a Kill audio button (Ctrl + . does the same) in case something peaks or feeds back. Killing mid-recording keeps what you had.'] },
-      { h: 'Rooms and the Control room', p: ['Under the hexagon are three ways on: Samples (your shelf), Rooms and Control room. Rooms names the places you can work in: the Writing room (opens Songwriter), the Stage (opens Studio), the Practice room (opens Practice) and the Control room (opens the Full Rig, the whole studio with nothing left out). Tell it whether you mostly sing, play guitar, are new to music or produce, and it puts the rooms and tasks in the order that suits you and says where to start. The Control room button begins in the studio, or picks up where you left off.'] },
-      { h: 'How a guided session works', ol: ['A small card names one step and outlines the control it means.', 'You do the step. The app notices (a hum recorded, a take stopped, a test pattern shown) and ticks it off. Nothing is faked.', 'Show me takes you to the control, Skip moves on, and you can fold the card or drag it out of the way.', 'At the end, the tools you used stay in your tab strip. Start, resume or repeat any session from Help ▸ Guided sessions.'] },
-      { h: 'Workspaces and ✦ Simple', p: ['Across the top are four workspaces (the first page calls them rooms): Songwriter, Studio, Practice and Full Rig. Each arranges the studio for one job and brings its own row of tools. ✦ Simple keeps each workspace to the few panels and tools it needs; press it again for everything. Full Rig is the one workspace with it all, so choosing it turns Simple off. Nothing is ever removed: every panel stays under ☰.'] },
-      { h: 'Connect first', p: ['Until a microphone or interface is connected, every workspace opens on Audio input, because hearing you is the first thing the studio needs. Choose your input, check the level moves when you sing or play, and the workspace goes back to its own panels. Wired headphones keep the delay low and stop the speakers feeding back into the microphone.'] },
-      { h: 'The guided tour', p: ['Help ▸ Take the guided tour shows where everything is in about two minutes, and never changes your song. In ✦ Simple it keeps to the essentials. On a phone it follows the bottom bar: Words, Sing, Beats, Tracks and More.'] },
-      { h: 'Help that stays out of the way', p: ['The first time you open a tab, a short note says what it is and gives one thing to try. Press Got it and it folds into a small line. DAW words, in guitar terms explains lane, clip, take, arm, dry and wet, latency and the rest in a sentence a guitarist would use.'] },
-      { h: 'Coming back', p: ['When you return, the first page says where you are: when you last practised, your streak, what you are working on, your latest recording and your progress this year. Pick up where I left off opens the song you were on. My progress shows the chords you have learned and how often your chord changes land in time. It is counts and dates only, kept on your device.'] }
+      { h: 'Your first minute', ol: ['Press the gold Record hexagon (or Space). The first time, allow the microphone when your browser asks. The studio listens only while you record.', 'Sing, hum or play. The clock and the waveform move; press the red hexagon (or Space) to stop.', 'Drag the two handles to cut the start and the end, name it, and choose Voice or Instrument.', 'Press Keep sample, or Keep and use in a song. Samples wait on your Samples shelf, on this device.'] },
+      { h: 'The sound dock', p: ['Along the bottom of the recorder: choose your input, set the recording level (a meter turns red if it clips), the master volume, Hear myself, and Kill audio (Ctrl + . does the same) if something peaks or feeds back. Killing in the middle of a take keeps what you had.'] },
+      { h: 'Pick a room', p: ['Under the hexagon, Rooms is where you choose how to work. Say whether you mostly sing, play guitar, are new to music or produce, and it puts the rooms in order and tells you where to start.', 'The Writing room is for writing a song. The Stage is for playing it, recording it and putting on a show. The Practice room has lessons and exercises that listen to you. The Control room is the whole studio, with nothing left out. (Inside the studio the tabs across the top are called Songwriter, Studio, Practice and Full Rig: the same four places.) ✦ Simple keeps each one to the few tools it needs; press it again for everything.'] },
+      { h: 'Guided sessions', p: ['Prefer to be walked through? A small card names one step, outlines the control, and ticks the step off when the studio sees you do it. Nothing is faked. Start one from Help ▸ Guided sessions, or press Try it on any guide page.'] },
+      { h: 'Connect your input', p: ['Until a microphone or interface is connected, the studio opens on Audio input, because hearing you is the first thing it needs. Choose your input, check the level moves when you sing or play, and carry on. Wired headphones keep the delay low and stop the speakers feeding back.'] },
+      { h: 'Help that stays out of the way', p: ['Help ▸ Take the guided tour shows where everything is in about two minutes and never changes your song. The first time you open a tab, a short note says what it is and gives one thing to try. DAW words, in guitar terms explains lane, clip, take, arm, dry and wet, latency and the rest.'] },
+      { h: 'Coming back', p: ['When you return, the first page says where you are: when you last practised, your streak, what you are working on, your latest recording and your progress this year. Pick up where I left off opens the song you were on. It is counts and dates only, kept on your device.'] }
     ],
     limits: ['Choose the Control room on the first page to open every tool with no coaching; you can start a session later.', 'Nothing asks for the microphone or camera until you press a button that needs it.', 'A recording can be up to 10 minutes. Samples are kept on this device, not yet in backups or sync, so save a WAV of any you cannot lose.'],
     faq: [
@@ -96,13 +99,13 @@ export const PAGES = [
     related: ['write-a-song-over-a-beat', 'sing-record-and-tune', 'record-guitar-and-voice']
   },
   {
-    slug: 'write-a-song-over-a-beat', blurb: 'Tap a beat, write the words and chords, and send the song as a link.', ico: '🥁', title: 'Write a song over a beat in your browser',
+    slug: 'write-a-song-over-a-beat', try: 'write', blurb: 'Tap a beat, write the words and chords, and send the song as a link.', ico: '🥁', title: 'Write a song over a beat in your browser',
     description: 'Tap one of fourteen beats, write words and chords over it, let the band build from verse to chorus, and send the song as a link. Free, private, in your browser.',
     h1: 'Write a song over a beat', eyebrow: 'Write',
     lead: 'Start with a groove instead of a blank page. Tap a beat and a band plays it in your key; write the words and chords over it; let the band build from a quiet verse to a big chorus; then send the song to someone as a link.',
     glance: [['🥁', 'Fourteen beats', 'Folk, pop, rock, lo-fi, dance, trap, drill, Afrobeats, R&B, reggae, blues, ballad, funk and bossa nova.'], ['🎛', 'Drum machines and kits', 'Acoustic kits in a small room, or drum machines with a long, heavy sub bass that slides between notes.'], ['📈', 'Songs that build', 'Each section plays at its own energy, with fills, crashes and risers between them.'], ['🎹', 'Real-sounding instruments', 'Piano, electric piano, pad, strings, organ and guitars, all made on your device.'], ['✍', 'Words and chords', 'Type the words with chords over them, or paste a whole lyric sheet.'], ['🔗', 'Send as a link', 'The song rides inside the link. Your recordings can go too, encrypted, for 7 days.']],
     sections: [
-      { h: 'Your first song over a beat', ol: ['Open the Songwriter workspace and press 🥁 Beats (or the Beats tab on a phone). Tap a beat and it starts looping.', 'If your song has no chords yet, the beat brings a progression in your key. If it has chords, the band plays yours.', 'Write the words section by section, with the chords over them. Name sections Verse, Chorus and Bridge so the band knows how hard to play them.', 'Under Who plays, switch each player on or off and set its level. Undo puts your previous band back.'] },
+      { h: 'Your first song over a beat', ol: ['Open the Writing room (the Songwriter tab) and press 🥁 Beats (or the Beats tab on a phone). Tap a beat and it starts looping.', 'If your song has no chords yet, the beat brings a progression in your key. If it has chords, the band plays yours.', 'Write the words section by section, with the chords over them. Name sections Verse, Chorus and Bridge so the band knows how hard to play them.', 'Under Who plays, switch each player on or off and set its level. Undo puts your previous band back.'] },
       { h: 'See the whole song', p: ['Write ▸ ☰ Whole song (📄 Song on a phone) shows the song as a chord sheet: every section\'s name, then its words with the chords over them, in as many columns as the screen holds. A chorus that repeats is one line. Tap a section to write in it. A song map along the top shows every section as a coloured block as wide as its bars; tap one to go there. ＋ adds an intro, a verse, a pre-chorus, a chorus, an interlude, a bridge, a solo or an outro, named for you (Verse 1, Verse 2), and a second verse starts with the first one\'s chords.'] },
       { h: 'Let the song build', p: ['With Song build on (picking a beat turns it on), each section has an energy from 1 to 5: an intro 2, a verse 3, a pre-chorus 4 and a chorus 5, unless you tap the dots to choose. At 1 it is just hats; at 5 the whole band plays harder. A fill ends each section, a crash opens a big one, a riser swells into a section that lifts, and a song that does not loop ends on one ringing hit.'] },
       { h: 'Write it together', p: ['Type your name and a note ("Can you write the chorus?") when you send it. Whoever opens the link sees who it came from, your note and who changed what so far, and gets ↩ Send it back: they change what they like and send it back to you, with their changes listed. Someone who has never used the studio gets ▶ Play it, and hears the song with the words as a sing-along. Share pages and printed sheets link back to the song too. The names, the note and the history ride inside the link; recordings go only if you include them (encrypted, kept 7 days).'] },
@@ -117,7 +120,7 @@ export const PAGES = [
     related: ['sing-record-and-tune', 'chords-tab-and-lyrics', 'hum-to-song']
   },
   {
-    slug: 'sing-record-and-tune', blurb: 'Sing over the band, keep the best take and put it in key.', ico: '🎤', title: 'Sing, record and tune your voice in your browser',
+    slug: 'sing-record-and-tune', try: 'record', blurb: 'Sing over the band, keep the best take and put it in key.', ico: '🎤', title: 'Sing, record and tune your voice in your browser',
     description: 'Record vocal takes over a beat, keep the best one and tune it to the song\'s key, from natural to hard. Free and private, on a phone or a computer.',
     h1: 'Sing, record and tune your voice', eyebrow: 'Sing',
     lead: 'Sing over the band, on a phone or a computer. Each take is kept; tune the one you like to the song\'s key, as gently or as hard as you want, and get the original back whenever you like. Your voice never leaves your device.',
@@ -138,14 +141,14 @@ export const PAGES = [
     related: ['write-a-song-over-a-beat', 'record-guitar-and-voice', 'perform-and-share']
   },
   {
-    slug: 'record-guitar-and-voice', blurb: 'Guitar and voice at once, zero-delay effects, takes you can edit.', ico: '🎙', title: 'Record guitar and voice in your browser',
+    slug: 'record-guitar-and-voice', try: 'record', blurb: 'Guitar and voice at once, zero-delay effects, takes you can edit.', ico: '🎙', title: 'Record guitar and voice in your browser',
     description: 'Record guitar and microphone at once in your browser: two-input interfaces, zero-delay effects, count-in, punch-in, loops, editable clips, WAV export. Free.',
     h1: 'Record guitar and voice in your browser', eyebrow: 'Record',
     lead: 'Plug in a guitar, sing into a microphone, or do both at once. Every take goes into a multitrack arrangement that you can move, trim, fade and mix, and it stays on your device.',
     img: { src: 'record.webp', alt: 'The pedal rig in the-daily.studio with the arrangement below it: a guitar take, set to re-amp, and a vocal take as clips on their own lanes', w: 1280, h: 720 },
     glance: [['🎚', 'Two inputs at once', 'A two-input interface records guitar and voice together, each on its own lane.'], ['⚡', 'Zero-delay effects', 'The rig adds almost no delay, and takes line up with the band by themselves.'], ['✂', 'Takes are clips', 'Move, trim, fade, split and duplicate; punch in over one mistake.'], ['⟲', 'Loop and layer', 'Loop 1 to 8 bars and stack layers like a looper pedal.'], ['🎛', 'Dry and wet', 'The clean guitar is kept beside the processed one, to re-amp later.'], ['⤓', 'Mix and export', 'Volume, pan, sends, auto-balance, and a WAV rendered in seconds.']],
     sections: [
-      { h: 'Catch a sound first (samples)', p: ['On the first page, the gold Record hexagon opens a recorder for a quick sound, a riff or the room around you. It is kept as a sample on your Samples shelf (a 16-bit mono mix of the input, up to 10 minutes, on this device), and Use in a song adds it to any song as a Vocal or Guitar take at the playhead. In the recorder you choose the input, set the recording level (a meter turns red when it clips), set the master volume and turn Hear myself on or off. Kill audio (Ctrl + .) stops everything, keeps what you had and releases the microphone.'] },
+      { h: 'Catch a sound first (samples)', ul: ['The gold Record hexagon on the first page opens a recorder for a quick sound, a riff or the room around you.', 'It is kept as a sample on your Samples shelf, on this device. Use in a song adds it to any song as a Vocal or Guitar take.', 'In the recorder you set the input, the recording level (the meter turns red if it clips) and the master volume. Kill audio (Ctrl + .) stops everything and keeps what you had.'] },
       { h: 'Record a take', ol: ['Choose your interface in the I/O panel and press Connect. The browser asks for the microphone now, which is how a web page reads an audio interface.', 'Press Set my level, play or sing as loud as you will, and the input trim is set for you.', 'Arm the guitar lane, the vocal lane, or both, and press R. A count-in plays first.', 'Press R again to stop. One press is one take, however long; the song grows to fit what you played.'] },
       { h: 'Loop and layer', p: ['Loop & layer works like a looper pedal: choose 1, 2, 4 or 8 bars, play chords for one pass, and the loop comes round while you play a lead on top. Each pass is another layer. Layers are ordinary takes afterwards, so you can trim, mute and mix them.'] },
       { h: 'Mix and export', p: ['Each lane has volume, pan, mute, solo and send effects. Auto-balance sets starting levels from measured loudness. A master WAV is rendered faster than real time and reports its loudness (LUFS) and true peak, or save compressed audio, stems and single clips.'] }
@@ -160,7 +163,7 @@ export const PAGES = [
     related: ['guitar-tones-and-rig', 'split-song-into-stems', 'perform-and-share']
   },
   {
-    slug: 'guitar-tones-and-rig', blurb: 'A full pedalboard, amps and 27 tones, with scenes for live use.', ico: '🎛', title: 'Guitar amps, pedals and tones in your browser',
+    slug: 'guitar-tones-and-rig', try: 'play', blurb: 'A full pedalboard, amps and 27 tones, with scenes for live use.', ico: '🎛', title: 'Guitar amps, pedals and tones in your browser',
     description: 'Play through a pedalboard and amps in your browser: 27 starting tones, scenes for live switching, zero-delay effects, your own impulse responses. Free.',
     h1: 'Guitar amps, pedals and tones in your browser', eyebrow: 'Tones',
     lead: 'Plug in and play through a full pedalboard: gate, compressor, drive, amps, cabinets, modulation, delay and reverb, all computed in the page. Start from a preset, shape it with real knobs, and switch whole boards mid-song.',
@@ -179,7 +182,7 @@ export const PAGES = [
     related: ['record-guitar-and-voice', 'perform-and-share', 'split-song-into-stems']
   },
   {
-    slug: 'split-song-into-stems', blurb: 'Drums, bass, vocals and the rest: mute your part and play along.', ico: '🎚', title: 'Split a song into stems in your browser',
+    slug: 'split-song-into-stems', try: 'split', blurb: 'Drums, bass, vocals and the rest: mute your part and play along.', ico: '🎚', title: 'Split a song into stems in your browser',
     description: 'Separate a song into drums, bass, vocals and guitar/other in your browser and mute the part you play. Free, private and honest about its limits.',
     h1: 'Split a song into stems in your browser', eyebrow: 'Stems',
     lead: 'Load a song and it comes apart into drums, bass, vocals and a guitar / other part. Mute the one you play and jam over the rest, loop a hard bar, or sing over the backing. The audio is analysed on your device and never uploaded.',
@@ -198,7 +201,7 @@ export const PAGES = [
     related: ['chords-tab-and-lyrics', 'record-guitar-and-voice', 'guitar-tones-and-rig']
   },
   {
-    slug: 'chords-tab-and-lyrics', blurb: 'Chords, key and tempo from audio, tab for your tuning, lyric sheets.', ico: '🎼', title: 'Chords, tab and lyrics from audio',
+    slug: 'chords-tab-and-lyrics', try: 'write', blurb: 'Chords, key and tempo from audio, tab for your tuning, lyric sheets.', ico: '🎼', title: 'Chords, tab and lyrics from audio',
     description: 'Detect the tempo, key and chords of a song, turn audio into guitar tab for your tuning, put lyrics under the chords and export ChordPro, MIDI or a print sheet.',
     h1: 'Chords, tab and lyrics from a song or your playing', eyebrow: 'Chords & tab',
     lead: 'Load a song or record yourself and the studio writes down what it hears: the tempo, the key, the chord of every bar, and guitar tab placed on strings and frets for your tuning. Put lyrics under the chords and share a clean sheet.',
@@ -217,7 +220,7 @@ export const PAGES = [
     related: ['split-song-into-stems', 'hum-to-song', 'perform-and-share']
   },
   {
-    slug: 'hum-to-song', blurb: 'Hum ten seconds and a band plays it back as a whole song.', ico: '🎵', title: 'Hum a melody and get a whole song',
+    slug: 'hum-to-song', try: 'hum', blurb: 'Hum ten seconds and a band plays it back as a whole song.', ico: '🎵', title: 'Hum a melody and get a whole song',
     description: 'Hum or sing for 10 to 30 seconds and get a full song: your notes, key and tempo, chords and every section, played by a band. Free and private, in your browser.',
     h1: 'Hum a melody and get a whole song', eyebrow: 'Hum to song',
     lead: 'Press Hum or sing, hum for ten to thirty seconds, and the studio finds your notes, key and tempo, picks chords, builds the sections of a song and plays it back with a band. Then change anything you like.',
@@ -236,7 +239,7 @@ export const PAGES = [
     related: ['chords-tab-and-lyrics', 'record-guitar-and-voice', 'getting-started']
   },
   {
-    slug: 'live-visuals-and-stage-show', blurb: 'Lights, lasers and an LED wall that follow the music.', ico: '💡', title: 'Live visuals and light show for your music',
+    slug: 'live-visuals-and-stage-show', try: 'show', blurb: 'Lights, lasers and an LED wall that follow the music.', ico: '💡', title: 'Live visuals and light show for your music',
     description: 'A browser stage with moving lights, haze, an LED wall and simulated lasers that follow your song, a show designer, full-screen output and light comfort limits.',
     h1: 'Live visuals and a light show for your music', eyebrow: 'Stage',
     lead: 'The Show view turns a song into a stage: moving lights, haze and an LED wall that follow the chords and the drums, and laser patterns drawn on screen. Design the look like a lighting technician, then send it to a projector or a second screen.',
@@ -376,88 +379,112 @@ function pageJsonLd(p, modified) {
   return ldJson({ '@context': 'https://schema.org', '@graph': g });
 }
 
-/* the look: the studio's own colours, Inter and Montserrat (the same files, served beside the pages), one column for words and pictures */
+/* the look (2.88): the studio's own colours and type, a gold primary like the Record hexagon, glass, soft light, and no script: the steps tick off with a checkbox, the questions open with <details>, the topics open with <details> */
 const CSS = d => `@font-face{font-family:"DS Inter";src:url(${d}fonts/inter-latin-wght.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"DS Montserrat";src:url(${d}fonts/montserrat-latin-wght.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light dark;--bg:#e9e9e6;--panel:#f4f4f1;--raise:#fff;--line:#d6d8d3;--text:#0d0f10;--muted:#4f5c56;--accent:#2f7a58;--ink:#fff;--gold:#9a6512;--soft:#e0ebe4;--link:#1d6a49;
---sans:"DS Inter",Inter,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;--display:"DS Montserrat",Montserrat,var(--sans);--shadow:0 1px 2px rgba(13,15,16,.07),0 8px 24px rgba(13,15,16,.06);--col:760px}
-@media (prefers-color-scheme:dark){:root{--bg:#0d0f10;--panel:#151a18;--raise:#1b221f;--line:#26302b;--text:#e8e8e6;--muted:#9fb3a7;--accent:#7dbf9b;--ink:#06100b;--gold:#d4a25a;--soft:#1d2a24;--link:#8fd1ac;--shadow:0 1px 2px rgba(0,0,0,.5),0 12px 32px rgba(0,0,0,.35)}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
-a{color:var(--link);text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
-.wrap{width:100%;max-width:calc(var(--col) + 32px);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-header.top{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header.top .bar{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+:root{color-scheme:light dark;--bg:#f5f8f4;--bg2:#eaf1ea;--raise:#fff;--glass:rgba(255,255,255,.72);--line:rgba(20,40,30,.13);--text:#0f1a14;--muted:#4b5f54;--accent:#2a7a55;--accent2:#d99a1c;--ink:#241602;--soft:rgba(42,122,85,.09);--link:#1d6a49;--glow:rgba(217,154,28,.22);--glow2:rgba(42,122,85,.16);
+--sans:"DS Inter",Inter,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;--display:"DS Montserrat",Montserrat,var(--sans);--shadow:0 1px 2px rgba(15,26,20,.06),0 14px 40px rgba(15,26,20,.10);--r:18px}
+@media (prefers-color-scheme:dark){:root{--bg:#070c0a;--bg2:#0d1512;--raise:#111a16;--glass:rgba(18,28,23,.72);--line:rgba(255,255,255,.10);--text:#eef1ee;--muted:#a1b5a9;--accent:#7dbf9b;--accent2:#f2b632;--ink:#241602;--soft:rgba(125,191,155,.09);--link:#8fd1ae;--glow:rgba(242,182,50,.16);--glow2:rgba(61,220,132,.12);--shadow:0 1px 2px rgba(0,0,0,.4),0 18px 50px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.7 var(--sans);-webkit-font-smoothing:antialiased;background-image:radial-gradient(900px 420px at 80% -80px,var(--glow),transparent 70%),radial-gradient(800px 500px at 0% 0,var(--glow2),transparent 70%);background-repeat:no-repeat}
+a{color:var(--link);text-underline-offset:3px}a:focus-visible,summary:focus-visible,input:focus-visible~.n{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+header.top{position:sticky;top:0;z-index:20;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+header.top .bar{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left))}
 .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:800 16px var(--display);letter-spacing:-.01em;flex:none}.brand svg{width:30px;height:30px}.brand .tld{color:var(--accent)}
-nav.pages{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto;font-size:14px;font-weight:600}nav.pages::-webkit-scrollbar{display:none}
-nav.pages a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:99px;white-space:nowrap}nav.pages a:hover{color:var(--text);background:var(--panel)}nav.pages a[aria-current]{color:var(--ink);background:var(--accent)}
-main{padding-top:28px;padding-bottom:56px}nav.crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}nav.crumbs a{color:var(--muted)}
-.eyebrow{display:inline-block;font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
-h1{font:800 clamp(30px,5.4vw,46px)/1.08 var(--display);letter-spacing:-.025em;margin:0 0 14px}h2{font:800 24px/1.25 var(--display);letter-spacing:-.015em;margin:44px 0 12px}
-p{margin:0 0 14px}p.lead{font-size:19px;line-height:1.6;color:var(--muted);margin:0 0 20px}
-.ctas{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}.cta,.cta2{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none}
-.cta{background:var(--accent);color:var(--ink);box-shadow:var(--shadow)}.cta:hover{filter:brightness(1.07)}.cta2{border:1px solid var(--line);color:var(--text);background:var(--raise)}.cta2:hover{border-color:var(--accent)}
-p.sub{font:600 19px/1.4 var(--sans);color:var(--text);margin:0 0 4px}p.tag{font-size:14px;color:var(--muted);margin:0}
-.who{display:flex;align-items:center;gap:20px;margin:0 0 22px}.who img{width:112px;height:112px;border-radius:50%;object-fit:cover;border:1px solid var(--line);box-shadow:var(--shadow);flex:none;background:var(--panel)}.who h1{margin:0 0 4px}.who .eyebrow{margin:0 0 4px}
-figure{margin:0 0 8px}figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow)}figcaption{font-size:13px;color:var(--muted);margin-top:8px}
-ul,ol{margin:0 0 14px;padding-left:1.3em}li{margin:.35em 0}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;list-style:none;padding:0;margin:0}.cards li{margin:0}
-.card{height:100%;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--raise)}.card .ico{display:block;font-size:22px;line-height:1;margin-bottom:10px}.card b{display:block;font:700 16px/1.3 var(--sans);margin-bottom:4px}.card span.t{display:block;font-size:15px;line-height:1.5;color:var(--muted)}
-a.card{display:block;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}a.card:hover{border-color:var(--accent);transform:translateY(-1px)}
-ol.steps{list-style:none;counter-reset:s;padding:0}ol.steps li{counter-increment:s;position:relative;padding:2px 0 10px 48px;margin:0}
-ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--display);color:var(--ink);background:var(--accent)}
-ol.steps li:not(:last-child)::after{content:"";position:absolute;left:15.5px;top:36px;bottom:2px;width:1px;background:var(--line)}
-p.links{display:flex;flex-wrap:wrap;gap:10px}aside.good{margin:40px 0 0;padding:18px 20px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}aside.good h2{margin:0 0 8px;font-size:19px}aside.good ul{margin:0}aside.good li{color:var(--text)}
-details{border:1px solid var(--line);border-radius:12px;background:var(--raise);margin:0 0 8px}summary{cursor:pointer;padding:14px 44px 14px 16px;font-weight:700;list-style:none;position:relative}summary::-webkit-details-marker{display:none}
-summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);font:400 22px var(--sans);color:var(--muted)}details[open] summary::after{content:"–"}details p{margin:0;padding:0 16px 16px;color:var(--muted)}
-.end{margin-top:40px;padding:22px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.end p{margin:0;font-weight:600}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}footer .wrap{padding-top:18px;padding-bottom:30px}footer a{color:var(--muted)}
-@media (max-width:560px){.who{gap:14px}.who img{width:84px;height:84px}p.sub{font-size:17px}body{font-size:16px}p.lead{font-size:17px}h2{margin-top:36px}.cards{grid-template-columns:1fr 1fr}.card{padding:13px}.card span.t{font-size:14px}}
-@media (max-width:380px){.cards{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}`;
+.menu{position:relative;margin-left:auto}.menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--raise);font:700 14px var(--sans)}.menu summary::-webkit-details-marker{display:none}.menu summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}.menu[open] summary::after{transform:rotate(225deg)}
+.menu nav.pages{position:absolute;right:0;top:calc(100% + 10px);width:min(560px,calc(100vw - 36px));display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);box-shadow:var(--shadow)}
+nav.pages a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--text);text-decoration:none;font:600 14.5px var(--sans)}nav.pages a:hover{background:var(--soft)}nav.pages a[aria-current]{background:var(--soft);color:var(--accent)}
+a.open{white-space:nowrap;display:inline-flex;align-items:center;padding:10px 18px;border-radius:999px;background:linear-gradient(158deg,#ffe08a,var(--accent2) 55%,#c4841a);color:var(--ink);font:800 14px var(--sans);text-decoration:none;box-shadow:0 6px 22px var(--glow)}a.open:hover{filter:brightness(1.06)}
+main{padding-top:30px;padding-bottom:64px}nav.crumbs{font-size:13px;color:var(--muted);margin-bottom:22px}nav.crumbs a{color:var(--muted)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:800 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);margin:0 0 16px}
+h1{font:800 clamp(34px,6.4vw,64px)/1.03 var(--display);letter-spacing:-.035em;margin:0 0 18px;max-width:18ch;text-wrap:balance}
+h2{font:800 clamp(24px,3.4vw,32px)/1.18 var(--display);letter-spacing:-.025em;margin:0 0 14px}
+p{margin:0 0 14px}p.lead{font-size:clamp(18px,2.3vw,22px);line-height:1.55;color:var(--muted);margin:0 0 26px;max-width:46ch;text-wrap:pretty}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 34px}.cta,.cta2,.cta3{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;font:800 15px var(--sans);text-decoration:none;transition:transform .15s,filter .15s,border-color .15s}
+.cta{background:linear-gradient(158deg,#ffe08a,var(--accent2) 55%,#c4841a);color:var(--ink);box-shadow:0 10px 30px var(--glow)}.cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.cta2{border:1px solid var(--line);color:var(--text);background:var(--glass);backdrop-filter:blur(10px)}.cta2:hover{border-color:var(--accent)}.cta3{padding:14px 6px;color:var(--muted);font-weight:700}.cta3:hover{color:var(--text)}
+p.sub{font:600 20px/1.4 var(--sans);margin:0 0 4px}p.tag{font-size:14px;color:var(--muted);margin:0}
+.who{display:flex;align-items:center;gap:22px;margin:0 0 26px}.who img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:1px solid var(--line);box-shadow:var(--shadow);flex:none}
+figure{margin:0 0 30px}figure .frame{border-radius:20px;border:1px solid var(--line);background:var(--raise);box-shadow:var(--shadow);overflow:hidden}figure .dots{display:flex;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--soft)}figure .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}figure .dots i:nth-child(1){background:#ff6a6c}figure .dots i:nth-child(2){background:#f2b632}figure .dots i:nth-child(3){background:#46c47e}
+figure img{display:block;width:100%;height:auto}figcaption{font-size:13px;color:var(--muted);margin:10px 4px 0;text-align:center}
+nav.jump{position:sticky;top:57px;z-index:10;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px 40px;padding:8px 4px;background:linear-gradient(var(--bg) 60%,transparent)}nav.jump::-webkit-scrollbar{display:none}
+nav.jump a{flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--raise);color:var(--muted);text-decoration:none;font:700 13.5px var(--sans)}nav.jump a:hover{color:var(--text);border-color:var(--accent)}
+section[id],aside[id]{scroll-margin-top:118px}section.block{margin:0 0 64px}section.block>p,section.block>ul:not(.cards){max-width:68ch}
+.kick{font:800 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin:0 0 8px}
+ul,ol{margin:0 0 14px;padding-left:1.3em}li{margin:.4em 0}ol.num li::marker{font-weight:800;color:var(--accent)}
+ol.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px;max-width:760px}ol.steps li{margin:0;position:relative}
+ol.steps label{display:flex;gap:16px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}ol.steps label:hover{border-color:var(--accent);transform:translateY(-1px)}
+ol.steps input{position:absolute;opacity:0;width:1px;height:1px}
+ol.steps .n{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font:800 16px var(--display);background:linear-gradient(158deg,#ffe08a,var(--accent2));color:var(--ink);transition:background .2s}
+ol.steps .tx{padding-top:7px}ol.steps input:checked~.n{background:var(--accent);font-size:0}ol.steps input:checked~.n::before{content:"✓";font-size:20px;color:var(--ink)}ol.steps input:checked~.tx{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}ol.steps label:has(input:checked){background:var(--soft)}
+.hint{font-size:13px;color:var(--muted);margin:12px 2px 0}.try{margin-top:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;list-style:none;padding:0;margin:18px 0 0}.cards li{margin:0}
+.card{height:100%;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);transition:border-color .15s,transform .15s,box-shadow .15s}.card .ico{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--soft);font-size:21px;line-height:1;margin-bottom:14px}.card b{display:block;font:800 16px/1.3 var(--display);margin-bottom:6px}.card .t{display:block;color:var(--muted);font-size:15px;line-height:1.55}
+a.card{display:block;color:inherit;text-decoration:none}a.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}a.card .go{display:inline-block;margin-top:10px;font:800 13px var(--sans);color:var(--accent)}
+p.links{display:flex;flex-wrap:wrap;gap:10px}
+aside.good{margin:0 0 64px;padding:22px 24px;border-radius:var(--r);background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--accent2);max-width:760px}aside.good h2{font-size:21px;margin:0 0 10px}aside.good ul{margin:0}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--raise);margin:0 0 10px;max-width:760px;transition:border-color .15s}.faq details[open]{border-color:var(--accent)}.faq summary{cursor:pointer;padding:16px 50px 16px 18px;font-weight:700;list-style:none;position:relative}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font:400 24px var(--sans);color:var(--accent)}.faq details[open] summary::after{content:"–"}.faq details p{margin:0;padding:0 18px 18px;color:var(--muted)}
+.end{margin-top:24px;padding:30px;border-radius:24px;background:linear-gradient(135deg,var(--soft),transparent),var(--raise);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.end p{margin:0;font:700 18px var(--display);letter-spacing:-.01em}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}footer .wrap{padding-top:20px;padding-bottom:34px}footer a{color:var(--muted)}
+@media (max-width:420px){a.open .lg{display:none}}
+@media (max-width:640px){body{font-size:16px}.menu nav.pages{grid-template-columns:1fr}a.open{padding:9px 14px}.who{gap:14px}.who img{width:84px;height:84px}h1{max-width:none}.cards{grid-template-columns:1fr}.cta,.cta2{width:100%;justify-content:center}nav.jump{top:55px}section.block{margin-bottom:48px}.end{padding:22px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}`;
 
 const li = t => `<li>${esc(t)}</li>`;
 const card = (ico, t, d) => `<div class="card"><span class="ico" aria-hidden="true">${esc(ico)}</span><b>${esc(t)}</b><span class="t">${esc(d)}</span></div>`;
 const firstLine = p => p.blurb || p.description.split('. ')[0].replace(/\.$/, '') + '.';
-const topicCards = (list, pre) => `<ul class="cards">${list.map(p => `<li><a class="card" href="${pre}${p.slug}/"><span class="ico" aria-hidden="true">${esc(p.ico)}</span><b>${esc(p.h1)}</b><span class="t">${esc(firstLine(p))}</span></a></li>`).join('')}</ul>`;
+const topicCards = (list, pre) => `<ul class="cards">${list.map(p => `<li><a class="card" href="${pre}${p.slug}/"><span class="ico" aria-hidden="true">${esc(p.ico)}</span><b>${esc(p.h1)}</b><span class="t">${esc(firstLine(p))}</span><span class="go">Open →</span></a></li>`).join('')}</ul>`;
+/** a section that is not the steps */
 function section(s, p) {
-  let o = `<section><h2>${esc(s.h)}</h2>`;
+  let o = `<section class="block"><h2>${esc(s.h)}</h2>`;
   if (s.topics) o += topicCards(PAGES.filter(x => x.slug !== 'guide' && !x.unlisted && !x.about), '');
   if (s.p) o += s.p.map(t => `<p>${esc(t)}</p>`).join('');
   if (s.ul) o += `<ul>${s.ul.map(li).join('')}</ul>`;
-  if (s.ol) o += `<ol class="steps">${s.ol.map(li).join('')}</ol>`;
+  if (s.ol) o += `<ol class="num">${s.ol.map(li).join('')}</ol>`;
   if (s.links) o += `<p class="links">${s.links.map(([t, h]) => `<a class="cta2" href="${esc(h)}" rel="${/^https?:/.test(h) ? 'me noopener' : ''}">${esc(t)}</a>`).join(' ')}</p>`;
   return o + '</section>';
+}
+/** the steps: a card each, with a box to tick it off as you go (no script: a checkbox) */
+function steps(s, p, depth) {
+  return `<section class="block" id="steps"><p class="kick">Steps</p><h2>${esc(s.h)}</h2><ol class="steps">${s.ol.map((t, i) => `<li><label><input type="checkbox"><span class="n" aria-hidden="true">${i + 1}</span><span class="tx">${esc(t)}</span></label></li>`).join('')}</ol><p class="hint">Tick each step as you go.</p>${p.try ? `<p class="try"><a class="cta" href="${depth}?try=${esc(p.try)}">Try these steps in the studio →</a></p>` : ''}</section>`;
 }
 /** one complete static page (no script, its own strict policy) */
 export function renderPage(p, { version, modified }) {
   const url = pageUrl(p), mark = markSvg({ hex: 'currentColor', ink: 'currentColor', bars: false, k: 1.5 }), depth = p.slug === 'guide' ? '../' : '../../';
   const nav = NAV.map(([h, t]) => `<a href="${depth}${h}"${(h === 'guide/' && p.slug === 'guide') || h.includes('/' + p.slug + '/') ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('');
   const related = (p.related || []).map(r => byRef(r)).filter(Boolean);
-  const imgTag = p.img ? `<figure><img src="${depth}guide/img/${esc(p.img.src)}" width="${p.img.w}" height="${p.img.h}" alt="${esc(p.img.alt)}" fetchpriority="high" decoding="async"><figcaption>${esc(p.img.alt.split(':')[0])}.</figcaption></figure>` : '';
-  const glance = p.glance ? `<section><h2>At a glance</h2><ul class="cards">${p.glance.map(g => `<li>${card(...g)}</li>`).join('')}</ul></section>` : '';
-  const second = p.slug === 'guide' ? `<a class="cta2" href="getting-started/">New here? Start here →</a>` : `<a class="cta2" href="${p.slug === 'guide' ? '' : '../'}">All topics</a>`;
+  const imgTag = p.img ? `<figure><div class="frame"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><img src="${depth}guide/img/${esc(p.img.src)}" width="${p.img.w}" height="${p.img.h}" alt="${esc(p.img.alt)}" fetchpriority="high" decoding="async"></div><figcaption>${esc(p.img.alt.split(':')[0])}.</figcaption></figure>` : '';
+  const stepIdx = p.sections.findIndex(x => x.ol), stepSec = stepIdx >= 0 ? p.sections[stepIdx] : null, rest = p.sections.filter((x, i) => i !== stepIdx);
+  const glance = p.glance ? `<section class="block" id="highlights"><p class="kick">${p.glanceKick || 'Highlights'}</p><h2>${esc(p.glanceTitle || 'What you can do')}</h2><ul class="cards">${p.glance.map(g => `<li>${card(...g)}</li>`).join('')}</ul></section>` : '';
+  const jump = [stepSec ? ['steps', 'Steps'] : null, p.glance && !p.glanceLast ? ['highlights', p.glanceTitle ? p.glanceTitle : 'Highlights'] : null, p.glance && p.glanceLast ? ['highlights', p.glanceTitle || 'Highlights'] : null, p.limits ? ['good', 'Good to know'] : null, p.faq ? ['questions', 'Questions'] : null].filter(Boolean);
+  const jumpNav = jump.length > 2 ? `<nav class="jump" aria-label="On this page">${jump.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('')}</nav>` : '';
+  const second = p.try ? `<a class="cta2" href="${depth}?try=${esc(p.try)}">Try it: a guided session</a>` : (p.slug === 'guide' ? `<a class="cta2" href="getting-started/">New here? Start here</a>` : '');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>${esc(p.fullTitle || p.title + ' · ' + SITE.name)}</title><meta name="description" content="${esc(p.description)}"><link rel="canonical" href="${url}"><link rel="alternate" type="text/markdown" href="${url}index.md"><meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="${p.about ? 'profile' : 'article'}"><meta property="og:site_name" content="${SITE.name}"><meta property="og:locale" content="en_US"><meta property="og:url" content="${url}"><meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.description)}"><meta property="og:image" content="${p.about ? PERSON.photoUrl : p.img ? SITE.origin + '/guide/img/' + p.img.src : SITE.card}">${p.about ? `<meta property="og:image:width" content="448"><meta property="og:image:height" content="448"><meta property="og:image:alt" content="Tehau, musician, software engineer and independent creator"><meta property="profile:first_name" content="Tehau"><meta property="profile:username" content="TehauD">` : ''}<meta name="author" content="${SITE.author}"><link rel="author" href="${SITE.authorUrl}">
 <meta name="twitter:card" content="${p.about ? 'summary' : 'summary_large_image'}"><meta name="twitter:title" content="${esc(p.title)}"><meta name="twitter:description" content="${esc(p.description)}"><meta name="twitter:image" content="${p.about ? PERSON.photoUrl : p.img ? SITE.origin + '/guide/img/' + p.img.src : SITE.card}">
 <link rel="icon" href="${depth}icons/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${depth}icons/apple-touch-icon.png">
-<link rel="preload" href="${depth}fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${depth}fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${depth}fonts/montserrat-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">${pageJsonLd(p, modified)}</script>
 <style>${CSS(depth)}</style></head><body>
-<header class="top"><div class="bar"><a class="brand" href="${depth}" aria-label="${SITE.name}: open the studio">${mark}<span>the-daily<span class="tld">.studio</span></span></a><nav class="pages" aria-label="Guide topics">${nav}</nav></div></header>
+<header class="top"><div class="bar"><a class="brand" href="${depth}" aria-label="${SITE.name}: open the studio">${mark}<span>the-daily<span class="tld">.studio</span></span></a><details class="menu"><summary>Topics</summary><nav class="pages" aria-label="Guide topics">${nav}</nav></details><a class="open" href="${depth}">Open<span class="lg">&nbsp;the studio</span></a></div></header>
 <main class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${depth}">${SITE.name}</a> › ${p.slug === 'guide' ? 'Guide' : `<a href="${depth}guide/">Guide</a> › ${esc(p.eyebrow || p.h1)}`}</nav>
 ${p.photo ? `<div class="who"><img src="${depth}${PERSON.photo}" width="448" height="448" alt="Tehau, musician, software engineer and independent creator" fetchpriority="high" decoding="async"><div><p class="eyebrow">${esc(p.eyebrow || 'About')}</p><h1>${esc(p.h1)}</h1><p class="sub">${esc(p.subtitle)}</p><p class="tag">${esc(PERSON.slogan)}</p></div></div>` : `<p class="eyebrow">${esc(p.eyebrow || 'Guide')}</p>
 <h1>${esc(p.h1)}</h1>`}
 <p class="lead">${esc(p.lead)}</p>
-<div class="ctas"><a class="cta" href="${depth}">Open the studio, free</a>${second}</div>
+<div class="ctas"><a class="cta" href="${depth}">Open the studio, free</a>${second}${p.slug === 'guide' || p.about ? '' : `<a class="cta3" href="${depth}guide/">All topics</a>`}</div>
 ${imgTag}
-${glance}
-${p.sections.map(s => section(s, p)).join('\n')}
-${p.limits ? `<aside class="good" aria-labelledby="good-${p.slug}"><h2 id="good-${p.slug}">Good to know</h2><ul>${p.limits.map(li).join('')}</ul></aside>` : ''}
-${p.faq ? `<section><h2>Questions</h2>${p.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>` : ''}
-${related.length ? `<section><h2>Keep reading</h2>${topicCards(related, p.slug === 'guide' ? '' : '../')}</section>` : ''}
+${jumpNav}
+${stepSec ? steps(stepSec, p, depth) : ''}
+${p.glance && !p.glanceLast ? glance : ''}
+${rest.map(x => section(x, p)).join('\n')}
+${p.glance && p.glanceLast ? glance : ''}
+${p.limits ? `<aside class="good" id="good" aria-labelledby="good-${p.slug}"><h2 id="good-${p.slug}">Good to know</h2><ul>${p.limits.map(li).join('')}</ul></aside>` : ''}
+${p.faq ? `<section class="block faq" id="questions"><p class="kick">Questions</p><h2>Quick answers</h2>${p.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>` : ''}
+${related.length ? `<section class="block"><p class="kick">Keep going</p><h2>Keep reading</h2>${topicCards(related, p.slug === 'guide' ? '' : '../')}</section>` : ''}
 <div class="end"><p>Free, private, in your browser. Nothing to install.</p><a class="cta" href="${depth}">Open the studio</a></div>
 </main>
 <footer><div class="wrap">${SITE.name} v${esc(version)} · free and open source (MIT) · no account, no tracking, your audio stays on your device unless you send it · <a href="${depth}legal/">Licences, notices and privacy</a> · <a href="${SITE.repo}" rel="noopener noreferrer">Source on GitHub</a> · by <a href="${SITE.authorUrl}" rel="author">${esc(SITE.author)}</a></div></footer>

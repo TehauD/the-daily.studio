@@ -109,7 +109,7 @@ for (const p of PAGES) {
     ok(['https://github.com/TehauD"', 'https://www.linkedin.com/in/tehau/"', 'https://www.instagram.com/tehaud/"', 'https://journal.the-daily.studio/"'].every(u => h.includes('href="' + u)) && /My mom put a guitar in my hands/.test(h) && /The rest of what I make/.test(h) && /may it bring you joy/.test(h) && !/my line is simple/.test(h), name + 'it links to GitHub, LinkedIn, Instagram and the journal, explains the relationship, and keeps the origin story'); }
   ok(p.faq ? p.faq.every(([q]) => b.includes(q.replace(/&/g, '&amp;'))) : true, name + 'every FAQ question in the data is visible on the page');
   ok(!/<script[^>]+\bsrc=/i.test(h) && !/<img(?![^>]*\balt="[^"]+")/i.test(h) && !/<img(?![^>]*\bwidth=)/i.test(h), name + 'no external script; every image has alt text and a size');
-  const bad2 = [...h.matchAll(/(?:href|src)="([^"#]+)(?:#[^"]*)?"/g)].map(m => m[1]).filter(u => !/^(https?:|mailto:|data:)/.test(u)).filter(u => { const f = posix.normalize(posix.join(here, u)); const g = f.endsWith('/') ? f + 'index.html' : f; return !existsSync(join(d, g)); });
+  const bad2 = [...h.matchAll(/(?:href|src)="([^"#]+)(?:#[^"]*)?"/g)].map(m => m[1].replace(/\?[^#]*$/, '')).filter(u => !/^(https?:|mailto:|data:)/.test(u)).filter(u => { const f = posix.normalize(posix.join(here, u)); const g = f.endsWith('/') ? f + 'index.html' : f; return !existsSync(join(d, g)); });
   ok(!bad2.length, name + 'every local link and picture exists' + (bad2.length ? ': ' + bad2.join(', ') : ''));
 }
 ok(known.size === PAGES.length, 'every guide page has its own title');
