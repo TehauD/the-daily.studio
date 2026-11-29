@@ -27,7 +27,7 @@ suite('e2e-record-first', async t => {
   // ---- Rooms: the rooms by name (Writing room, Stage, Practice room, Control room), with the workspace each opens to
   await p.click('#bootWays'); await wait(300);
   ok(await ev(() => [...document.querySelectorAll('#bootDoors .boot-door b')].map(b => b.textContent).join('|') === 'Writing room|Stage|Practice room|Control room' && document.getElementById('bootQ').textContent === 'Choose a room'), 'Rooms lists the Writing room, the Stage, the Practice room and the Control room');
-  ok(await ev(() => [...document.querySelectorAll('#bootDoors .boot-door small')].map(b => b.textContent).join('|') === 'Opens Songwriter|Opens Studio|Opens Practice|Opens the Full Rig'), 'each says which workspace it opens (the names on the studio bar)');
+  ok(await ev(() => document.querySelectorAll('#bootDoors .boot-door small').length === 0), 'the doors carry one name each (the studio’s tabs use the same four names), with no second name under it');
   // ---- the card follows the field behind it: dark words on a light field, light words on a dark one, whatever the app's theme is
   const tone = async t => { await ev(x => { window.__daily.CFG.hexTone = x; }, t); await wait(250); return ev(() => { const lum = c => { const m = c.match(/\d+(\.\d+)?/g).map(Number); return (.2126 * m[0] + .7152 * m[1] + .0722 * m[2]) / 255; }, b = document.getElementById('boot'); return { light: b.classList.contains('bg-light'), dark: b.classList.contains('bg-dark'), word: lum(getComputedStyle(document.querySelector('.boot-top h1 span')).color), muted: lum(getComputedStyle(document.querySelector('.boot-rec-l')).color) }; }); };
   const onLight = await tone('white'), onDark = await tone('green');

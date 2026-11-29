@@ -61,7 +61,7 @@ const LESSONS = [
       LPC.rhythm('The folk pattern', 'Down, down-up, up-down-up. Keep the hand moving even where it misses the strings.', 'D...d.u...u.d.u.', { bpm: 72 })] },
     { id: 'f5', name: 'Your first song', steps: [
       LPC.changes('G – D – Em – C', 'The four chords under countless songs. A bar each, with the band.', ['G', 'D', 'Em', 'C'], { bpm: 72, bars: 8 }),
-      LPC.info('Now make it yours', 'Open Songwriter and put these four chords in a section: the band will play them while you hum a melody on top.')] }
+      LPC.info('Now make it yours', 'Open the Writing room and put these four chords in a section: the band will play them while you hum a melody on top.')] }
   ] },
   { id: 'lead', ico: '🎸', name: 'Lead', blurb: 'The pentatonic box, bends, vibrato, your first licks, playing them in time, soloing over a band.', lessons: [
     { id: 'l1', name: 'The minor pentatonic, box one', steps: [
