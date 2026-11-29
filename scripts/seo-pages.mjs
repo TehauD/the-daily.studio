@@ -121,6 +121,7 @@ export const PAGES = [
     description: 'Record vocal takes over a beat, keep the best one and tune it to the song\'s key, from natural to hard. Free and private, on a phone or a computer.',
     h1: 'Sing, record and tune your voice', eyebrow: 'Sing',
     lead: 'Sing over the band, on a phone or a computer. Each take is kept; tune the one you like to the song\'s key, as gently or as hard as you want, and get the original back whenever you like. Your voice never leaves your device.',
+    img: { src: 'sample.webp', alt: 'The recorder in the-daily.studio after a take: the waveform with two gold handles to cut the start and the end, Play, the name, Voice or Instrument, Keep sample, and the sound dock along the bottom with input, level, master volume, Hear myself and Kill audio', w: 1280, h: 720 },
     glance: [['●', 'Takes with a count-in', 'Press ● and sing: the count-in gives you a bar to get ready.'], ['🎯', 'Tune a take', 'Natural, Tight or Hard, in the song\'s key. Off gives back the original, exactly.'], ['🎛', 'Vocal pedals', 'Doubler, harmony, echo, reverb, de-esser, a megaphone and a scream.'], ['📱', 'Made for phones', 'Words, Sing, Beats and Tracks at the bottom of the screen.']],
     sections: [
       { h: 'Just catch it', p: ['Want to sing or hum an idea and decide later? Press the gold Record hexagon on the first page, sing, press stop, trim the ends and keep it as a sample. Put it into any song afterwards as a Vocal take. The recorder has its own level meter and a Kill audio button.'] },

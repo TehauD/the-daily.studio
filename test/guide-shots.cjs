@@ -21,6 +21,14 @@ suite('guide-shots', async t => {
   if (want('start')) {      /* the first page: the six goals and the ways in */
     const b = await t.open({ w: 1600, h: 900, init, boot: false }); await b.evaluate(() => { window.name = 'noseed'; }); await b.goto(t.BASE); await wait(3200);      /* a first visit: the goals, not "welcome back" */ await quiet(b); await save(b, 'start'); await b.ctx.close();
   }
+  if (want('sample')) {     /* the recorder, after a take: the waveform with its two cut handles, the sound dock along the bottom (Chromium's fake microphone beeps; the level is lowered so it does not show clipping) */
+    const b = await t.open({ w: 1600, h: 900, init, boot: false }); await b.evaluate(() => { window.name = 'noseed'; }); await b.goto(t.BASE); await wait(3200);
+    await b.click('#bootRec'); await wait(500); await b.click('#rfMain .rf-primary'); await b.waitForSelector('#rfMain .rf-stop', { timeout: 9000 });
+    await b.evaluate(() => { const g = document.getElementById('rfGain'); g.value = -12; g.dispatchEvent(new Event('input', { bubbles: true })); }); await wait(3800);
+    await b.keyboard.press('Space'); await b.waitForSelector('#rfMain .rf-wave', { timeout: 6000 }); await wait(500); await b.click('#rfQuiet'); await wait(400);
+    await b.evaluate(() => { document.querySelectorAll('#toasts .toast').forEach(x => x.remove()); const n = document.getElementById('rfName'); if (n) n.value = 'Verse idea'; document.activeElement && document.activeElement.blur(); });
+    await wait(300); await save(b, 'sample'); await b.ctx.close();
+  }
   const p = await t.open({ w: 1280, h: 720, init });
   await p.evaluate(async s => { const D = window.__daily; await D.projCreate('blank', { form: 'empty' }); await window.dailyStudio.call('load_chord_sheet', { text: s }); D.S.title = 'Harbour Lights'; D.S.artist = 'The Test Band'; D.commit(false); await D.projSave(); }, SHEET);
   /** the middle of the studio given the room a laptop gives it, both sidebars closed (made at 1600 × 900, saved at 1280 × 720) */

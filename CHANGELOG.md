@@ -16,6 +16,7 @@ The first thing on the start screen is now a big Record button, and what you rec
 
 ### Guide
 - **The public guide is brought up to date for Record first.** The guide's front page lists it under New lately; Getting started leads with the gold Record hexagon and explains the recorder (clock, Mark, Pause, trim, Keep, Back/Done), the sound dock (input, level, master, Hear myself, Kill audio), Samples, and the room names (Writing room, Stage, Practice room, Control room), with a new picture of the first page; Sing and Record gain a short “catch a sound first” section; the About page says how to reach support and legal, and mentions Drops. The Markdown twins and `llms-full.txt` follow from the same pages.
+- **Every guide picture and every README screenshot is regenerated from the current app** (`node test/guide-shots.cjs`, `npm run shots`), so they show 2.88.0: the Samples chip in the song bar, the new start card and the Light/Dark icon. A new picture (`site/img/sample.webp`) shows the recorder after a take, with the trim handles and the sound dock, on the Sing page.
 
 ### Legal
 - **Governing law and venue are named:** the State of Kansas (its laws, and the state and federal courts located there), unless the law where you live gives you rights that cannot be waived. The operator is described as based in Kansas, in the terms and the privacy statement.
