@@ -93,9 +93,8 @@ An agent is software you run, and it usually works with an AI service. When it r
 
 ## The Daily at journal.the-daily.studio
 
-The site also hosts [The Daily](https://journal.the-daily.studio/), a separate journal app by the same author, at its own address (2.50; it was at `/journal/` before). Its entries stay in your browser. It contacts GitHub, Azure DevOps or an AI provider only if you enter your own credentials and use those features, and it sends them straight from your browser to that provider, never to this site. Its page also allows images from any `https` address, so an entry that links to a remote picture makes your browser fetch it. Because it has its own address, your browser keeps its data apart from the studio's. The studio never loads The Daily unless you open it.
+The site also hosts [The Daily](https://journal.the-daily.studio/), a separate journal app by the same author, at its own address (2.50; it was at `/journal/` before, and that address now forwards to the new one). Its entries stay in your browser. It contacts GitHub, Azure DevOps or an AI provider only if you enter your own credentials and use those features, and it sends them straight from your browser to that provider, never to this site. Its page also allows images from any `https` address, so an entry that links to a remote picture makes your browser fetch it. Because it has its own address, your browser keeps its data apart from the studio's. The studio never loads The Daily unless you open it.
 
-**Moving from the old address.** A journal kept at `the-daily.studio/journal/` moves with **Move my journal** on that page: the page reads it in your browser and hands it to the new address in your browser, through a window it opens. Nothing is uploaded, and each page accepts the hand-over only from the other. Once it has moved, **Remove the old copy** clears it from the old address.
 
 ## Hum to Song
 

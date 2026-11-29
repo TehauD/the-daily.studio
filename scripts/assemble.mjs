@@ -41,10 +41,6 @@ for (const [f, to] of [['index.html', 'drops/index.html'], ['review.html', 'drop
   const src = minPage(readFileSync(join(root, 'drops', f), 'utf8'), 'drops/' + f), m = src.match(/<script>([\s\S]*?)<\/script>/); if (!m || !src.includes('__SCRIPT_HASH__')) throw new Error('drops/' + f + ' needs one <script> and the __SCRIPT_HASH__ placeholder');
   writeFileSync(join(out, to), src.replace('__SCRIPT_HASH__', 'sha256-' + createHash('sha256').update(m[1]).digest('base64')));
 }
-for (const f of ['moving.html', 'move.html']) {
-  const src = minPage(readFileSync(join(root, 'journal', f), 'utf8'), 'journal/' + f), m = src.match(/<script>([\s\S]*?)<\/script>/); if (!m || !src.includes('__SCRIPT_HASH__')) throw new Error('journal/' + f + ' needs one <script> and the __SCRIPT_HASH__ placeholder');
-  writeFileSync(join(out, 'journal', f), src.replace('__SCRIPT_HASH__', 'sha256-' + createHash('sha256').update(m[1]).digest('base64')));
-}
 
 /* /guide/: the public pages that say what the studio does (one question per page), each with its own title, description, canonical link and structured data.
    Written by scripts/seo-pages.mjs; the pictures are the small WebP files in site/img (see docs/OPERATIONS.md). */
