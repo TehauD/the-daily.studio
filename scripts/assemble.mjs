@@ -33,8 +33,6 @@ writeFileSync(join(out, '.well-known', 'api-catalog'), apiCatalog()); writeFileS
 cpSync(join(root, 'icons', 'favicon.ico'), join(out, 'favicon.ico')); cpSync(join(root, 'icons', 'apple-touch-icon.png'), join(out, 'apple-touch-icon.png'));
 if (existsSync(join(root, 'samples'))) cpSync(join(root, 'samples'), join(out, 'samples'), { recursive: true });
 cpSync(join(root, 'journal', 'index.html'), join(out, 'journal', 'index.html'));
-/* 2.50: the page that moves a journal from the old address (served at /journal/ on the site) and the one that receives it (served at /move/ on
-   journal.<site>); each allows only its own script, by hash */
 /* Drops (2.60): the public page and the owner's review page, each with one script allowed by its hash */
 mkdirSync(join(out, 'drops', 'review'), { recursive: true });
 for (const [f, to] of [['index.html', 'drops/index.html'], ['review.html', 'drops/review/index.html']]) {

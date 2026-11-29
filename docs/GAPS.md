@@ -240,7 +240,7 @@ The song is already one shared project (sections, words, chords, tab, band, mix,
 
 ## Closed in 2.50.0
 
-- The Daily has its own address, `journal.the-daily.studio`, with a page at `/journal/` that moves a journal kept there.
+- The Daily has its own address, `journal.the-daily.studio`; the old `/journal/` address forwards to it (the page that moved a journal between them was removed in 2.88).
 
 ## Closed in 2.49.2
 
