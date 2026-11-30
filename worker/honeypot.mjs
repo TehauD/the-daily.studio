@@ -26,19 +26,20 @@
    people who never requested any of these paths; a real scanner clears the small threshold in seconds regardless.
    The tally and the block call are both best-effort: neither can fail the response the visitor gets. */
 
-/* exact paths that have no business existing on a static, from-scratch site like this one */
+/* exact paths that have no business existing on a static, from-scratch site like this one (lower case: the check lower-cases the request) */
 const PATHS = new Set([
   '/.env', '/.env.local', '/.env.production', '/.env.development', '/.env.bak',
-  '/.git/config', '/.git/HEAD',
   '/wp-login.php', '/xmlrpc.php',
-  '/.aws/credentials', '/.docker/config.json', '/.vscode/sftp.json',
-  '/config.php', '/configuration.php', '/admin.php', '/.htaccess', '/.htpasswd',
+  '/config.php', '/configuration.php', '/admin.php', '/.htaccess', '/.htpasswd', '/.ds_store',
   '/id_rsa', '/id_rsa.pub',
+  '/server-status', '/server-info', '/telescope/requests',
+  '/config', '/config.json', '/config.yml', '/config.js', '/api/config',
 ]);
-/* folders that only exist on WordPress / PHP / exposed-tooling sites — none of them exist here either */
-const PREFIXES = ['/wp-admin/', '/wp-content/', '/phpmyadmin/', '/phpMyAdmin/', '/.git/', '/.aws/', '/.vscode/', '/.docker/'];
-
-/** true for a path on the short, well-known scanner-bait list above (case-insensitive) */
+/* folders that only exist on WordPress / PHP / Java / exposed-tooling sites: none of them exist here either */
+const PREFIXES = [
+  '/wp-admin/', '/wp-content/', '/phpmyadmin/', '/adminer/', '/cgi-bin/', '/vendor/phpunit/', '/web-inf/', '/actuator/', '/_profiler/',
+  '/.git/', '/.svn/', '/.hg/', '/.aws/', '/.ssh/', '/.vscode/', '/.idea/', '/.docker/', '/.terraform/',
+];
 export function isHoneyPath(pathname) {
   const p = String(pathname || '').toLowerCase();
   return PATHS.has(p) || PREFIXES.some(x => p.startsWith(x));

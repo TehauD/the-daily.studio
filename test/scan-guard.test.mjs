@@ -8,7 +8,8 @@ const SCAN = ['/.env', '/wp-login.php', '/.git/config', '/phpmyadmin/', '/xmlrpc
 
 /* what an endpoint says */
 ok(pathWeight('/.env') === 5 && pathWeight('/wp-login.php') === 5, 'the Worker’s own bait list counts as the strongest signal');
-ok(pathWeight('/cgi-bin/luci') === 3 && pathWeight('/actuator/health') === 3 && pathWeight('/backup.zip') === 3 && pathWeight('/admin/') === 3, 'other well-known probe kinds are a middling signal');
+ok(pathWeight('/boaform/admin/formLogin') === 3 && pathWeight('/solr/admin') === 3 && pathWeight('/backup.zip') === 3 && pathWeight('/admin/') === 3, 'other well-known probe kinds are a middling signal');
+ok(pathWeight('/cgi-bin/luci') === 5 && pathWeight('/actuator/health') === 5 && pathWeight('/.svn/entries') === 5 && pathWeight('/config.json') === 5, 'the folders and files added to the bait list later count as the strongest signal too');
 ok(pathWeight('/some/old/page') === 1 && pathWeight('/favicon.ico') === 0 && pathWeight('/robots.txt') === 0 && pathWeight('/.well-known/x') === 0, 'an ordinary miss is a little, the usual browser asks are nothing');
 ok(familyOf('/wp-content/x.php') === 'wordpress' && familyOf('/.git/HEAD') === 'git/svn' && familyOf('/.env.bak') === 'secrets' && familyOf('/about') === null, 'paths are named by the kind of endpoint they aim at');
 
