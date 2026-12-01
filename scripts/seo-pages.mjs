@@ -397,12 +397,12 @@ nav.pages a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-ra
 a.open{white-space:nowrap;display:inline-flex;align-items:center;padding:10px 18px;border-radius:999px;background:linear-gradient(158deg,#ffe08a,var(--accent2) 55%,#c4841a);color:var(--ink);font:800 14px var(--sans);text-decoration:none;box-shadow:0 6px 22px var(--glow)}a.open:hover{filter:brightness(1.06)}
 main{padding-top:30px;padding-bottom:64px}nav.crumbs{font-size:13px;color:var(--muted);margin-bottom:22px}nav.crumbs a{color:var(--muted)}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font:800 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);margin:0 0 16px}
-h1{font:800 clamp(34px,6.4vw,64px)/1.03 var(--display);letter-spacing:-.035em;margin:0 0 18px;max-width:18ch;text-wrap:balance}
-h2{font:800 clamp(24px,3.4vw,32px)/1.18 var(--display);letter-spacing:-.025em;margin:0 0 14px}
-p{margin:0 0 14px}p.lead{font-size:clamp(18px,2.3vw,22px);line-height:1.55;color:var(--muted);margin:0 0 26px;max-width:46ch;text-wrap:pretty}
-.ctas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 34px}.cta,.cta2,.cta3{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;font:800 15px var(--sans);text-decoration:none;transition:transform .15s,filter .15s,border-color .15s}
+h1{font:800 clamp(34px,6.4vw,64px)/1.05 var(--display);letter-spacing:-.03em;margin:0 0 18px;max-width:18ch;text-wrap:balance}
+h2{font:700 clamp(24px,3.4vw,30px)/1.2 var(--display);letter-spacing:-.012em;margin:0 0 16px;text-wrap:balance}
+p{margin:0 0 16px;text-wrap:pretty}.nb{white-space:nowrap}p.lead{font-size:clamp(18px,2.3vw,22px);line-height:1.55;color:var(--muted);margin:0 0 26px;max-width:46ch;text-wrap:pretty}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 34px}.cta,.cta2,.cta3{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;font:700 15px var(--sans);letter-spacing:-.005em;text-decoration:none;transition:transform .15s,filter .15s,border-color .15s}
 .cta{background:linear-gradient(158deg,#ffe08a,var(--accent2) 55%,#c4841a);color:var(--ink);box-shadow:0 10px 30px var(--glow)}.cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
-.cta2{border:1px solid var(--line);color:var(--text);background:var(--glass);backdrop-filter:blur(10px)}.cta2:hover{border-color:var(--accent)}.cta3{padding:14px 6px;color:var(--muted);font-weight:700}.cta3:hover{color:var(--text)}
+.cta2{border:1px solid var(--line);color:var(--text);background:var(--glass);backdrop-filter:blur(10px)}.cta2:hover{border-color:var(--accent)}.cta3{padding:14px 6px;color:var(--muted);font-weight:600}.cta2{font-weight:600;font-size:14.5px;padding:12px 20px}.cta3:hover{color:var(--text)}
 p.sub{font:600 20px/1.4 var(--sans);margin:0 0 4px}p.tag{font-size:14px;color:var(--muted);margin:0}
 .who{display:flex;align-items:center;gap:22px;margin:0 0 26px}.who img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:1px solid var(--line);box-shadow:var(--shadow);flex:none}
 figure{margin:0 0 30px}figure .frame{border-radius:20px;border:1px solid var(--line);background:var(--raise);box-shadow:var(--shadow);overflow:hidden}figure .dots{display:flex;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--soft)}figure .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}figure .dots i:nth-child(1){background:#ff6a6c}figure .dots i:nth-child(2){background:#f2b632}figure .dots i:nth-child(3){background:#46c47e}
@@ -410,7 +410,7 @@ figure img{display:block;width:100%;height:auto}figcaption{font-size:13px;color:
 nav.jump{position:sticky;top:57px;z-index:10;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px 40px;padding:8px 4px;background:linear-gradient(var(--bg) 60%,transparent)}nav.jump::-webkit-scrollbar{display:none}
 nav.jump a{flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--raise);color:var(--muted);text-decoration:none;font:700 13.5px var(--sans)}nav.jump a:hover{color:var(--text);border-color:var(--accent)}
 section[id],aside[id]{scroll-margin-top:118px}section.block{margin:0 0 64px}section.block>p,section.block>ul:not(.cards){max-width:68ch}
-.kick{font:800 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin:0 0 8px}
+.kick{font:700 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin:0 0 8px}
 ul,ol{margin:0 0 14px;padding-left:1.3em}li{margin:.4em 0}ol.num li::marker{font-weight:800;color:var(--accent)}
 ol.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px;max-width:760px}ol.steps li{margin:0;position:relative}
 ol.steps label{display:flex;gap:16px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}ol.steps label:hover{border-color:var(--accent);transform:translateY(-1px)}
@@ -419,27 +419,29 @@ ol.steps .n{flex:none;width:40px;height:40px;border-radius:13px;display:grid;pla
 ol.steps .tx{padding-top:7px}ol.steps input:checked~.n{background:var(--accent);font-size:0}ol.steps input:checked~.n::before{content:"✓";font-size:20px;color:var(--ink)}ol.steps input:checked~.tx{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}ol.steps label:has(input:checked){background:var(--soft)}
 .hint{font-size:13px;color:var(--muted);margin:12px 2px 0}.try{margin-top:20px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;list-style:none;padding:0;margin:18px 0 0}.cards li{margin:0}
-.card{height:100%;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);transition:border-color .15s,transform .15s,box-shadow .15s}.card .ico{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--soft);font-size:21px;line-height:1;margin-bottom:14px}.card b{display:block;font:800 16px/1.3 var(--display);margin-bottom:6px}.card .t{display:block;color:var(--muted);font-size:15px;line-height:1.55}
-a.card{display:block;color:inherit;text-decoration:none}a.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}a.card .go{display:inline-block;margin-top:10px;font:800 13px var(--sans);color:var(--accent)}
-p.links{display:flex;flex-wrap:wrap;gap:10px}
-aside.good{margin:0 0 64px;padding:22px 24px;border-radius:var(--r);background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--accent2);max-width:760px}aside.good h2{font-size:21px;margin:0 0 10px}aside.good ul{margin:0}
-.faq details{border:1px solid var(--line);border-radius:14px;background:var(--raise);margin:0 0 10px;max-width:760px;transition:border-color .15s}.faq details[open]{border-color:var(--accent)}.faq summary{cursor:pointer;padding:16px 50px 16px 18px;font-weight:700;list-style:none;position:relative}.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font:400 24px var(--sans);color:var(--accent)}.faq details[open] summary::after{content:"–"}.faq details p{margin:0;padding:0 18px 18px;color:var(--muted)}
-.end{margin-top:24px;padding:30px;border-radius:24px;background:linear-gradient(135deg,var(--soft),transparent),var(--raise);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.end p{margin:0;font:700 18px var(--display);letter-spacing:-.01em}
+.card{height:100%;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);transition:border-color .15s,transform .15s,box-shadow .15s}.card .ico{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--soft);font-size:21px;line-height:1;margin-bottom:14px}.card b{display:block;font:700 16px/1.35 var(--display);letter-spacing:-.005em;margin-bottom:8px;text-wrap:balance}.card .t{display:block;color:var(--muted);font-size:15px;line-height:1.6;text-wrap:pretty}
+a.card{display:block;color:inherit;text-decoration:none}a.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}a.card .go{display:inline-block;margin-top:12px;font:700 13px var(--sans);color:var(--accent)}
+p.links{display:flex;flex-wrap:wrap;gap:10px;max-width:none}
+aside.good{margin:0 0 64px;padding:22px 24px;border-radius:var(--r);background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--accent2);max-width:760px}aside.good h2{font-size:20px;margin:0 0 10px}aside.good ul{margin:0}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--raise);margin:0 0 10px;max-width:760px;transition:border-color .15s}.faq details[open]{border-color:var(--accent)}.faq summary{cursor:pointer;padding:16px 50px 16px 18px;font-weight:600;list-style:none;position:relative}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font:400 24px var(--sans);color:var(--accent)}.faq details[open] summary::after{content:"–"}.faq details p{margin:0;padding:0 18px 18px;color:var(--muted);line-height:1.65}
+.end{margin-top:24px;padding:30px;border-radius:24px;background:linear-gradient(135deg,var(--soft),transparent),var(--raise);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.end p{margin:0;font:700 18px/1.35 var(--display);letter-spacing:-.005em;text-wrap:balance}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}footer .wrap{padding-top:20px;padding-bottom:34px}footer a{color:var(--muted)}
 @media (max-width:420px){a.open .lg{display:none}}
 @media (max-width:640px){body{font-size:16px}.menu nav.pages{grid-template-columns:1fr}a.open{padding:9px 14px}.who{gap:14px}.who img{width:84px;height:84px}h1{max-width:none}.cards{grid-template-columns:1fr}.cta,.cta2{width:100%;justify-content:center}nav.jump{top:55px}section.block{margin-bottom:48px}.end{padding:22px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}`;
 
-const li = t => `<li>${esc(t)}</li>`;
-const card = (ico, t, d) => `<div class="card"><span class="ico" aria-hidden="true">${esc(ico)}</span><b>${esc(t)}</b><span class="t">${esc(d)}</span></div>`;
+/** visible text: like esc, but the brand name never breaks at its hyphen ("the-" / "daily.studio") */
+const nb = t => esc(t).replace(/the-daily\.studio/g, '<span class="nb">the-daily.studio</span>');
+const li = t => `<li>${nb(t)}</li>`;
+const card = (ico, t, d) => `<div class="card"><span class="ico" aria-hidden="true">${esc(ico)}</span><b>${nb(t)}</b><span class="t">${nb(d)}</span></div>`;
 const firstLine = p => p.blurb || p.description.split('. ')[0].replace(/\.$/, '') + '.';
-const topicCards = (list, pre) => `<ul class="cards">${list.map(p => `<li><a class="card" href="${pre}${p.slug}/"><span class="ico" aria-hidden="true">${esc(p.ico)}</span><b>${esc(p.h1)}</b><span class="t">${esc(firstLine(p))}</span><span class="go">Open →</span></a></li>`).join('')}</ul>`;
+const topicCards = (list, pre) => `<ul class="cards">${list.map(p => `<li><a class="card" href="${pre}${p.slug}/"><span class="ico" aria-hidden="true">${esc(p.ico)}</span><b>${nb(p.h1)}</b><span class="t">${nb(firstLine(p))}</span><span class="go">Open →</span></a></li>`).join('')}</ul>`;
 /** a section that is not the steps */
 function section(s, p) {
   let o = `<section class="block"><h2>${esc(s.h)}</h2>`;
   if (s.topics) o += topicCards(PAGES.filter(x => x.slug !== 'guide' && !x.unlisted && !x.about), '');
-  if (s.p) o += s.p.map(t => `<p>${esc(t)}</p>`).join('');
+  if (s.p) o += s.p.map(t => `<p>${nb(t)}</p>`).join('');
   if (s.ul) o += `<ul>${s.ul.map(li).join('')}</ul>`;
   if (s.ol) o += `<ol class="num">${s.ol.map(li).join('')}</ol>`;
   if (s.links) o += `<p class="links">${s.links.map(([t, h]) => `<a class="cta2" href="${esc(h)}" rel="${/^https?:/.test(h) ? 'me noopener' : ''}">${esc(t)}</a>`).join(' ')}</p>`;
@@ -447,7 +449,7 @@ function section(s, p) {
 }
 /** the steps: a card each, with a box to tick it off as you go (no script: a checkbox) */
 function steps(s, p, depth) {
-  return `<section class="block" id="steps"><p class="kick">Steps</p><h2>${esc(s.h)}</h2><ol class="steps">${s.ol.map((t, i) => `<li><label><input type="checkbox"><span class="n" aria-hidden="true">${i + 1}</span><span class="tx">${esc(t)}</span></label></li>`).join('')}</ol><p class="hint">Tick each step as you go.</p>${p.try ? `<p class="try"><a class="cta" href="${depth}?try=${esc(p.try)}">Try these steps in the studio →</a></p>` : ''}</section>`;
+  return `<section class="block" id="steps"><p class="kick">Steps</p><h2>${esc(s.h)}</h2><ol class="steps">${s.ol.map((t, i) => `<li><label><input type="checkbox"><span class="n" aria-hidden="true">${i + 1}</span><span class="tx">${nb(t)}</span></label></li>`).join('')}</ol><p class="hint">Tick each step as you go.</p>${p.try ? `<p class="try"><a class="cta" href="${depth}?try=${esc(p.try)}">Try these steps in the studio →</a></p>` : ''}</section>`;
 }
 /** one complete static page (no script, its own strict policy) */
 export function renderPage(p, { version, modified }) {
@@ -474,7 +476,7 @@ export function renderPage(p, { version, modified }) {
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${depth}">${SITE.name}</a> › ${p.slug === 'guide' ? 'Guide' : `<a href="${depth}guide/">Guide</a> › ${esc(p.eyebrow || p.h1)}`}</nav>
 ${p.photo ? `<div class="who"><img src="${depth}${PERSON.photo}" width="448" height="448" alt="Tehau, musician, software engineer and independent creator" fetchpriority="high" decoding="async"><div><p class="eyebrow">${esc(p.eyebrow || 'About')}</p><h1>${esc(p.h1)}</h1><p class="sub">${esc(p.subtitle)}</p><p class="tag">${esc(PERSON.slogan)}</p></div></div>` : `<p class="eyebrow">${esc(p.eyebrow || 'Guide')}</p>
 <h1>${esc(p.h1)}</h1>`}
-<p class="lead">${esc(p.lead)}</p>
+<p class="lead">${nb(p.lead)}</p>
 <div class="ctas"><a class="cta" href="${depth}">Open the studio, free</a>${second}${p.slug === 'guide' || p.about ? '' : `<a class="cta3" href="${depth}guide/">All topics</a>`}</div>
 ${imgTag}
 ${jumpNav}
