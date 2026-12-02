@@ -44,6 +44,15 @@ const NAV = [
   ['guide/chords-tab-and-lyrics/', 'Chords & tab'], ['guide/hum-to-song/', 'Hum'], ['guide/live-visuals-and-stage-show/', 'Stage'], ['guide/perform-and-share/', 'Perform'], ['guide/keep-your-studio-in-sync/', 'Sync'], ['guide/about/', 'About']
 ];
 
+/** the guide in four groups, in the order a person works: the menu and the guide's first page both read this */
+const GROUPS = [
+  ['Start', ['getting-started']],
+  ['Write and sing', ['write-a-song-over-a-beat', 'sing-record-and-tune', 'hum-to-song', 'chords-tab-and-lyrics']],
+  ['Record and sound', ['record-guitar-and-voice', 'guitar-tones-and-rig', 'split-song-into-stems']],
+  ['Play and keep', ['live-visuals-and-stage-show', 'perform-and-share', 'keep-your-studio-in-sync']],
+];
+const LABEL = { 'getting-started': 'Getting started', 'write-a-song-over-a-beat': 'Write over a beat', 'sing-record-and-tune': 'Sing and tune', 'hum-to-song': 'Hum a song', 'chords-tab-and-lyrics': 'Chords, tab, lyrics', 'record-guitar-and-voice': 'Record and loop', 'guitar-tones-and-rig': 'Guitar tones', 'split-song-into-stems': 'Split into stems', 'live-visuals-and-stage-show': 'Stage show', 'perform-and-share': 'Perform and share', 'keep-your-studio-in-sync': 'Sync and backup' };
+
 /* ------------------------------------------------------------------ the pages
    A page: title, description, h1, ico (its card), eyebrow, lead, img, glance (cards: [icon, title, one line]), sections ({h, p, ul, ol (steps), topics}),
    limits (the "Good to know" box: what it does not do, honestly), faq, related. Short sentences; one idea a card. */
@@ -56,9 +65,9 @@ export const PAGES = [
     img: { src: 'start.webp', alt: 'The first page of the-daily.studio: a gold Record hexagon in a field of hexagons, under the words Begin with a sound, with Samples, Rooms and Control room underneath', w: 1280, h: 720 },
     sections: [
       { h: 'Start in a minute', ol: ['Open the studio and press the gold Record hexagon. Allow the microphone when your browser asks.', 'Hum, sing or play something. Press stop, trim the ends, and keep it as a sample.', 'Put the sample into a song, or pick a room (Writing room, Stage, Practice room or Control room) and keep going.'] },
-      { h: 'Pick a topic', topics: true }
+      { h: 'Find a tool', topics: true }
     ],
-    glanceKick: 'New lately', glanceTitle: 'What is new', glanceLast: true,
+    glanceKick: 'New lately', glanceTitle: 'What is new', glanceLast: true, glanceOff: true,
     glance: [['⬢', 'Record first', 'Press the gold hexagon, record a sound and keep it as a sample for any song.'], ['🚪', 'Rooms', 'Writing room, Stage, Practice room and Control room, put in order for how you play.'], ['🎯', 'Set up for you', 'Say whether you sing, play guitar, are new or produce, and the studio leads with what you need.'], ['🎚', 'Vocal tuning', 'Put a vocal in key, gently or hard, and get the original back any time.'], ['🔗', 'Send a song as a link', 'The chords, words and beat travel inside the link. Nothing is uploaded.']],
     limits: ['It is not a plugin host: there is no VST, AU or ASIO support, and the effects are built in.', 'It is not a full desktop DAW. It is a fast, private sketchpad and practice room that also records, mixes and exports.', 'The stem splitter, the chord finder and the tab transcriber are light, private tools that give good estimates, not studio-grade results.'],
     faq: [
@@ -70,7 +79,7 @@ export const PAGES = [
       ['How accurate are the chords and the tab?', 'They are estimates. Chords from a clear recording are usually good; dense mixes can fool them. On the built-in synthetic self-test the tab detector scores about 87 % F1, and real rooms and heavy distortion do worse.'],
       ['Who makes it?', 'Tehau (Tehau DeBarthe), a musician and software engineer, as an open-source project. The source, the licence and the third-party notices are public.']
     ],
-    related: ['getting-started', 'record-guitar-and-voice', 'keep-your-studio-in-sync']
+    related: []
   },
   {
     slug: 'getting-started', blurb: 'Pick what you want to do; a short guided session shows you how.', ico: '🧭', title: 'Getting started: your first song in two minutes',
@@ -391,8 +400,8 @@ a{color:var(--link);text-underline-offset:3px}a:focus-visible,summary:focus-visi
 header.top{position:sticky;top:0;z-index:20;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
 header.top .bar{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left))}
 .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:800 16px var(--display);letter-spacing:-.01em;flex:none}.brand svg{width:30px;height:30px}.brand .tld{color:var(--accent)}
-.menu{position:relative;margin-left:auto}.menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--raise);font:700 14px var(--sans)}.menu summary::-webkit-details-marker{display:none}.menu summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}.menu[open] summary::after{transform:rotate(225deg)}
-.menu nav.pages{position:absolute;right:0;top:calc(100% + 10px);width:min(560px,calc(100vw - 36px));display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);box-shadow:var(--shadow)}
+.menu{position:relative;margin-left:auto}.menu summary{white-space:nowrap;list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--raise);font:700 14px var(--sans)}.menu summary::-webkit-details-marker{display:none}.menu summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}.menu[open] summary::after{transform:rotate(225deg)}
+.menu nav.pages{position:absolute;right:0;top:calc(100% + 10px);width:min(660px,calc(100vw - 36px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);box-shadow:var(--shadow)}
 nav.pages a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--text);text-decoration:none;font:600 14.5px var(--sans)}nav.pages a:hover{background:var(--soft)}nav.pages a[aria-current]{background:var(--soft);color:var(--accent)}
 a.open{white-space:nowrap;display:inline-flex;align-items:center;padding:10px 18px;border-radius:999px;background:linear-gradient(158deg,#ffe08a,var(--accent2) 55%,#c4841a);color:var(--ink);font:800 14px var(--sans);text-decoration:none;box-shadow:0 6px 22px var(--glow)}a.open:hover{filter:brightness(1.06)}
 main{padding-top:30px;padding-bottom:64px}nav.crumbs{font-size:13px;color:var(--muted);margin-bottom:22px}nav.crumbs a{color:var(--muted)}
@@ -427,8 +436,12 @@ aside.good{margin:0 0 64px;padding:22px 24px;border-radius:var(--r);background:v
 .faq summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font:400 24px var(--sans);color:var(--accent)}.faq details[open] summary::after{content:"–"}.faq details p{margin:0;padding:0 18px 18px;color:var(--muted);line-height:1.65}
 .end{margin-top:24px;padding:30px;border-radius:24px;background:linear-gradient(135deg,var(--soft),transparent),var(--raise);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.end p{margin:0;font:700 18px/1.35 var(--display);letter-spacing:-.005em;text-wrap:balance}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}footer .wrap{padding-top:20px;padding-bottom:34px}footer a{color:var(--muted)}
+.menu nav.pages .grp{display:flex;flex-direction:column;gap:2px}.menu nav.pages .grp p{margin:4px 12px 2px;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.menu nav.pages .top1{grid-column:1/-1;flex-direction:row;gap:4px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:2px}
+h3.grp{font:700 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}h3.grp:first-of-type{margin-top:18px}
+.cards.tiles{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:0}.tiles .card{display:grid;grid-template-columns:44px 1fr;column-gap:14px;row-gap:2px;align-items:center;padding:14px 16px}.tiles .card .ico{grid-row:span 2;margin:0}.tiles .card b{margin:0;align-self:end}.tiles .card .t{font-size:14px;line-height:1.45;align-self:start}
+.faq details ul,.faq details ol{margin:0 18px 18px;padding-left:1.2em;color:var(--muted)}.faq details p+ul{margin-top:-6px}
 @media (max-width:420px){a.open .lg{display:none}}
-@media (max-width:640px){body{font-size:16px}.menu nav.pages{grid-template-columns:1fr}a.open{padding:9px 14px}.who{gap:14px}.who img{width:84px;height:84px}h1{max-width:none}.cards{grid-template-columns:1fr}.cta,.cta2{width:100%;justify-content:center}nav.jump{top:55px}section.block{margin-bottom:48px}.end{padding:22px}}
+@media (max-width:640px){body{font-size:16px}.menu nav.pages{grid-template-columns:1fr 1fr}.menu nav.pages .top1{flex-wrap:wrap}a.open{padding:9px 14px}.who{gap:14px}.who img{width:84px;height:84px}h1{max-width:none}.cards,.cards.tiles{grid-template-columns:1fr}.cta,.cta2{width:100%;justify-content:center}nav.jump{top:55px}section.block{margin-bottom:48px}.end{padding:22px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}`;
 
 /** visible text: like esc, but the brand name never breaks at its hyphen ("the-" / "daily.studio") */
@@ -436,17 +449,19 @@ const nb = t => esc(t).replace(/the-daily\.studio/g, '<span class="nb">the-daily
 const li = t => `<li>${nb(t)}</li>`;
 const card = (ico, t, d) => `<div class="card"><span class="ico" aria-hidden="true">${esc(ico)}</span><b>${nb(t)}</b><span class="t">${nb(d)}</span></div>`;
 const firstLine = p => p.blurb || p.description.split('. ')[0].replace(/\.$/, '') + '.';
-const topicCards = (list, pre) => `<ul class="cards">${list.map(p => `<li><a class="card" href="${pre}${p.slug}/"><span class="ico" aria-hidden="true">${esc(p.ico)}</span><b>${nb(p.h1)}</b><span class="t">${nb(firstLine(p))}</span><span class="go">Open →</span></a></li>`).join('')}</ul>`;
+const topicCards = (list, pre, cls = '') => `<ul class="cards ${cls}">${list.map(p => `<li><a class="card" href="${pre}${p.slug}/"><span class="ico" aria-hidden="true">${esc(p.ico)}</span><b>${nb(p.h1)}</b><span class="t">${nb(firstLine(p))}</span>${cls === 'tiles' ? '' : '<span class="go">Open →</span>'}</a></li>`).join('')}</ul>`;
 /** a section that is not the steps */
 function section(s, p) {
   let o = `<section class="block"><h2>${esc(s.h)}</h2>`;
-  if (s.topics) o += topicCards(PAGES.filter(x => x.slug !== 'guide' && !x.unlisted && !x.about), '');
+  if (s.topics) o += GROUPS.map(([g, slugs]) => `<h3 class="grp">${esc(g)}</h3>` + topicCards(slugs.map(sl => PAGES.find(x => x.slug === sl)), '', 'tiles')).join('');
   if (s.p) o += s.p.map(t => `<p>${nb(t)}</p>`).join('');
   if (s.ul) o += `<ul>${s.ul.map(li).join('')}</ul>`;
   if (s.ol) o += `<ol class="num">${s.ol.map(li).join('')}</ol>`;
   if (s.links) o += `<p class="links">${s.links.map(([t, h]) => `<a class="cta2" href="${esc(h)}" rel="${/^https?:/.test(h) ? 'me noopener' : ''}">${esc(t)}</a>`).join(' ')}</p>`;
   return o + '</section>';
 }
+/** the sections after the steps, as one tidy list of closed rows: the page reads as steps, tools, limits, questions; the detail is one tap away */
+const more = rest => !rest.length ? '' : `<section class="block faq" id="more"><p class="kick">Detail</p><h2>More about this</h2>${rest.map(x => `<details><summary>${esc(x.h)}</summary>${[].concat(x.p || []).map(t => `<p>${nb(t)}</p>`).join('')}${x.ul ? `<ul>${x.ul.map(li).join('')}</ul>` : ''}${x.ol ? `<ol class="num">${x.ol.map(li).join('')}</ol>` : ''}</details>`).join('')}</section>`;
 /** the steps: a card each, with a box to tick it off as you go (no script: a checkbox) */
 function steps(s, p, depth) {
   return `<section class="block" id="steps"><p class="kick">Steps</p><h2>${esc(s.h)}</h2><ol class="steps">${s.ol.map((t, i) => `<li><label><input type="checkbox"><span class="n" aria-hidden="true">${i + 1}</span><span class="tx">${nb(t)}</span></label></li>`).join('')}</ol><p class="hint">Tick each step as you go.</p>${p.try ? `<p class="try"><a class="cta" href="${depth}?try=${esc(p.try)}">Try these steps in the studio →</a></p>` : ''}</section>`;
@@ -454,12 +469,13 @@ function steps(s, p, depth) {
 /** one complete static page (no script, its own strict policy) */
 export function renderPage(p, { version, modified }) {
   const url = pageUrl(p), mark = markSvg({ hex: 'currentColor', ink: 'currentColor', bars: false, k: 1.5 }), depth = p.slug === 'guide' ? '../' : '../../';
-  const nav = NAV.map(([h, t]) => `<a href="${depth}${h}"${(h === 'guide/' && p.slug === 'guide') || h.includes('/' + p.slug + '/') ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('');
+  const lnk = (h, t) => `<a href="${depth}${h}"${(h === 'guide/' && p.slug === 'guide') || h.includes('/' + p.slug + '/') ? ' aria-current="page"' : ''}>${esc(t)}</a>`;
+  const nav = `<div class="grp top1">${lnk('guide/', 'All guides')}${lnk('guide/getting-started/', 'Getting started')}${lnk('guide/about/', 'About')}</div>` + GROUPS.slice(1).map(([g, slugs]) => `<div class="grp"><p>${esc(g)}</p>${slugs.map(sl => lnk('guide/' + sl + '/', LABEL[sl])).join('')}</div>`).join('');
   const related = (p.related || []).map(r => byRef(r)).filter(Boolean);
   const imgTag = p.img ? `<figure><div class="frame"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><img src="${depth}guide/img/${esc(p.img.src)}" width="${p.img.w}" height="${p.img.h}" alt="${esc(p.img.alt)}" fetchpriority="high" decoding="async"></div><figcaption>${esc(p.img.alt.split(':')[0])}.</figcaption></figure>` : '';
   const stepIdx = p.sections.findIndex(x => x.ol), stepSec = stepIdx >= 0 ? p.sections[stepIdx] : null, rest = p.sections.filter((x, i) => i !== stepIdx);
-  const glance = p.glance ? `<section class="block" id="highlights"><p class="kick">${p.glanceKick || 'Highlights'}</p><h2>${esc(p.glanceTitle || 'What you can do')}</h2><ul class="cards">${p.glance.map(g => `<li>${card(...g)}</li>`).join('')}</ul></section>` : '';
-  const jump = [stepSec ? ['steps', 'Steps'] : null, p.glance && !p.glanceLast ? ['highlights', p.glanceTitle ? p.glanceTitle : 'Highlights'] : null, p.glance && p.glanceLast ? ['highlights', p.glanceTitle || 'Highlights'] : null, p.limits ? ['good', 'Good to know'] : null, p.faq ? ['questions', 'Questions'] : null].filter(Boolean);
+  const glance = p.glance && !p.glanceOff ? `<section class="block" id="highlights"><p class="kick">${p.glanceKick || 'Highlights'}</p><h2>${esc(p.glanceTitle || 'What you can do')}</h2><ul class="cards">${p.glance.map(g => `<li>${card(...g)}</li>`).join('')}</ul></section>` : '';
+  const jump = [stepSec ? ['steps', 'Steps'] : null, p.glance && !p.glanceOff && !p.glanceLast ? ['highlights', p.glanceTitle ? p.glanceTitle : 'Highlights'] : null, p.glance && !p.glanceOff && p.glanceLast ? ['highlights', p.glanceTitle || 'Highlights'] : null, rest.length && !p.about && p.slug !== 'guide' && !p.unlisted ? ['more', 'More detail'] : null, p.limits ? ['good', 'Good to know'] : null, p.faq ? ['questions', 'Questions'] : null].filter(Boolean);
   const jumpNav = jump.length > 2 ? `<nav class="jump" aria-label="On this page">${jump.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('')}</nav>` : '';
   const second = p.try ? `<a class="cta2" href="${depth}?try=${esc(p.try)}">Try it: a guided session</a>` : (p.slug === 'guide' ? `<a class="cta2" href="getting-started/">New here? Start here</a>` : '');
   return `<!doctype html>
@@ -471,18 +487,18 @@ export function renderPage(p, { version, modified }) {
 <link rel="preload" href="${depth}fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${depth}fonts/montserrat-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">${pageJsonLd(p, modified)}</script>
 <style>${CSS(depth)}</style></head><body>
-<header class="top"><div class="bar"><a class="brand" href="${depth}" aria-label="${SITE.name}: open the studio">${mark}<span>the-daily<span class="tld">.studio</span></span></a><details class="menu"><summary>Topics</summary><nav class="pages" aria-label="Guide topics">${nav}</nav></details><a class="open" href="${depth}">Open<span class="lg">&nbsp;the studio</span></a></div></header>
+<header class="top"><div class="bar"><a class="brand" href="${depth}" aria-label="${SITE.name}: open the studio">${mark}<span>the-daily<span class="tld">.studio</span></span></a><details class="menu"><summary>Guide menu</summary><nav class="pages" aria-label="Guide topics">${nav}</nav></details><a class="open" href="${depth}">Open<span class="lg">&nbsp;the studio</span></a></div></header>
 <main class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${depth}">${SITE.name}</a> › ${p.slug === 'guide' ? 'Guide' : `<a href="${depth}guide/">Guide</a> › ${esc(p.eyebrow || p.h1)}`}</nav>
 ${p.photo ? `<div class="who"><img src="${depth}${PERSON.photo}" width="448" height="448" alt="Tehau, musician, software engineer and independent creator" fetchpriority="high" decoding="async"><div><p class="eyebrow">${esc(p.eyebrow || 'About')}</p><h1>${esc(p.h1)}</h1><p class="sub">${esc(p.subtitle)}</p><p class="tag">${esc(PERSON.slogan)}</p></div></div>` : `<p class="eyebrow">${esc(p.eyebrow || 'Guide')}</p>
-<h1>${esc(p.h1)}</h1>`}
+<h1>${nb(p.h1)}</h1>`}
 <p class="lead">${nb(p.lead)}</p>
-<div class="ctas"><a class="cta" href="${depth}">Open the studio, free</a>${second}${p.slug === 'guide' || p.about ? '' : `<a class="cta3" href="${depth}guide/">All topics</a>`}</div>
+<div class="ctas"><a class="cta" href="${depth}">Open the studio, free</a>${second}${p.slug === 'guide' || p.about ? '' : `<a class="cta3" href="${depth}guide/">All guides</a>`}</div>
 ${imgTag}
 ${jumpNav}
 ${stepSec ? steps(stepSec, p, depth) : ''}
 ${p.glance && !p.glanceLast ? glance : ''}
-${rest.map(x => section(x, p)).join('\n')}
+${p.about || p.slug === 'guide' || p.unlisted ? rest.map(x => section(x, p)).join('\n') : more(rest)}
 ${p.glance && p.glanceLast ? glance : ''}
 ${p.limits ? `<aside class="good" id="good" aria-labelledby="good-${p.slug}"><h2 id="good-${p.slug}">Good to know</h2><ul>${p.limits.map(li).join('')}</ul></aside>` : ''}
 ${p.faq ? `<section class="block faq" id="questions"><p class="kick">Questions</p><h2>Quick answers</h2>${p.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>` : ''}
