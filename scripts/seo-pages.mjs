@@ -41,7 +41,7 @@ export const FEATURES = [
 
 const NAV = [
   ['guide/', 'Guide'], ['guide/getting-started/', 'Start'], ['guide/write-a-song-over-a-beat/', 'Write'], ['guide/sing-record-and-tune/', 'Sing'], ['guide/record-guitar-and-voice/', 'Record'], ['guide/guitar-tones-and-rig/', 'Tones'], ['guide/split-song-into-stems/', 'Stems'],
-  ['guide/chords-tab-and-lyrics/', 'Chords & tab'], ['guide/hum-to-song/', 'Hum'], ['guide/live-visuals-and-stage-show/', 'Stage'], ['guide/perform-and-share/', 'Perform'], ['guide/keep-your-studio-in-sync/', 'Sync'], ['guide/about/', 'About']
+  ['guide/chords-tab-and-lyrics/', 'Chords & tab'], ['guide/hum-to-song/', 'Hum'], ['guide/live-visuals-and-stage-show/', 'Stage'], ['guide/perform-and-share/', 'Perform'], ['guide/keep-your-studio-in-sync/', 'Sync'], ['guide/your-data/', 'Your data'], ['guide/about/', 'About']
 ];
 
 /** the guide in four groups, in the order a person works: the menu and the guide's first page both read this */
@@ -49,12 +49,12 @@ const GROUPS = [
   ['Start', ['getting-started']],
   ['Write and sing', ['write-a-song-over-a-beat', 'sing-record-and-tune', 'hum-to-song', 'chords-tab-and-lyrics']],
   ['Record and sound', ['record-guitar-and-voice', 'guitar-tones-and-rig', 'split-song-into-stems']],
-  ['Play and keep', ['live-visuals-and-stage-show', 'perform-and-share', 'keep-your-studio-in-sync']],
+  ['Play and keep', ['live-visuals-and-stage-show', 'perform-and-share', 'keep-your-studio-in-sync', 'your-data']],
 ];
-const LABEL = { 'getting-started': 'Getting started', 'write-a-song-over-a-beat': 'Write over a beat', 'sing-record-and-tune': 'Sing and tune', 'hum-to-song': 'Hum a song', 'chords-tab-and-lyrics': 'Chords, tab, lyrics', 'record-guitar-and-voice': 'Record and loop', 'guitar-tones-and-rig': 'Guitar tones', 'split-song-into-stems': 'Split into stems', 'live-visuals-and-stage-show': 'Stage show', 'perform-and-share': 'Perform and share', 'keep-your-studio-in-sync': 'Sync and backup' };
+const LABEL = { 'getting-started': 'Getting started', 'write-a-song-over-a-beat': 'Write over a beat', 'sing-record-and-tune': 'Sing and tune', 'hum-to-song': 'Hum a song', 'chords-tab-and-lyrics': 'Chords, tab, lyrics', 'record-guitar-and-voice': 'Record and loop', 'guitar-tones-and-rig': 'Guitar tones', 'split-song-into-stems': 'Split into stems', 'live-visuals-and-stage-show': 'Stage show', 'perform-and-share': 'Perform and share', 'keep-your-studio-in-sync': 'Sync and backup', 'your-data': 'Your data' };
 
 /** the order the guides are read in: "Next up" at the foot of each page follows it */
-const FLOW = ['getting-started', 'hum-to-song', 'write-a-song-over-a-beat', 'sing-record-and-tune', 'chords-tab-and-lyrics', 'record-guitar-and-voice', 'guitar-tones-and-rig', 'split-song-into-stems', 'live-visuals-and-stage-show', 'perform-and-share', 'keep-your-studio-in-sync'];
+const FLOW = ['getting-started', 'hum-to-song', 'write-a-song-over-a-beat', 'sing-record-and-tune', 'chords-tab-and-lyrics', 'record-guitar-and-voice', 'guitar-tones-and-rig', 'split-song-into-stems', 'live-visuals-and-stage-show', 'perform-and-share', 'keep-your-studio-in-sync', 'your-data'];
 /** the strip under each title: roughly how long, what you need, what you end with (times are rough, not measured) */
 const META = {
   'getting-started': ['2 min', 'Any microphone', 'A sample on your shelf'],
@@ -68,6 +68,7 @@ const META = {
   'live-visuals-and-stage-show': ['5 min', 'A second screen (optional)', 'A show ready to run'],
   'perform-and-share': ['5 min', 'A song to play', 'A performance, recorded and shareable'],
   'keep-your-studio-in-sync': ['3 min', 'Chrome or Edge, a cloud-drive folder', 'The same studio on every computer'],
+  'your-data': ['2 min', 'Any computer', 'A backup zip you can open anywhere'],
 };
 /** the first page asks what you want to do, not which tool you want */
 const GOALS = [
@@ -329,6 +330,27 @@ export const PAGES = [
       ['What happens if two computers change the same song?', 'Both versions are kept, so neither edit is lost. Delete the one you do not want.']
     ],
     related: ['getting-started', 'record-guitar-and-voice', 'perform-and-share']
+  },
+  {
+    slug: 'your-data', blurb: 'Take every song and recording out as plain files, any time.', ico: '🗜', title: 'Your data: back up and take your songs with you',
+    description: 'Back up every song, take and sample to one zip, and open it anywhere: plain text, JSON and WAV files. No account, no lock-in. What is in it and how to restore.',
+    h1: 'Your data, in plain files', eyebrow: 'Your data',
+    lead: 'Everything you make lives on your device, and it can leave as ordinary files: text, JSON and WAV. No account, nothing held back, and you can open it without the studio.',
+    glance: [['📝', 'song.md', 'Each song as plain text: title, key, tempo, chords bar by bar, lyrics. Open it in any editor.'], ['🧩', 'arrangement.json', 'The whole song as data: sections, band, mix and every take.'], ['🎙', 'WAV audio', 'Every take and sample as a WAV your DAW opens. Backups keep 16-bit; mixdowns are 24-bit.'], ['🎹', 'MIDI and chord sheets', 'The band’s parts as MIDI, and chords over lyrics as .txt or ChordPro.'], ['📁', 'A sync folder', 'Folder sync keeps the same files in a folder you choose, so they are yours too.']],
+    sections: [
+      { h: 'Back up and take it with you', ol: ['Open ☰ Songs ▸ All songs and press Back up all songs. You get one zip.', 'Unzip it. Every song has its own folder, with its text, its data and its audio.', 'Open song.md in any text editor, and drag the WAV files into any audio editor or DAW.', 'To bring it all back, open ☰ Songs ▸ Open a file and choose the zip.'] },
+      { h: 'Where your work lives', p: ['The studio keeps your songs, recordings and samples inside your browser, on your device. Nothing is kept on a server, and there is no account to lose. The catch is that a browser can clear its storage, for example in a private window, after clearing site data, or on Safari after about a week away. A backup zip, or a synced folder, is the copy that is really yours.'] },
+      { h: 'Take just one thing', p: ['One song, with its takes and backing track, can be saved on its own as a .daily-song.zip. A mixdown, a single take, a chord sheet (.txt or ChordPro) and the band’s parts as MIDI each have their own export.'] },
+      { h: 'The formats, written down', p: ['Every field of the backup is described in the project’s docs, in the file DATA_FORMAT.md in the studio’s repository on GitHub, with a real example from the app itself. The files say which version of the format they are, so they can still be read later.'] }
+    ],
+    limits: ['A backup does not contain this device’s settings (audio devices, input levels, layout) or your sync sign-in. Settings can be exported on their own.', 'Restoring a backup adds its songs as new copies, so restoring twice gives you two of each song. Samples are matched by id and are never doubled.', 'The zip is not encrypted. Keep it somewhere you trust.'],
+    faq: [
+      ['Can I leave and take everything with me?', 'Yes. Back up all songs gives you every song, take and sample as plain files. Nothing is converted to a format only the studio can read.'],
+      ['Can I open my songs without the studio?', 'Yes. song.md is plain text, arrangement.json is ordinary JSON and the audio is WAV. Any text editor and any audio editor will do.'],
+      ['Will the format change?', 'It is versioned. If it ever changes in a way that breaks old files, the version number changes and the studio keeps reading the old one.'],
+      ['Is anything uploaded when I back up?', 'No. The zip is made in your browser and saved to your computer. Nothing leaves your device.']
+    ],
+    related: ['keep-your-studio-in-sync', 'getting-started', 'record-guitar-and-voice']
   },
   {
     /* 2.53: who made it, and why: the story from Help ▸ About, as a page of its own that people and search engines can find */

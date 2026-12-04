@@ -64,6 +64,7 @@ The tools never reach the microphone, the camera, recording, deleting songs or S
 - [Live visuals and a light show for your music](https://the-daily.studio/guide/live-visuals-and-stage-show/): Lights, lasers and an LED wall that follow the music.
 - [Perform live and share what you make](https://the-daily.studio/guide/perform-and-share/): Big chords on stage, videos for every screen, share pages, tips.
 - [Your studio, on every computer](https://the-daily.studio/guide/keep-your-studio-in-sync/): Your whole studio on every computer, through a folder or GitHub.
+- [Your data, in plain files](https://the-daily.studio/guide/your-data/): Take every song and recording out as plain files, any time.
 - [Tehau](https://the-daily.studio/guide/about/): Who made it, and why.
 
 ## Optional
