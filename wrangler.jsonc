@@ -24,8 +24,10 @@
     "run_worker_first": [
       "/", "/index.html", "/journal", "/journal/*", "/auth/*", "/share/*", "/drops/api/*", "/drops/a/*", "/backstage", "/backstage/*",
       "/.env", "/.env.local", "/.env.production", "/.env.development", "/.env.bak", "/wp-login.php", "/xmlrpc.php",
-      "/config.php", "/configuration.php", "/admin.php", "/.htaccess", "/.htpasswd",
-      "/id_rsa", "/id_rsa.pub", "/wp-admin/*", "/wp-content/*", "/phpmyadmin/*", "/phpMyAdmin/*", "/.git/*", "/.aws/*", "/.vscode/*", "/.docker/*"
+      "/config.php", "/configuration.php", "/admin.php", "/.htaccess", "/.htpasswd", "/.DS_Store", "/id_rsa", "/id_rsa.pub",
+      "/server-status", "/server-info", "/telescope/requests", "/config", "/config.json", "/config.yml", "/config.js", "/api/config",
+      "/wp-admin/*", "/wp-content/*", "/phpmyadmin/*", "/phpMyAdmin/*", "/adminer/*", "/cgi-bin/*", "/vendor/phpunit/*", "/WEB-INF/*", "/actuator/*", "/_profiler/*",
+      "/.git/*", "/.svn/*", "/.hg/*", "/.aws/*", "/.ssh/*", "/.vscode/*", "/.idea/*", "/.docker/*", "/.terraform/*"
     ]
   },
   // Send with recordings (2.54, worker/share.mjs): sealed recordings people send with song links, kept 7 days (the bucket's lifecycle rule).
