@@ -1,5 +1,18 @@
 # FORGE changelog
 
+## 0.32.0 — Preference learning (DPO) and Model Profile
+- **Preference learning**: new arm `dpo` continues the distilled adapter with DPO on *verified* preference pairs — the
+  teacher's tool-replay-verified action preferred over the distilled student's own wrong attempt on the same training prompt
+  (near-miss fallback only where the student was already right, capped). Reference = the distilled model, log-probs frozen
+  before training. Logged: loss, preference accuracy, reward margin. Evidence: *Did feedback help?* — DPO vs distillation
+  alone, with the pair mix. Requires `teacher_filtered` in the study; trains after it. docs/PREFERENCE.md. Tested end to end
+  on a tiny OLMo 3-architecture stand-in (pairs from the training split only).
+- **Model Profile** (Look inside): architecture from config.json with a block diagram; parameters per component, exact from
+  safetensors headers or computed (Pythia-160M ≈ 162 M, SmolLM2-135M ≈ 135 M — matches); declared data and method kept apart
+  from verified facts; reproducible-family notes and presets for Pythia, SmolLM2 and OLMo; published checkpoints listed from
+  the Hub's branches (ordered by stage and step) with one-click download into the checkpoint timeline. Hub calls time out
+  after 30 s with a clear message. docs/MODEL_PROFILE.md.
+
 ## 0.31.1 — Fix: a 7B student was refused on a 16 GB GPU
 - **Pair-check no longer fails a student that fits with a 4-bit base.** It only ever estimated 16-bit training, so OLMo 3 7B
   (≈ 21+ GB in 16-bit) failed `student_vram_lora_bf16` on a 16 GB card and *Create study* was refused — although FORGE trains

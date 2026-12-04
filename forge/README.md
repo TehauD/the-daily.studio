@@ -1,4 +1,4 @@
-# FORGE — Local Distillation Lab (v0.31.1)
+# FORGE — Local Distillation Lab (v0.32.0)
 
 A local-first research instrument for **teacher → student LLM distillation on one consumer NVIDIA GPU**.
 A large model you run in LM Studio (the *teacher*) solves tool-use or document-QA tasks. FORGE keeps only its
@@ -194,6 +194,13 @@ did it cost), and **Pipeline → Run everything that's left** runs the remaining
 **Validation kit** (command line): `.\scripts\validate.ps1 -Teacher "olmo-3-32b" -Student "Olmo-3-7B-Instruct" -YesSeal -Quant` runs all of it
 — preregistered design, controls, sealed test, forgetting, quantization — and writes `VALIDATION.md` with a verified
 reproducibility bundle. See [docs/VALIDATION_KIT.md](docs/VALIDATION_KIT.md).
+
+### Feedback and model understanding
+
+**Preference learning**: add the `dpo` arm and FORGE turns the distilled student's own verified mistakes into preference
+pairs, trains DPO on top of distillation and shows what feedback added ([docs/PREFERENCE.md](docs/PREFERENCE.md)).
+**Model Profile** explains a model before you train it — architecture, where its parameters are, declared data and method,
+and its published checkpoints for Pythia, SmolLM2 and OLMo ([docs/MODEL_PROFILE.md](docs/MODEL_PROFILE.md)).
 
 ### Make it smaller: Quantization Lab
 

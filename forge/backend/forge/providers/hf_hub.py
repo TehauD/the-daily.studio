@@ -124,7 +124,7 @@ def inspect(repo_id: str, *, revision: str | None = None, api: Any | None = None
         "head_dim": t.get("head_dim"), "tie_word_embeddings": t.get("tie_word_embeddings", cfg.get("tie_word_embeddings")),
         "context_length": t.get("max_position_embeddings"), "license": license_,
         "download_bytes": sum(s["size"] or 0 for s in siblings if any(Path(s["name"]).match(p) for p in DOWNLOAD_PATTERNS)),
-        "weight_files": weight_files, "checks": checks,
+        "weight_files": weight_files, "checks": checks, "config": cfg, "card": readme,
         "verdict": "fail" if any(c["status"] == "fail" for c in checks) else "pass",
         "outbound": {"host": HUB_HOST, "endpoint": f"GET /{repo_id} (metadata files, safetensors headers)",
                      "files": list(INSPECT_FILES)},
