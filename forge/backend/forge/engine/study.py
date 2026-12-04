@@ -60,6 +60,9 @@ TRAIN_ARMS: dict[str, dict[str, Any]] = {
     "all_token_loss": {"data": "teacher_filtered", "train": {"all_token_loss": True}},
     # Negative control: verified completions shuffled across tasks. Should show no gain; a gain means the measurement is broken.
     "shuffled_control": {"data": "shuffled_control", "train": {}},
+    # Preference learning: continues the teacher_filtered (SFT) adapter of the same seed with DPO on verified pairs
+    # (teacher-verified action preferred over the SFT student's own wrong attempt). See forge/engine/preference.py.
+    "dpo": {"data": "teacher_filtered", "train": {"objective": "dpo", "from_arm": "teacher_filtered"}},
 }
 DEFAULT_TRAIN = {"rank": 16, "alpha": 32, "dropout": 0.05, "lr": 2e-4, "warmup_ratio": 0.03, "micro_batch": 1,
                  "grad_accum": 8, "max_seq_len": 2048, "epochs": 3.0, "max_steps": -1, "target_modules": "all-linear",
@@ -193,6 +196,8 @@ class Study:
         if unknown or not arms:
             raise StudyError(f"unknown/empty arms {unknown}; choose from {list(TRAIN_ARMS)}")
         prof = PROFILES[profile]
+        if "dpo" in arms and "teacher_filtered" not in arms:
+            raise StudyError("The dpo arm continues the teacher_filtered (distilled) adapter: include teacher_filtered too")
         if agent is not None:
             # Purpose-built agent: tasks are the agent's verified practice tasks (split by entity).
             rows = agent.tasks_for_study(require_review)
@@ -512,7 +517,8 @@ class Study:
         from forge.engine.train import TrainConfig, train_lora
         out = {}
         dev = self._dev_records()
-        for arm in self.plan["arms"]:
+        # Arms that continue another arm's adapter (DPO) train after it.
+        for arm in sorted(self.plan["arms"], key=lambda a: bool(TRAIN_ARMS[a]["train"].get("from_arm"))):
             records = [json.loads(line) for line in (self.root / "datasets" / arm / "records.jsonl").read_text(encoding="utf-8").splitlines() if line]
             for seed in self.plan["seeds"]:
                 rd = self.run_dir(arm, seed)
@@ -529,6 +535,9 @@ class Study:
                       "isolated": self._isolate_runs()})
                 if self._isolate_runs():
                     rep = self._train_in_child(arm, seed, hash_cache)
+                elif TRAIN_ARMS[arm]["train"].get("objective") == "dpo":
+                    from forge.engine.preference import train_dpo
+                    rep = train_dpo(self, arm, seed, emit, hash_cache)
                 else:
                     rep = train_lora(cfg, hash_cache=hash_cache, emit=emit)
                 if self.plan.get("base_hash") and rep["base_hash_before"] != self.plan["base_hash"]:
@@ -568,6 +577,9 @@ class Study:
     def train_one(self, arm: str, seed: int, emit: Callable, hash_cache: Path | None = None) -> dict:
         """Train a single arm × seed in this process (the child side of _train_in_child)."""
         from forge.engine.train import TrainConfig, train_lora
+        if TRAIN_ARMS[arm]["train"].get("objective") == "dpo":
+            from forge.engine.preference import train_dpo
+            return train_dpo(self, arm, seed, emit, hash_cache)
         records = [json.loads(line) for line in (self.root / "datasets" / arm / "records.jsonl").read_text(encoding="utf-8").splitlines() if line]
         params = {**self.plan["train"], **TRAIN_ARMS[arm]["train"]}
         cfg = TrainConfig(model_path=self.plan["student"]["path"], records=records, output_dir=str(self.run_dir(arm, seed)),
@@ -662,6 +674,13 @@ class Study:
                 c = st.analyze_contrast(a, base, broadcast_control_seed=control_seed)
                 c["invalid_rate_arm"] = sum(o["invalid"] > 0 for o in a) / len(a)
                 c["invalid_rate_control"] = sum(o["invalid"] > 0 for o in base) / len(base)
+                src = TRAIN_ARMS.get(arm, {}).get("train", {}).get("from_arm")
+                if src and src in self.plan["arms"]:  # what preference learning adds over the adapter it continued
+                    so = self.observations(src, split)
+                    if so:
+                        vs = st.analyze_contrast(a, so)
+                        vs.pop("per_group_delta", None)
+                        c["vs_from_arm"] = {"arm": src, **vs}
                 if fewshot:  # what training adds over prompting with examples
                     vf = st.analyze_contrast(a, fewshot, broadcast_control_seed=control_seed)
                     vf.pop("per_group_delta", None)

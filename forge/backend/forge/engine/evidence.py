@@ -82,12 +82,16 @@ def evidence(study: Any) -> dict[str, Any]:
                 skills[sp][f][arm] = sum(v) / len(v)
     contrasts: dict[str, dict[str, Any]] = {}
     vs_prompting: dict[str, dict[str, Any]] = {}
+    preference: dict[str, dict[str, Any]] = {}
     for sp, rep in reports.items():
         sec = rep.get("splits", {}).get(sp, {})
         for arm, c in (sec.get("arms") or {}).items():
             contrasts.setdefault(sp, {})[arm] = _contrast(c)
             if c.get("vs_fewshot"):
                 vs_prompting.setdefault(sp, {})[arm] = _contrast(c["vs_fewshot"])
+        for arm, c in (sec.get("arms") or {}).items():
+            if c.get("vs_from_arm"):
+                preference[sp] = {"arm": arm, "from_arm": c["vs_from_arm"]["arm"], **_contrast(c["vs_from_arm"])}
         if sec.get("fewshot_vs_base"):
             vs_prompting.setdefault(sp, {})["fewshot"] = _contrast(sec["fewshot_vs_base"])
     curves: dict[str, list[dict[str, Any]]] = {}
@@ -130,7 +134,7 @@ def evidence(study: Any) -> dict[str, Any]:
             "splits": splits, "parts": [{"key": k, "label": l} for k, l in PARTS], "components": comp, "contrasts": contrasts, "seeds": seeds,
             "skills": {sp: dict(v) for sp, v in skills.items()}, "curves": curves, "fixed": fixed[:12], "fixed_total": len(fixed), "fixed_split": sp0,
             "verdict": verdict, "vs_prompting": vs_prompting, "fewshot": ({"k": fs["k"], **_fewshot_meta(study)} if fs.get("k") else None),
-            "power": power, "forgetting": fr,
+            "power": power, "forgetting": fr, "preference": preference, "preference_pairs": _pairs_meta(study, preference),
             "honesty": "Strict success on synthetic tasks. A gain over the untrained student with the negative control flat shows the student learned "
                        "the skill and that the measurement responds to real learning, not to format alone. It does not show performance on real requests, "
                        "clinical validity or deployment readiness."}
@@ -140,6 +144,17 @@ def _contrast(c: dict) -> dict[str, Any]:
     return {"gain": c.get("mean"), "ci": [c.get("ci_low"), c.get("ci_high")], "arm_rate": c.get("arm_rate"),
             "control_rate": c.get("control_rate"), "p_groups": (c.get("sign_flip_groups") or {}).get("p"),
             "p_seeds": (c.get("sign_flip_seeds") or {}).get("p"), "min_p_seeds": (c.get("sign_flip_seeds") or {}).get("min_attainable_p")}
+
+
+def _pairs_meta(study: Any, preference: dict) -> dict[str, Any] | None:
+    if not preference:
+        return None
+    arm = next(iter(preference.values()))["arm"]
+    out: dict[str, Any] = {}
+    for d in sorted((study.root / "datasets" / arm).glob("seed*/manifest.json")):
+        m = json.loads(d.read_text(encoding="utf-8"))
+        out[d.parent.name] = {k: m.get(k) for k in ("pairs", "on_policy", "near_miss", "student_right", "examined")}
+    return out
 
 
 def _fewshot_meta(study: Any) -> dict[str, Any]:

@@ -21,12 +21,14 @@ interface EvidenceT {
   fixed: { task_id: string; family: string; seeds_right: number; seeds: number }[]; fixed_total: number; fixed_split: string | null;
   verdict: { status: string; text: string; split?: string; real_arm?: string; control_arm?: string | null; prompting?: { status?: string; text?: string; split: string } | null }; honesty: string;
   vs_prompting: Record<string, Record<string, Contrast>>; fewshot: { k: number; task_ids?: string[]; families?: string[]; sha256?: string } | null; power: PowerT | null; forgetting: ForgettingT | null;
+  preference: Record<string, Contrast & { arm: string; from_arm: string }>; preference_pairs: Record<string, { pairs: number; on_policy: number; near_miss: number; student_right: number; examined: number }> | null;
 }
 
 const CTRL = "shuffled_control";
 const FS = "fewshot";
-const color = (arm: string) => (arm === "base" ? "var(--s-base)" : arm === "teacher" ? "var(--s-teacher)" : arm === CTRL ? "var(--ink-3)" : arm === FS ? "var(--cat-7)" : "var(--s-tuned)");
-const name = (arm: string) => (arm === "base" ? "untrained" : arm === "teacher" ? "teacher" : arm === CTRL ? "negative control" : arm === FS ? "prompted" : "trained");
+const DPO = "dpo";
+const color = (arm: string) => (arm === "base" ? "var(--s-base)" : arm === "teacher" ? "var(--s-teacher)" : arm === CTRL ? "var(--ink-3)" : arm === FS ? "var(--cat-7)" : arm === DPO ? "var(--cat-5)" : "var(--s-tuned)");
+const name = (arm: string) => (arm === "base" ? "untrained" : arm === "teacher" ? "teacher" : arm === CTRL ? "negative control" : arm === FS ? "prompted" : arm === DPO ? "+ feedback (DPO)" : "trained");
 const pp = (v: number | null | undefined) => (v == null ? "—" : `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(1)} pts`);
 const VERDICT: Record<string, { tone: "good" | "warn" | "crit" | "default"; icon: "check" | "alert" | "info"; title: string }> = {
   learned_and_valid: { tone: "good", icon: "check", title: "Learned — and the measurement passes its control" },
@@ -127,7 +129,7 @@ const INK: Record<Tone, string> = { good: "text-good-ink", warn: "text-warn-ink"
 /** The four questions a reviewer asks, each answered in plain words first. */
 function tiles(d: EvidenceT, split: string): Tile[] {
   const where = split === "test" ? "final test" : "practice tasks";
-  const real = d.study.arms.find((a) => a !== CTRL);
+  const real = d.study.arms.find((a) => a !== CTRL && a !== DPO) ?? d.study.arms.find((a) => a !== CTRL);
   const c = real ? d.contrasts[split]?.[real] : undefined;
   const ctl = d.contrasts[split]?.[CTRL];
   const st = d.verdict.split === split ? d.verdict.status : c?.ci[0] != null && c.ci[0] > 0 ? "learned" : c ? "not_shown" : "not_measured";
@@ -183,7 +185,7 @@ export default function Evidence() {
   const [sp, setSp] = useState<string | null>(null);
   const split = sp && d?.splits.includes(sp) ? sp : d?.splits[0] ?? null;
   const order = useMemo(() => (d && split ? ["base", FS, ...d.study.arms.filter((a) => a !== CTRL), ...d.study.arms.filter((a) => a === CTRL), "teacher"].filter((a) => d.components[split]?.[a]) : []), [d, split]);
-  const real = d?.study.arms.find((a) => a !== CTRL);
+  const real = d?.study.arms.find((a) => a !== CTRL && a !== DPO) ?? d?.study.arms.find((a) => a !== CTRL);
   const v = d ? VERDICT[d.verdict.status] ?? VERDICT.not_measured : null;
   const con = d && split ? d.contrasts[split] ?? {} : {};
   const vp = d && split ? d.vs_prompting?.[split] ?? {} : {};
@@ -249,6 +251,23 @@ export default function Evidence() {
             </details>
           </section>
 
+          {d.study.arms.includes(DPO) && (
+            <section id="ev-feedback" className="scroll-mt-4" aria-label="Did feedback help">
+              <Panel title="Did feedback help? Preference learning on top of distillation" prov={<Prov kind="measured" source="verified preference pairs, training split only" />}
+                right={<Explain title="Preference learning (DPO)" what={<>After distillation, the student answered the training prompts itself. Wherever its action differed from the teacher's verified one, that pair — verified answer preferred, the student's own mistake rejected — became feedback. DPO then nudged the distilled model toward the preferred answers.</>}
+                  read={<ul className="list-disc space-y-1 pl-4"><li>The gain here is <b>feedback over distillation alone</b>: the DPO model against the distilled model it started from, same seeds, same tasks.</li><li><b>On-policy</b> pairs come from the student's own mistakes; <b>near-miss</b> pairs (right format, wrong content) are used only where it was already right.</li></ul>}
+                  math={<p>L = −log σ(β·[(log π(y⁺|x) − log π_ref(y⁺|x)) − (log π(y⁻|x) − log π_ref(y⁻|x))]), β = 0.1; π_ref = the distilled model, frozen.</p>} />}>
+                {split && d.preference?.[split] ? (
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <GainCard expert={expert} title="Feedback (DPO) vs distillation alone" c={d.preference[split]} tone={color(DPO)} sub={`with feedback ${fmtPct(d.preference[split].arm_rate)} vs distilled ${fmtPct(d.preference[split].control_rate)}`} />
+                    <div className="rounded-[var(--radius)] border border-line p-3 text-[12px] text-ink-2">
+                      <div className="text-[12.5px] font-medium text-ink">The feedback it learned from</div>
+                      {Object.entries(d.preference_pairs ?? {}).map(([sd, m]) => <div key={sd} className="mt-1">{sd}: <b className="text-ink">{m.pairs}</b> pairs — {m.on_policy} from its own mistakes, {m.near_miss} near-miss; already right on {m.student_right} of {m.examined} prompts.</div>)}
+                      <div className="mt-2 text-[11.5px] text-ink-3">Few on-policy pairs means the distilled student was already right on most training prompts: feedback then has little to teach.</div>
+                    </div>
+                  </div>) : <Empty icon="dot">Analyse the study to compare feedback with distillation alone.</Empty>}
+              </Panel>
+            </section>)}
           <div className="grid gap-4 xl:grid-cols-2 [&>*]:min-w-0">
             <section id="ev-prompting" className="scroll-mt-4" aria-label="Better than just prompting">
               <Panel title="Better than just prompting?" prov={<Prov kind="measured" source={d.fewshot ? `${d.fewshot.k} training examples in the prompt` : "not measured"} />}>
