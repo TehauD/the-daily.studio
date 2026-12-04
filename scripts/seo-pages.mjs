@@ -53,6 +53,30 @@ const GROUPS = [
 ];
 const LABEL = { 'getting-started': 'Getting started', 'write-a-song-over-a-beat': 'Write over a beat', 'sing-record-and-tune': 'Sing and tune', 'hum-to-song': 'Hum a song', 'chords-tab-and-lyrics': 'Chords, tab, lyrics', 'record-guitar-and-voice': 'Record and loop', 'guitar-tones-and-rig': 'Guitar tones', 'split-song-into-stems': 'Split into stems', 'live-visuals-and-stage-show': 'Stage show', 'perform-and-share': 'Perform and share', 'keep-your-studio-in-sync': 'Sync and backup' };
 
+/** the order the guides are read in: "Next up" at the foot of each page follows it */
+const FLOW = ['getting-started', 'hum-to-song', 'write-a-song-over-a-beat', 'sing-record-and-tune', 'chords-tab-and-lyrics', 'record-guitar-and-voice', 'guitar-tones-and-rig', 'split-song-into-stems', 'live-visuals-and-stage-show', 'perform-and-share', 'keep-your-studio-in-sync'];
+/** the strip under each title: roughly how long, what you need, what you end with (times are rough, not measured) */
+const META = {
+  'getting-started': ['2 min', 'Any microphone', 'A sample on your shelf'],
+  'hum-to-song': ['2 min', 'A microphone', 'A song with a band, from your hum'],
+  'write-a-song-over-a-beat': ['5 min', 'Speakers or headphones', 'A song with a beat, chords and words'],
+  'sing-record-and-tune': ['5 min', 'A microphone and headphones', 'A vocal take, in key'],
+  'chords-tab-and-lyrics': ['5 min', 'A recording or a song file', 'Chords, tab and lyrics on one sheet'],
+  'record-guitar-and-voice': ['5 min', 'An interface or a microphone', 'A take on its own lane'],
+  'guitar-tones-and-rig': ['3 min', 'A guitar and an input', 'A tone saved as a preset'],
+  'split-song-into-stems': ['A few min', 'A song file you may use', 'Drums, bass, vocals and the rest, apart'],
+  'live-visuals-and-stage-show': ['5 min', 'A second screen (optional)', 'A show ready to run'],
+  'perform-and-share': ['5 min', 'A song to play', 'A performance, recorded and shareable'],
+  'keep-your-studio-in-sync': ['3 min', 'Chrome or Edge, a cloud-drive folder', 'The same studio on every computer'],
+};
+/** the first page asks what you want to do, not which tool you want */
+const GOALS = [
+  ['⬢', 'Catch an idea', 'Record a sound and keep it', 'getting-started', '2 min'], ['🎵', 'Turn a hum into a song', 'A band plays it back', 'hum-to-song', '2 min'],
+  ['🥁', 'Write over a beat', 'Beat, chords and words', 'write-a-song-over-a-beat', '5 min'], ['🎤', 'Record and tune a vocal', 'Sing over the band', 'sing-record-and-tune', '5 min'],
+  ['🎸', 'Play through an amp', 'A full pedalboard', 'guitar-tones-and-rig', '3 min'], ['🎧', 'Learn a song', 'Split it, mute your part', 'split-song-into-stems', 'A few min'],
+  ['💡', 'Put on a show', 'Lights and an LED wall', 'live-visuals-and-stage-show', '5 min'], ['🔄', 'Keep it on every computer', 'Sync and back up', 'keep-your-studio-in-sync', '3 min'],
+];
+
 /* ------------------------------------------------------------------ the pages
    A page: title, description, h1, ico (its card), eyebrow, lead, img, glance (cards: [icon, title, one line]), sections ({h, p, ul, ol (steps), topics}),
    limits (the "Good to know" box: what it does not do, honestly), faq, related. Short sentences; one idea a card. */
@@ -65,7 +89,7 @@ export const PAGES = [
     img: { src: 'start.webp', alt: 'The first page of the-daily.studio: a gold Record hexagon in a field of hexagons, under the words Begin with a sound, with Samples, Rooms and Control room underneath', w: 1280, h: 720 },
     sections: [
       { h: 'Start in a minute', ol: ['Open the studio and press the gold Record hexagon. Allow the microphone when your browser asks.', 'Hum, sing or play something. Press stop, trim the ends, and keep it as a sample.', 'Put the sample into a song, or pick a room (Writing room, Stage, Practice room or Control room) and keep going.'] },
-      { h: 'Find a tool', topics: true }
+      { h: 'What do you want to do?', topics: true }
     ],
     glanceKick: 'New lately', glanceTitle: 'What is new', glanceLast: true, glanceOff: true,
     glance: [['⬢', 'Record first', 'Press the gold hexagon, record a sound and keep it as a sample for any song.'], ['🚪', 'Rooms', 'Writing room, Stage, Practice room and Control room, put in order for how you play.'], ['🎯', 'Set up for you', 'Say whether you sing, play guitar, are new or produce, and the studio leads with what you need.'], ['🎚', 'Vocal tuning', 'Put a vocal in key, gently or hard, and get the original back any time.'], ['🔗', 'Send a song as a link', 'The chords, words and beat travel inside the link. Nothing is uploaded.']],
@@ -440,6 +464,14 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}footer
 h3.grp{font:700 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}h3.grp:first-of-type{margin-top:18px}
 .cards.tiles{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:0}.tiles .card{display:grid;grid-template-columns:44px 1fr;column-gap:14px;row-gap:2px;align-items:center;padding:14px 16px}.tiles .card .ico{grid-row:span 2;margin:0}.tiles .card b{margin:0;align-self:end}.tiles .card .t{font-size:14px;line-height:1.45;align-self:start}
 .faq details ul,.faq details ol{margin:0 18px 18px;padding-left:1.2em;color:var(--muted)}.faq details p+ul{margin-top:-6px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:-12px 0 30px;padding:0}.meta li{margin:0;display:inline-flex;align-items:baseline;gap:9px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--glass);font-size:14.5px;line-height:1.4}.meta b{font:700 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+ol.steps .tx b{display:block;font:700 17px/1.4 var(--sans);letter-spacing:-.005em}ol.steps .tx span{display:block;margin-top:3px;color:var(--muted);font-size:15.5px;line-height:1.55}ol.steps input:checked~.tx b,ol.steps input:checked~.tx span{color:var(--muted)}
+.goals{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.goals li{margin:0}.goals a{position:relative;display:block;height:100%;padding:18px 18px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);color:inherit;text-decoration:none;transition:border-color .15s,transform .15s,box-shadow .15s}.goals a:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.goals .ico{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--soft);font-size:20px;margin-bottom:12px}.goals b{display:block;font:700 16px/1.3 var(--display);margin-bottom:4px}.goals .t{display:block;color:var(--muted);font-size:14.5px;line-height:1.5}.goals .tm{position:absolute;top:16px;right:16px;font:700 11px var(--sans);letter-spacing:.06em;color:var(--muted);padding:4px 9px;border-radius:999px;border:1px solid var(--line)}
+.rail{display:none}.pnav{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card.pn{display:block;text-decoration:none;color:inherit;padding:18px 20px}.card.pn:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}.kick2{display:block;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px}
+@media (min-width:1000px){.layout.rail-on{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:64px;align-items:start}.layout.rail-on nav.jump{display:none}.rail{display:block}.rail .in{position:sticky;top:84px}.rail .kick{margin:0 0 10px}.rail a.r{display:block;padding:7px 14px;margin-left:-1px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none;font:600 14px var(--sans)}.rail a.r:hover{color:var(--text);border-left-color:var(--accent)}
+.rail .tryc{margin-top:26px;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise)}.rail .tryc b{display:block;font:700 15px var(--display);margin-bottom:6px}.rail .tryc span{display:block;color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:14px}.rail .tryc .cta{width:100%;justify-content:center;padding:11px 18px;font-size:14px}}
+@media (max-width:640px){.pnav{grid-template-columns:1fr}.goals{grid-template-columns:1fr 1fr}.goals a{padding:14px}.goals .tm{position:static;display:inline-block;margin-top:8px}.meta li{width:100%}}
 @media (max-width:420px){a.open .lg{display:none}}
 @media (max-width:640px){body{font-size:16px}.menu nav.pages{grid-template-columns:1fr 1fr}.menu nav.pages .top1{flex-wrap:wrap}a.open{padding:9px 14px}.who{gap:14px}.who img{width:84px;height:84px}h1{max-width:none}.cards,.cards.tiles{grid-template-columns:1fr}.cta,.cta2{width:100%;justify-content:center}nav.jump{top:55px}section.block{margin-bottom:48px}.end{padding:22px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}`;
@@ -453,7 +485,7 @@ const topicCards = (list, pre, cls = '') => `<ul class="cards ${cls}">${list.map
 /** a section that is not the steps */
 function section(s, p) {
   let o = `<section class="block"><h2>${esc(s.h)}</h2>`;
-  if (s.topics) o += GROUPS.map(([g, slugs]) => `<h3 class="grp">${esc(g)}</h3>` + topicCards(slugs.map(sl => PAGES.find(x => x.slug === sl)), '', 'tiles')).join('');
+  if (s.topics) o += `<h3 class="grp">Start with a goal</h3><ul class="goals">${GOALS.map(([i, t, d, sl, m]) => `<li><a href="${sl}/"><span class="ico" aria-hidden="true">${i}</span><b>${esc(t)}</b><span class="t">${esc(d)}</span><span class="tm">${esc(m)}</span></a></li>`).join('')}</ul><h3 class="grp">More guides</h3>` + topicCards(FLOW.filter(sl => !GOALS.some(g => g[3] === sl)).map(sl => PAGES.find(x => x.slug === sl)), '', 'tiles');
   if (s.p) o += s.p.map(t => `<p>${nb(t)}</p>`).join('');
   if (s.ul) o += `<ul>${s.ul.map(li).join('')}</ul>`;
   if (s.ol) o += `<ol class="num">${s.ol.map(li).join('')}</ol>`;
@@ -462,9 +494,18 @@ function section(s, p) {
 }
 /** the sections after the steps, as one tidy list of closed rows: the page reads as steps, tools, limits, questions; the detail is one tap away */
 const more = rest => !rest.length ? '' : `<section class="block faq" id="more"><p class="kick">Detail</p><h2>More about this</h2>${rest.map(x => `<details><summary>${esc(x.h)}</summary>${[].concat(x.p || []).map(t => `<p>${nb(t)}</p>`).join('')}${x.ul ? `<ul>${x.ul.map(li).join('')}</ul>` : ''}${x.ol ? `<ol class="num">${x.ol.map(li).join('')}</ol>` : ''}</details>`).join('')}</section>`;
+/** a step reads as an instruction (bold) and its detail (quiet) */
+const stepText = t => { const m = /^(.{10,}?[.!?])\s+(.+)$/s.exec(t); return m ? `<b>${nb(m[1])}</b><span>${nb(m[2])}</span>` : `<b>${nb(t)}</b>`; };
 /** the steps: a card each, with a box to tick it off as you go (no script: a checkbox) */
 function steps(s, p, depth) {
-  return `<section class="block" id="steps"><p class="kick">Steps</p><h2>${esc(s.h)}</h2><ol class="steps">${s.ol.map((t, i) => `<li><label><input type="checkbox"><span class="n" aria-hidden="true">${i + 1}</span><span class="tx">${nb(t)}</span></label></li>`).join('')}</ol><p class="hint">Tick each step as you go.</p>${p.try ? `<p class="try"><a class="cta" href="${depth}?try=${esc(p.try)}">Try these steps in the studio →</a></p>` : ''}</section>`;
+  return `<section class="block" id="steps"><p class="kick">Steps</p><h2>${esc(s.h)}</h2><ol class="steps">${s.ol.map((t, i) => `<li><label><input type="checkbox"><span class="n" aria-hidden="true">${i + 1}</span><span class="tx">${stepText(t)}</span></label></li>`).join('')}</ol><p class="hint">Tick each step as you go.</p>${p.try ? `<p class="try"><a class="cta" href="${depth}?try=${esc(p.try)}">Try these steps in the studio →</a></p>` : ''}</section>`;
+}
+/** the foot of a guide: where to go next, and back */
+function nextUp(p) {
+  const i = FLOW.indexOf(p.slug); if (i < 0) return '';
+  const prev = i ? byRef(FLOW[i - 1]) : null, next = FLOW[i + 1] ? byRef(FLOW[i + 1]) : null, at = x => (x ? '../' + x.slug + '/' : '../');
+  const one = (k, x, href) => `<a class="card pn" href="${href}"><span class="kick2">${k}</span><b>${nb(x.h1)}</b><span class="t">${nb(firstLine(x))}</span></a>`;
+  return `<section class="block"><div class="pnav">${prev ? one('Before', prev, at(prev)) : '<a class="card pn" href="../"><span class="kick2">Before</span><b>All guides</b><span class="t">Every tool, grouped by what you want to do.</span></a>'}${next ? one('Next up', next, at(next)) : '<a class="card pn" href="../"><span class="kick2">Next up</span><b>All guides</b><span class="t">Pick another goal.</span></a>'}</div></section>`;
 }
 /** one complete static page (no script, its own strict policy) */
 export function renderPage(p, { version, modified }) {
@@ -494,7 +535,9 @@ ${p.photo ? `<div class="who"><img src="${depth}${PERSON.photo}" width="448" hei
 <h1>${nb(p.h1)}</h1>`}
 <p class="lead">${nb(p.lead)}</p>
 <div class="ctas"><a class="cta" href="${depth}">Open the studio, free</a>${second}${p.slug === 'guide' || p.about ? '' : `<a class="cta3" href="${depth}guide/">All guides</a>`}</div>
+${META[p.slug] ? `<ul class="meta"><li><b>About</b>${esc(META[p.slug][0])}</li><li><b>You need</b>${esc(META[p.slug][1])}</li><li><b>You end with</b>${esc(META[p.slug][2])}</li></ul>` : ''}
 ${imgTag}
+<div class="layout${jump.length > 2 ? ' rail-on' : ''}"><div class="col">
 ${jumpNav}
 ${stepSec ? steps(stepSec, p, depth) : ''}
 ${p.glance && !p.glanceLast ? glance : ''}
@@ -502,7 +545,9 @@ ${p.about || p.slug === 'guide' || p.unlisted ? rest.map(x => section(x, p)).joi
 ${p.glance && p.glanceLast ? glance : ''}
 ${p.limits ? `<aside class="good" id="good" aria-labelledby="good-${p.slug}"><h2 id="good-${p.slug}">Good to know</h2><ul>${p.limits.map(li).join('')}</ul></aside>` : ''}
 ${p.faq ? `<section class="block faq" id="questions"><p class="kick">Questions</p><h2>Quick answers</h2>${p.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>` : ''}
-${related.length ? `<section class="block"><p class="kick">Keep going</p><h2>Keep reading</h2>${topicCards(related, p.slug === 'guide' ? '' : '../')}</section>` : ''}
+${nextUp(p)}
+</div>${jump.length > 2 ? `<aside class="rail" aria-label="On this page"><div class="in"><p class="kick">On this page</p>${jump.map(([id, t]) => `<a class="r" href="#${id}">${esc(t)}</a>`).join('')}${p.try ? `<div class="tryc"><b>Learn it by doing</b><span>A short guided session walks you through it in the studio.</span><a class="cta" href="${depth}?try=${esc(p.try)}">Try it</a></div>` : ''}</div></aside>` : ''}
+</div>
 <div class="end"><p>Free, private, in your browser. Nothing to install.</p><a class="cta" href="${depth}">Open the studio</a></div>
 </main>
 <footer><div class="wrap">${SITE.name} v${esc(version)} · free and open source (MIT) · no account, no tracking, your audio stays on your device unless you send it · <a href="${depth}legal/">Licences, notices and privacy</a> · <a href="${SITE.repo}" rel="noopener noreferrer">Source on GitHub</a> · by <a href="${SITE.authorUrl}" rel="author">${esc(SITE.author)}</a></div></footer>
