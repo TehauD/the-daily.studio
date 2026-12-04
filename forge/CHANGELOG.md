@@ -12,6 +12,8 @@
   from verified facts; reproducible-family notes and presets for Pythia, SmolLM2 and OLMo; published checkpoints listed from
   the Hub's branches (ordered by stage and step) with one-click download into the checkpoint timeline. Hub calls time out
   after 30 s with a clear message. docs/MODEL_PROFILE.md.
+- Accessibility: loading placeholders on History, Pipeline and Compare carried an `aria-label` without a role (caught by the
+  audit while History loaded); they are now `role="status"`. Audit covers Model Profile: 0 issues in both themes.
 
 ## 0.31.1 — Fix: a 7B student was refused on a 16 GB GPU
 - **Pair-check no longer fails a student that fits with a 4-bit base.** It only ever estimated 16-bit training, so OLMo 3 7B

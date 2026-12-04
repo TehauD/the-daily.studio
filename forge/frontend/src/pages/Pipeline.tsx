@@ -53,7 +53,7 @@ export default function Pipeline() {
             {d.studies.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>}
         </div>} />
       <ErrorLine error={projects.error ?? pl.error} />
-      {!list.length && projects.data ? <Panel><Empty icon="agent">No projects yet — start one from Home (build an agent, or teach from documents).</Empty></Panel> : !d ? (!pl.error && <div className="space-y-3" aria-busy="true" aria-label="Loading pipeline"><Skeleton h={96} /><Skeleton h={64} /><div className="grid gap-3 md:grid-cols-3"><Skeleton h={160} /><Skeleton h={160} /><Skeleton h={160} /></div></div>) : (
+      {!list.length && projects.data ? <Panel><Empty icon="agent">No projects yet — start one from Home (build an agent, or teach from documents).</Empty></Panel> : !d ? (!pl.error && <div className="space-y-3" role="status" aria-busy="true" aria-label="Loading pipeline"><Skeleton h={96} /><Skeleton h={64} /><div className="grid gap-3 md:grid-cols-3"><Skeleton h={160} /><Skeleton h={160} /><Skeleton h={160} /></div></div>) : (
         <>
           <nav aria-label="Pipeline phases" className="overflow-x-auto rounded-[var(--radius)] border border-line bg-surface p-3">
             <ol className="flex min-w-[860px] items-start">

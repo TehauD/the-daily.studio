@@ -118,7 +118,7 @@ function OverTime() {
           <option value="">All projects</option>{(projects.data?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
       </div>
       <ErrorLine error={h.error} />
-      {!d ? <div className="space-y-3" aria-busy="true" aria-label="Loading history"><Skeleton h={360} /><Skeleton h={200} /></div> : !d.points.length ? (
+      {!d ? <div className="space-y-3" role="status" aria-busy="true" aria-label="Loading history"><Skeleton h={360} /><Skeleton h={200} /></div> : !d.points.length ? (
         <Panel><Empty icon="clock">Nothing measured yet for this scope — results appear here once a study is evaluated, a variant is measured or a bench is run.</Empty></Panel>) : (
         <>
           <Panel title="Results over time" prov={<Prov kind="measured" source={`${d.points.length} results`} />}

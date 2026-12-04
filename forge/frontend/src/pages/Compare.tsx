@@ -316,7 +316,7 @@ export default function Compare() {
       </Panel>
 
       <ErrorLine error={r.error} />
-      {q && !d && !r.error && <div className="space-y-3" aria-busy="true" aria-label="Comparing"><Skeleton h={150} /><Skeleton h={260} /></div>}
+      {q && !d && !r.error && <div className="space-y-3" role="status" aria-busy="true" aria-label="Comparing"><Skeleton h={150} /><Skeleton h={260} /></div>}
       {d && !d.comparable && <Panel><Notice tone="warn">{d.reason}</Notice><div className="mt-2 font-mono text-[11.5px] text-ink-3">A has {d.coverage.only_a} tasks, B has {d.coverage.only_b}; same id but different content: {d.coverage.same_id_different_content}.</div></Panel>}
       {d && d.comparable && o && (
         <>
