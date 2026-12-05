@@ -35,7 +35,7 @@ export default function ModelHub() {
     .sort((x, y) => (y.r!.rate ?? 0) - (x.r!.rate ?? 0))[0];
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Operate" title="Model Hub" subtitle="Everything FORGE has measured about one model — benches, studies, trained adapters, variants and exports — with the next sensible actions."
+      <PageHeader kicker="Set up · Models" title="Model Hub" subtitle="Everything FORGE has measured about one model — benches, studies, trained adapters, variants and exports — with the next sensible actions."
         right={<select className={cx(inputCls, "!w-auto max-w-[360px] font-sans")} value={id ?? ""} onChange={(e) => set("activeModel", e.target.value)} aria-label="Model">
           {list.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.provider}</option>)}</select>} />
       <ErrorLine error={models.error ?? hub.error} />

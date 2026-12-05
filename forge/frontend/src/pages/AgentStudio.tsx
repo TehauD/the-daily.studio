@@ -1,5 +1,4 @@
-import { PackInstall, PackShare } from "../components/Share";
-import { takeHandoff } from "../lib/handoff";
+import { goto, handoff, takeHandoff } from "../lib/handoff";
 import { BoundaryPanel, CoverageMap, type BoundaryCfg } from "../components/AgentQuality";
 import { Fragment, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Explainer, Journey, type GuideStep } from "../components/guided";
@@ -98,7 +97,7 @@ export default function AgentStudio() {
   const reload = async () => { await ag.reload(); await list.reload(); };
   return (
     <div className="space-y-4 fit:flex fit:h-full fit:min-h-0 fit:flex-col fit:gap-3 fit:space-y-0">
-      <PageHeader kicker="Build" title="Agent Studio"
+      <PageHeader kicker="Build it" title="Agent Studio"
         subtitle="Build a purpose-built agent: its job, read-only tools over your own data, and the skills it should get good at — then train a small local model to do it, and measure the result."
         right={<>
           {agents.length > 0 && (
@@ -116,14 +115,19 @@ export default function AgentStudio() {
         <div className="scroll-thin min-w-0 space-y-4 fit:min-h-0 fit:space-y-3 fit:overflow-auto fit:pr-1">
           {running && <Panel title="Working…" eyebrow="live"><JobLog key={running.id} jobId={running.id} height={200} onDone={() => { void reload(); }} /></Panel>}
           {(creating || !a) && cur === "define" ? <><CreateAgent onCreated={(id) => { setCreating(false); setAid(id); setStep("define"); void list.reload(); }} />
-            <PackInstall onInstalled={(id) => { setCreating(false); setAid(id); setStep(null); void list.reload(); }} /></> : a && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius)] border border-line bg-surface px-4 py-2.5 text-[12.5px] text-ink-2">
+              <span>Received a task pack from a colleague? Install it on the Share page — it becomes a new agent here.</span>
+              <Button size="sm" icon="external" onClick={() => goto("share")}>Install a task pack</Button></div></> : a && (
             <>
               {cur === "define" && <StepDefine a={a} onSaved={reload} />}
               {cur === "tools" && <StepTools a={a} onSaved={reload} />}
               {cur === "skills" && <StepSkills a={a} onSaved={reload} />}
               {cur === "tasks" && <StepTasks a={a} busy={!!running} onStarted={reload} />}
               {cur === "teach" && <StepTeach a={a} studies={mine} onCreated={() => { void studies.reload(); }} />}
-              {(cur === "teach" || cur === "tasks") && tasksOk && <PackShare aid={a.id} name={a.name} />}
+              {(cur === "teach" || cur === "tasks") && tasksOk && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius)] border border-line bg-surface px-4 py-2.5 text-[12.5px] text-ink-2">
+                  <span>Share this agent with a colleague as a task pack (data only, re-verified when they install it).</span>
+                  <Button size="sm" icon="external" onClick={() => { handoff("share.agent", a.id); goto("share"); }}>Share as a task pack</Button></div>)}
             </>
           )}
         </div>

@@ -32,7 +32,7 @@ export default function Studio() {
   const sid = prefs.activeStudy;
   return (
     <div className={creating ? "space-y-4" : "space-y-4 fit:flex fit:h-full fit:min-h-0 fit:flex-col fit:gap-3 fit:space-y-0"}>
-      <PageHeader kicker="Build" title="Experiment Studio" subtitle="A study freezes the pair, profile, seeds, arms, task set, hyperparameters, base-model hash, and engine source hash at creation. Stages run as separate processes, one GPU job at a time."
+      <PageHeader kicker="Build it" title="Experiment Studio" subtitle="A study freezes the pair, profile, seeds, arms, task set, hyperparameters, base-model hash, and engine source hash at creation. Stages run as separate processes, one GPU job at a time."
         right={<Button tone="primary" icon="plus" onClick={() => setCreating((c) => !c)}>{creating ? "Close wizard" : "New study"}</Button>} />
       {creating && <Wizard onCreated={(id) => { set("activeStudy", id); setCreating(false); void studies.reload(); }} />}
       <div className="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)] fit:min-h-0 fit:flex-1 fit:gap-3">

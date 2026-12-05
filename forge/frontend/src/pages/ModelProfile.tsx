@@ -114,7 +114,7 @@ export default function ModelProfile() {
   const params = d?.params.exact?.parts.length ? d.params.exact : d?.params.computed;
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Look inside" title="Model Profile"
+      <PageHeader kicker="Set up · Models" title="Model Profile"
         subtitle="Understand a model, not just download it: its architecture, where its parameters are, what it was trained on and how — and the checkpoints it was saved at along the way." />
       <Panel title="Which model?">
         <div className="flex flex-wrap items-end gap-3">

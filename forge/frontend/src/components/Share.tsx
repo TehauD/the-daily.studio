@@ -38,7 +38,7 @@ export function PackInstall({ onInstalled }: { onInstalled: (id: string) => void
   const act = useAction();
   const install = (p: string) => void act.run(async () => { const r = await api.post<InstallRes>("/api/packs/install", { path: p, no_sensitive_data: ok }); setRes(r); onInstalled(r.agent_id); });
   return (
-    <Panel title="…or install a task pack" prov={<Prov kind="declared" source="checked and re-verified on install" />}>
+    <Panel title="Install a task pack" prov={<Prov kind="declared" source="checked and re-verified on install" />}>
       <p className="mb-2 text-[12.5px] text-ink-2">Packs in <span className="break-all font-mono text-[11.5px]">{lst.data?.folder ?? "FORGE_HOME/packs"}</span>, or any path on this machine. FORGE checks every file hash, refuses code and personal identifiers, and re-runs every task's tool calls — tasks whose answers don't follow from the tools are dropped.</p>
       {(lst.data?.packs ?? []).length ? (
         <ul className="mb-2 space-y-1.5">{lst.data!.packs.map((p) => (

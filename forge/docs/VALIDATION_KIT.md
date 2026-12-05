@@ -13,6 +13,17 @@ sealed final test, a forgetting check, optional quantization, and a verified rep
 existing study as one resumable job, with a live checklist (it stops before SEAL unless you type SEAL). If a stage fails — LM Studio not running, out of memory — fix it and continue
 with `-Resume study_…`; finished stages are not repeated, and episodes resume from the last recorded task.
 
+## Profiles
+
+| profile | like the wizard's | what it is |
+|---|---|---|
+| `quick` | Quick look | 1 seed, distilled arm only, no baseline; usually with `-NoSeal` (practice results only) |
+| `pilot` | Pilot | 3 seeds, negative control, prompting baseline |
+| `research` (default) | Publishable | 6 seeds, negative control, prompting baseline; eligible for the review gate |
+
+`-NoSeal` stops after practice results and never touches the final test. `-ListModels` lists the models FORGE knows.
+`scripts/skill-check.ps1` (older) forwards here.
+
 ## What it runs
 
 | step | what | why |

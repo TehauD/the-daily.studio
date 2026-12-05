@@ -1,3 +1,6 @@
+> **Retired:** the skill check is now part of the validation kit. `scripts/skill-check.ps1` and `skill_check.py` still work and
+> forward to `scripts/validate.ps1` (`-Profile smoke` → `quick`; without `-Seal` the run stops before sealing). See VALIDATION_KIT.md.
+
 # Skill check: does a real small model pick up the skills?
 
 Every screenshot and demo study in the FORGE docs uses a **tiny random-weight test model** and a **mock teacher** — they show

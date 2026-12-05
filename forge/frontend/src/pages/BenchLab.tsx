@@ -29,7 +29,7 @@ export default function BenchLab() {
   const suites = useApi<Record<Suite, SuiteInfo>>("/api/bench/suites");
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Measure" title="Bench Lab"
+      <PageHeader kicker="Did it work?" title="Bench Lab"
         subtitle="Exact-answer tests for any model: computation (with and without tools), reading synthetic administrative documents, and defensive security analysis with red-team knowledge. Every item is generated with a known answer; every score carries a 95 % range." />
       <Tabs value={tab} onChange={setTab} tabs={[{ value: "scorecard", label: "Scorecard" }, ...SUITES.map((s) => ({ value: s.key, label: s.label }))]} />
       {tab === "scorecard" ? <Scorecard onOpen={setTab} /> : suites.data ? <SuiteView key={tab} suite={tab} info={suites.data[tab]} /> : <ErrorLine error={suites.error} />}

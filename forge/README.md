@@ -1,4 +1,4 @@
-# FORGE — Local Distillation Lab (v0.32.0)
+# FORGE — Local Distillation Lab (v0.33.0)
 
 A local-first research instrument for **teacher → student LLM distillation on one consumer NVIDIA GPU**.
 A large model you run in LM Studio (the *teacher*) solves tool-use or document-QA tasks. FORGE keeps only its
@@ -12,6 +12,22 @@ no telemetry, original model weights are never modified.
 <sub>Knowledge Graph from a real run (smoke profile, 1 seed: shows the wiring works, not a finding). Edge width = strict success per skill; green = the tuned student.</sub>
 
 ---
+
+**Map of the docs:** [docs/HANDBOOK.md](docs/HANDBOOK.md) · **words:** [docs/GLOSSARY.md](docs/GLOSSARY.md)
+
+### Where things are in the app
+
+| sidebar | tabs (the pages behind it) |
+|---|---|
+| Pipeline | the whole route, next step, *Run everything that's left* |
+| Build it → Experiment Studio | Studies · Training data (Dataset Factory) · Training runs (Training Lab) |
+| Did it work? → Evidence | The answer · Compare · History · Detailed analysis (Evaluation Lab) · Transcripts (Trajectory Explorer) · Knowledge graph |
+| Make it smaller & ship → Ship | Make it smaller (Quantization Lab) · Export & LM Studio (Model Factory) |
+| Share & decide | Share (task packs, reproducibility and release bundles) · Governance |
+| Set up → Models | On this machine (Model Observatory) · Find on the Hub (Model Hub) · Profile |
+| Learn | Learning paths · Guide |
+
+Expert-only tabs and pages are hidden in Simple mode.
 
 ## Quick start (Windows 11 + NVIDIA GPU)
 
@@ -172,12 +188,12 @@ Qwen3-1.7B remains supported for the smallest footprint. Open training data also
 lineage** in the model card, a **seen-in-training** check of the final test, and a **checkpoint timeline** across OLMo's own
 training stages (docs/OLMO3.md).
 
-### Does a real small model learn? The skill check
+### Does a real small model learn? The validation kit
 
-The screenshots in these docs use a tiny random-weight test model and a mock teacher: they show the instruments, not learning.
-To test a real student, run **`.\scripts\skill-check.ps1 -Teacher "olmo-3-32b" -Student "Olmo-3-7B-Instruct" -Profile pilot -Seal`**
-— template agent → verified tasks → study → train → sealed final test → trained vs untrained with ranges. See
-[docs/SKILL_CHECK.md](docs/SKILL_CHECK.md).
+The screenshots in these docs use tiny stand-in models and a mock teacher: they show the instruments, not learning.
+To test a real student, run **`.\scripts\validate.ps1 -Teacher "olmo-3-32b" -Student "Olmo-3-7B-Instruct" -Profile pilot -YesSeal`**
+(or Pipeline → *Run everything that's left* in the app). `-Profile quick -NoSeal` gives a first impression in minutes.
+The older `skill-check.ps1` forwards to it. See [docs/VALIDATION_KIT.md](docs/VALIDATION_KIT.md).
 
 ### Evidence: did it learn, and is the result trustworthy?
 
@@ -204,7 +220,7 @@ and its published checkpoints for Pythia, SmolLM2 and OLMo ([docs/MODEL_PROFILE.
 
 ### Make it smaller: Quantization Lab
 
-**Package → Quantization Lab** makes your own quantized variants and measures each on the study's own tasks: FORGE's
+**Ship → Make it smaller** makes your own quantized variants and measures each on the study's own tasks: FORGE's
 transparent reference quantizer (8/4/3-bit, activation-aware, exact per-layer error), GGUF for **LM Studio** (importance
 matrix from training prompts) and compressed-tensors for **vLLM** (FP8, W8A8, GPTQ, AWQ recipes for llm-compressor). One
 chart: accuracy against size with ranges and the frontier; agreement and McNemar against the unquantized student; measured

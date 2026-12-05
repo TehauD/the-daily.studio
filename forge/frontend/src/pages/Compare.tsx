@@ -294,7 +294,7 @@ export default function Compare() {
   const swap = () => { setA(b); setB(a); };
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Measure" title="Compare"
+      <PageHeader kicker="Did it work?" title="Compare"
         subtitle="Any two measured things — arms, seeds, studies, Weight Lab variants, bench lanes — on exactly the same tasks: how often each is right, the difference with its range, where they differ, and why." />
       <Panel title="What to compare" prov={<Prov kind="computed" source="paired on byte-identical tasks" />}>
         <ErrorLine error={subs.error} />

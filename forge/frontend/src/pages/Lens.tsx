@@ -44,7 +44,7 @@ export default function Lens() {
   const running = s.data?.jobs?.find((j) => j.status === "running" && j.kind === "lens");
   return (
     <div className="space-y-4 fit:flex fit:h-full fit:min-h-0 fit:flex-col fit:gap-3 fit:space-y-0">
-      <PageHeader kicker="See inside & control" title="Distillation Lens"
+      <PageHeader kicker="Look inside" title="Distillation Lens"
         subtitle="What distillation changed, three ways: which skills moved toward the teacher, how close the student's predictions came to the teacher's over training, and which words it now expects."
         right={<>
           <AskAI q="Interpret the Distillation Lens: the skill space, the surprise / agreement curve and the tokens gained or lost. Is training still helping? What did the student actually learn?" content label="Interpret with AI" />

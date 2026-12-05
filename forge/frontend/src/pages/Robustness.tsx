@@ -20,7 +20,7 @@ export default function Robustness() {
   const running = s.data?.jobs?.find((j) => j.status === "running" && ["stress", "datacurve"].includes(j.kind));
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Measure" title="Robustness & limits" right={<StudySelect />}
+      <PageHeader kicker="Did it work?" title="Robustness & limits" right={<StudySelect />}
         subtitle={<>Beyond the headline score: does the agent hand back what it should, survive messy real-world wording, and how much data does it actually need? <Term k="heldout">Held-out</Term> practice tasks only; the sealed test is untouched until you seal.</>} />
       {!sid || !s.data ? <Panel title="No study selected"><Empty icon="evaluation">Choose a study in the top bar.</Empty></Panel> : (
         <>

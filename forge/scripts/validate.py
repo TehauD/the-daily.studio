@@ -14,8 +14,14 @@ every step is visible and auditable in the app:
 
 Nothing here decides anything: it reports measured numbers, their ranges, and the limits. Synthetic data only.
 
-  python scripts/validate.py --teacher "olmo-3-32b" --student "Olmo-3-7B-Instruct" --yes-seal
+  python scripts/validate.py --teacher "olmo-3-32b" --student "Olmo-3-7B-Instruct" --yes-seal                 # research (6 seeds)
+  python scripts/validate.py --teacher "olmo-3-32b" --student "Olmo-3-7B-Instruct" --profile pilot --yes-seal  # pilot (3 seeds)
+  python scripts/validate.py --teacher "olmo-3-32b" --student "Qwen3-1.7B" --profile quick --no-seal           # quick look (1 seed, practice only)
   python scripts/validate.py --resume study_1234 --yes-seal          # continue after fixing a failed stage
+  python scripts/validate.py --list-models
+
+Profiles match the study wizard's presets: quick = Quick look, pilot = Pilot, research = Publishable.
+The in-app equivalent is Pipeline → "Run everything that's left" (same steps, same code).
 """
 from __future__ import annotations
 
@@ -27,7 +33,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from skill_check import Api, pick  # noqa: E402  (same API client and model picker as the skill check)
+from forge_client import Api, pick  # noqa: E402  (FORGE's local API client, shared by the command-line tools)
 
 STAGES = [("collect", "collect teacher examples"), ("build", "build training sets"), ("train", "train every arm and seed"),
           ("evaluate_dev", "evaluate on practice tasks"), ("analyze_dev", "analyse practice results")]
@@ -90,10 +96,15 @@ def make_study(api: Api, a, pre: dict, aid: str) -> str:
     step("2", "Study design (frozen before any training)")
     st = pre["student"]
     params = ((st.get("metadata") or {}).get("parameter_report") or {}).get("unique_total") or st.get("parameter_count") or 0
-    body = {"name": a.name or f"validation · {a.template} · {st['name'].split('/')[-1]}"[:80], "profile": a.profile,
+    quick = a.profile == "quick"
+    arms = ["teacher_filtered"] if quick else ["teacher_filtered", "shuffled_control"]
+    fewshot = a.fewshot if a.fewshot is not None else (0 if quick else 3)
+    body = {"name": a.name or f"validation · {a.template} · {st['name'].split('/')[-1]}"[:80], "profile": "smoke" if quick else a.profile,
             "teacher_id": pre["teacher"]["id"], "student_id": st["id"], "agent_id": aid, "device": a.device,
-            "arms": ["teacher_filtered", "shuffled_control"], "fewshot_k": a.fewshot, "preregister_power": True,
+            "arms": arms, "fewshot_k": fewshot, "preregister_power": True,
             "max_seq_len": a.max_seq_len, "min_gain": a.min_gain}
+    if a.epochs:
+        body["epochs"] = a.epochs
     if a.seeds is not None:
         body["seeds"] = list(range(a.seeds))
     if a.max_steps:
@@ -106,7 +117,7 @@ def make_study(api: Api, a, pre: dict, aid: str) -> str:
     sid = s["id"]
     pw = api.get(f"/api/studies/{sid}/power")["preregistered"] or {}
     d = pw.get("design") or {}
-    print(f"   study {sid}: arms teacher_filtered + shuffled_control, prompting baseline k={a.fewshot}, {d.get('seeds')} seeds")
+    print(f"   study {sid}: arms {' + '.join(arms)}, prompting baseline k={fewshot}, {d.get('seeds')} seed(s)")
     if pw:
         print(f"   power (preregistered): detects gains ≥ {pts(pw.get('mde_groups'))} with 80% power on {d.get('groups')} test groups; "
               f"seed-test floor p = {pw.get('seed_floor_p'):.3g}")
@@ -129,6 +140,9 @@ def run(api: Api, a, sid: str) -> None:
             except SystemExit as e:
                 print(f"   could not unload LM Studio automatically ({str(e).strip()[:120]}); eject the teacher if training refuses")
         api.wait(api.post(f"/api/studies/{sid}/stages/{stage}", {}), label)
+    if a.no_seal and "seal" not in done:
+        print("   stopping before SEAL (--no-seal): practice results only; the final test stays untouched")
+        return
     if "seal" not in done:
         if not (a.yes_seal or input("\nSeal and run the final test? Irreversible for this study. Type SEAL: ").strip() == "SEAL"):
             raise SystemExit("Not sealed: validation needs the sealed final test. Re-run with --resume and --yes-seal.")
@@ -195,13 +209,14 @@ def report(api: Api, a, sid: str, pre: dict, ck: dict, lab: dict | None, t0: flo
                {k: v[k] for k in ("label", "method", "size_bytes", "results", "simulated")} for v in lab["variants"]]},
            "bundle": {"path": b["path"], "sha256": b["sha256"], "verified": vr["ok"], "checks": vr["checks"]}}
     (out / "validation.json").write_text(json.dumps(rec, indent=2, default=str), encoding="utf-8")
-    test = (ev["contrasts"].get("test") or {})
+    spl = "test" if ev["contrasts"].get("test") else "dev"
+    test = (ev["contrasts"].get(spl) or {})
     real, ctl = test.get("teacher_filtered") or {}, test.get("shuffled_control") or {}
-    vp = (ev.get("vs_prompting") or {}).get("test") or {}
+    vp = (ev.get("vs_prompting") or {}).get(spl) or {}
     md = [f"# FORGE validation — {pre['student']['name']} learning from {pre['teacher']['name']}", "",
           f"Study `{sid}` · {rec['made_at']} · {rec['minutes']} min · {pre['host']}", "",
           "## Verdict", "", f"**{ev['verdict'].get('status')}** — {ev['verdict'].get('text')}", "",
-          "## Sealed final test (strict success)", "", "| comparison | gain | 95 % range | p (groups) | p (seeds) |", "|---|---|---|---|---|"]
+          ("## Sealed final test (strict success)" if spl == "test" else "## Practice tasks only — not sealed (strict success)"), "", "| comparison | gain | 95 % range | p (groups) | p (seeds) |", "|---|---|---|---|---|"]
     for lbl, c in (("trained − untrained", real), ("negative control − untrained", ctl), ("prompting − untrained", vp.get("fewshot") or {}),
                    ("trained − prompting", vp.get("teacher_filtered") or {})):
         if c:
@@ -235,9 +250,13 @@ def main() -> None:
     ap.add_argument("--pack", help="install this task pack instead of a template")
     ap.add_argument("--tasks-from", choices=["template", "teacher"], default="template")
     ap.add_argument("--per-skill", type=int, default=80)
-    ap.add_argument("--profile", choices=["pilot", "research"], default="research")
+    ap.add_argument("--profile", choices=["quick", "pilot", "research"], default="research",
+                    help="quick = 1 seed, wiring and a first impression; pilot = 3 seeds + control + prompting baseline; research = 6 seeds (publishable)")
     ap.add_argument("--seeds", type=int, help="number of seeds (default: the profile's; ≥ 6 for the seed test to reach p < 0.05)")
-    ap.add_argument("--fewshot", type=int, default=3, help="worked examples for the prompting baseline (0 = off)")
+    ap.add_argument("--fewshot", type=int, help="worked examples for the prompting baseline (0 = off; default 3, quick: 0)")
+    ap.add_argument("--epochs", type=float)
+    ap.add_argument("--no-seal", action="store_true", help="stop after practice results; do not seal or touch the final test")
+    ap.add_argument("--list-models", action="store_true", help="list the models FORGE knows and exit")
     ap.add_argument("--min-gain", type=float, default=0.05)
     ap.add_argument("--calibrate-from", help="an analysed pilot study id to take the power assumptions from")
     ap.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
@@ -252,6 +271,12 @@ def main() -> None:
     ap.add_argument("--out-dir", default="validation")
     a = ap.parse_args()
     api, t0 = Api(a.url), time.time()
+    if a.list_models:
+        for m in api.get("/api/models")["models"]:
+            print(f"{m['id']}  {m['name']}  ({m['provider']}; roles: {', '.join(m.get('roles') or []) or '—'})")
+        return
+    if a.no_seal and a.quant:
+        raise SystemExit("--quant needs the sealed final test; drop --no-seal or --quant")
     if a.resume:
         summ = api.get(f"/api/studies/{a.resume}")
         a.teacher, a.student = a.teacher or summ["plan"]["teacher"].get("model_id") or summ["plan"]["teacher"]["model"], a.student or summ["plan"]["student"].get("model_id") or summ["plan"]["student"]["name"]
@@ -259,7 +284,7 @@ def main() -> None:
         sid = a.resume
     else:
         if not a.teacher or not a.student:
-            raise SystemExit("Pass --teacher and --student (python scripts/skill_check.py --list-models), or --resume STUDY_ID.")
+            raise SystemExit("Pass --teacher and --student (python scripts/validate.py --list-models), or --resume STUDY_ID.")
         pre = preflight(api, a)
         sid = make_study(api, a, pre, make_agent(api, a, pre["teacher"]))
     run(api, a, sid)

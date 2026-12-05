@@ -14,7 +14,7 @@ interface RunT { rows: Record<string, unknown>[]; run: Record<string, unknown> &
 export default function Training() {
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Build" title="Training Lab" subtitle="Plan memory against measured VRAM, then inspect each LoRA run: pre-flight gates, the zero-adapter check, loss curves, token exposure, and peak memory."
+      <PageHeader kicker="Build it · Experiment Studio" title="Training Lab" subtitle="Plan memory against measured VRAM, then inspect each LoRA run: pre-flight gates, the zero-adapter check, loss curves, token exposure, and peak memory."
         right={<StudySelect />} />
       <div className="space-y-4 3xl:grid 3xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] 3xl:items-start 3xl:gap-4 3xl:space-y-0">
         <Runs />

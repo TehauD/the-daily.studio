@@ -45,50 +45,43 @@ const Share = lazy(() => import("./pages/Share"));
 const ModelProfile = lazy(() => import("./pages/ModelProfile"));
 const History = lazy(() => import("./pages/History"));
 
-/** Grouped by the question people are asking: build it, did it work, what's inside, make it smaller, share and decide, set up.
- * `expert` pages are hidden in Simple mode. */
-const NAV = [
-  { group: "", items: [{ key: "home", label: "Home", icon: "home" }, { key: "pipeline", label: "Pipeline", icon: "trajectory" }, { key: "learn", label: "Learn", icon: "guide" }] },
+/** Grouped by the question people are asking. An item with `tabs` is one place in the sidebar with several pages behind
+ * tabs (each keeps its own address, so links and handoffs keep working). `expert` items and tabs are hidden in Simple mode. */
+type Tab = { key: string; label: string; expert?: boolean };
+type NavItem = { key: string; label: string; icon: string; expert?: boolean; tabs?: readonly Tab[] };
+const NAV: readonly { group: string; items: readonly NavItem[] }[] = [
+  { group: "", items: [{ key: "home", label: "Home", icon: "home" }, { key: "pipeline", label: "Pipeline", icon: "trajectory" },
+    { key: "learn", label: "Learn", icon: "guide", tabs: [{ key: "learn", label: "Learning paths" }, { key: "guide", label: "Guide" }] }] },
   { group: "Build it", items: [
     { key: "agent-studio", label: "Agent Studio", icon: "agent" },
     { key: "knowledge-studio", label: "Knowledge Studio", icon: "layers" },
-    { key: "studio", label: "Experiment Studio", icon: "studio" },
-    { key: "datasets", label: "Dataset Factory", icon: "dataset", expert: true },
-    { key: "training", label: "Training Lab", icon: "training", expert: true }] },
+    { key: "studio", label: "Experiment Studio", icon: "studio", tabs: [{ key: "studio", label: "Studies" }, { key: "datasets", label: "Training data", expert: true }, { key: "training", label: "Training runs", expert: true }] }] },
   { group: "Did it work?", items: [
-    { key: "evidence", label: "Evidence", icon: "check" },
-    { key: "compare", label: "Compare", icon: "compare" },
+    { key: "evidence", label: "Evidence", icon: "check", tabs: [{ key: "evidence", label: "The answer" }, { key: "compare", label: "Compare" }, { key: "history", label: "History" },
+      { key: "evaluation", label: "Detailed analysis", expert: true }, { key: "trajectories", label: "Transcripts", expert: true }, { key: "knowledge", label: "Knowledge graph", expert: true }] },
     { key: "robustness", label: "Robustness & limits", icon: "alert" },
-    { key: "history", label: "History", icon: "clock" },
-    { key: "evaluation", label: "Evaluation Lab", icon: "evaluation", expert: true },
     { key: "bench", label: "Bench Lab", icon: "flask", expert: true }] },
   { group: "Look inside", items: [
-    { key: "profile", label: "Model Profile", icon: "layers" },
     { key: "playground", label: "Playground", icon: "play" },
     { key: "modelmap", label: "Model Map", icon: "map" },
     { key: "lens", label: "Distillation Lens", icon: "lens", expert: true },
-    { key: "weightlab", label: "Weight Lab", icon: "sliders", expert: true },
-    { key: "trajectories", label: "Trajectory Explorer", icon: "trajectory", expert: true },
-    { key: "knowledge", label: "Knowledge Graph", icon: "graph", expert: true }] },
+    { key: "weightlab", label: "Weight Lab", icon: "sliders", expert: true }] },
   { group: "Make it smaller & ship", items: [
-    { key: "quant", label: "Quantization Lab", icon: "layers" },
-    { key: "factory", label: "Model Factory", icon: "factory" }] },
+    { key: "quant", label: "Ship", icon: "layers", tabs: [{ key: "quant", label: "Make it smaller" }, { key: "factory", label: "Export & LM Studio" }] }] },
   { group: "Share & decide", items: [
     { key: "share", label: "Share", icon: "external" },
     { key: "governance", label: "Governance", icon: "seal" }] },
   { group: "Set up", items: [
-    { key: "observatory", label: "Model Observatory", icon: "observatory" },
-    { key: "model", label: "Model Hub", icon: "spark" },
+    { key: "observatory", label: "Models", icon: "observatory", tabs: [{ key: "observatory", label: "On this machine" }, { key: "model", label: "Find on the Hub" }, { key: "profile", label: "Profile" }] },
     { key: "overview", label: "System Overview", icon: "overview", expert: true },
-    { key: "guide", label: "Guide", icon: "guide" },
     { key: "settings", label: "Settings", icon: "settings" }] },
-] as const;
-type NavItem = { key: string; label: string; icon: string; expert?: boolean };
-type Key = (typeof NAV)[number]["items"][number]["key"];
+];
+type Key = string;
+const hubOf = (route: string) => NAV.flatMap((g) => g.items).find((i) => i.key === route || i.tabs?.some((t) => t.key === route));
 /** Workspace pages that lock to the viewport on wide screens (no page scroll; panels scroll inside). */
 const FIT = new Set<string>(["overview", "observatory", "studio", "trajectories", "evaluation", "knowledge", "knowledge-studio", "lens", "agent-studio", "playground", "weightlab", "modelmap"]);
-const KEYS = NAV.flatMap((g) => g.items.map((i) => i.key)) as Key[];
-const LABEL = Object.fromEntries(NAV.flatMap((g) => g.items.map((i) => [i.key, i.label]))) as Record<Key, string>;
+const KEYS: Key[] = [...new Set(NAV.flatMap((g) => g.items.flatMap((i) => [i.key, ...(i.tabs ?? []).map((t) => t.key)])))];
+const LABEL: Record<Key, string> = Object.fromEntries(NAV.flatMap((g) => g.items.flatMap((i) => [[i.key, i.label] as const, ...(i.tabs ?? []).map((t) => [t.key, t.key === i.key ? i.label : `${i.label} · ${t.label}`] as const)])));
 
 function InstrumentBar({ onMenu, onCommand, onInspect }: { onMenu: () => void; onCommand: () => void; onInspect: () => void }) {
   const { data } = useTelemetry();
@@ -152,27 +145,28 @@ function InstrumentBar({ onMenu, onCommand, onInspect }: { onMenu: () => void; o
 /** Breadcrumb (workspace › page) and the workspace's sibling pages as tabs, so related pages read as one workspace. */
 function SectionNav({ route, go }: { route: Key; go: (k: Key) => void }) {
   const { prefs } = usePrefs();
-  const g = NAV.find((x) => (x.items as readonly NavItem[]).some((i) => i.key === route));
-  if (!g || !g.group) return null;
-  const items = (g.items as readonly NavItem[]).filter((n) => prefs.mode === "expert" || !n.expert || n.key === route);
+  const g = NAV.find((x) => x.items.some((i) => i.key === route || i.tabs?.some((t) => t.key === route)));
+  const hub = hubOf(route);
+  if (!g || !hub || (!g.group && !hub.tabs)) return null;
+  const tabs = (hub.tabs ?? []).filter((t) => prefs.mode === "expert" || !t.expert || t.key === route);
   return (
-    <nav aria-label={`${g.group} workspace`} className="mb-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 fit:shrink-0 print:hidden">
+    <nav aria-label={`${hub.label}`} className="mb-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 fit:shrink-0 print:hidden">
       <ol className="flex items-center gap-1.5 text-[11.5px] text-ink-3" aria-label="Breadcrumb">
-        <li><button type="button" className="hover:text-ink" onClick={() => go("home" as Key)}>Home</button></li>
-        <li aria-hidden>›</li><li className="text-ink-2">{g.group}</li>
+        <li><button type="button" className="hover:text-ink" onClick={() => go("home")}>Home</button></li>
+        {g.group && <><li aria-hidden>›</li><li className="text-ink-2">{g.group}</li></>}
+        {hub.tabs && <><li aria-hidden>›</li><li className="text-ink-2">{hub.label}</li></>}
       </ol>
       {PHASE_OF[route] && (
-        <button type="button" onClick={() => go("pipeline" as Key)} title="Open the pipeline map"
+        <button type="button" onClick={() => go("pipeline")} title="Open the pipeline map"
           className="flex h-7 items-center gap-1.5 rounded-full border border-line px-2.5 text-[11px] text-ink-2 hover:border-accent-line hover:text-ink">
           <Icon name="trajectory" size={12} className="text-ink-3" />Pipeline phase {PHASE_OF[route].n}: {PHASE_OF[route].name}</button>)}
-      <div className="flex min-w-0 flex-wrap gap-1" role="tablist" aria-label={`${g.group} pages`}>
-        {items.map((n) => (
-          <button key={n.key} type="button" role="tab" aria-selected={n.key === route} onClick={() => go(n.key as Key)}
-            className={cx("flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] transition",
-              n.key === route ? "border-accent-line bg-accent-soft font-medium text-ink" : "border-transparent text-ink-2 hover:border-line hover:bg-surface")}>
-            <Icon name={n.icon as IconName} size={13} className={n.key === route ? "text-accent" : "text-ink-3"} />{n.label}
-          </button>))}
-      </div>
+      {tabs.length > 1 && (
+        <div className="flex min-w-0 flex-wrap gap-1" role="tablist" aria-label={`${hub.label} views`}>
+          {tabs.map((t) => (
+            <button key={t.key} type="button" role="tab" aria-selected={t.key === route} onClick={() => go(t.key)}
+              className={cx("flex h-7 items-center rounded-full border px-3 text-[12px] transition",
+                t.key === route ? "border-accent-line bg-accent-soft font-medium text-ink" : "border-line text-ink-2 hover:bg-surface")}>{t.label}</button>))}
+        </div>)}
     </nav>
   );
 }
@@ -196,17 +190,17 @@ function Sidebar({ route, go, open, onClose }: { route: Key; go: (k: Key) => voi
           )}
         </div>
         <nav className="scroll-thin flex-1 overflow-y-auto px-2 py-3">
-          {NAV.map((g) => ({ ...g, items: (g.items as readonly NavItem[]).filter((n) => prefs.mode === "expert" || !n.expert || n.key === route) })).map((g) => (
+          {NAV.map((g) => ({ ...g, items: g.items.filter((n) => prefs.mode === "expert" || !n.expert || n.key === route) })).map((g) => (
             <div key={g.group || "home"} className="mb-3">
               {!collapsed && g.group && <div className="micro px-2.5 pb-1.5 !text-[9px] text-ink-3">{g.group}</div>}
               {g.items.map((n) => (
                 <button key={n.key} type="button" onClick={() => { go(n.key as Key); onClose(); }} title={collapsed ? n.label : undefined}
-                  aria-current={route === n.key ? "page" : undefined}
+                  aria-current={hubOf(route)?.key === n.key ? "page" : undefined}
                   className={cx("group relative mb-px flex h-8 w-full items-center gap-2.5 rounded-[calc(var(--radius)-1px)] text-left text-[12.5px] transition",
                     collapsed ? "justify-center" : "px-2.5",
-                    route === n.key ? "bg-accent-soft font-medium text-ink" : "text-ink-2 hover:bg-surface-3 hover:text-ink")}>
-                  {route === n.key && <span className="absolute left-0 top-1.5 h-5 w-[2px] rounded-full bg-accent" />}
-                  <Icon name={n.icon as IconName} size={16} className={route === n.key ? "text-accent" : "text-ink-3 group-hover:text-ink-2"} />
+                    hubOf(route)?.key === n.key ? "bg-accent-soft font-medium text-ink" : "text-ink-2 hover:bg-surface-3 hover:text-ink")}>
+                  {hubOf(route)?.key === n.key && <span className="absolute left-0 top-1.5 h-5 w-[2px] rounded-full bg-accent" />}
+                  <Icon name={n.icon as IconName} size={16} className={hubOf(route)?.key === n.key ? "text-accent" : "text-ink-3 group-hover:text-ink-2"} />
                   {!collapsed && n.label}
                 </button>
               ))}
@@ -264,7 +258,7 @@ function Shell() {
     { id: "verify", label: "Verify GPU (forward/backward, BF16)", group: "Actions", run: () => { void api.post("/api/jobs/verify-gpu"); go("overview"); } },
   ], [go, set, prefs.sidebarCollapsed]);
   const Page = { home: Home, overview: Overview, observatory: Observatory, studio: Studio, trajectories: Trajectories, datasets: Datasets,
-    training: Training, evaluation: Evaluation, knowledge: Knowledge, "knowledge-studio": KnowledgeStudio, lens: Lens, "agent-studio": AgentStudio, playground: Playground, weightlab: WeightLab, modelmap: ModelMap, robustness: Robustness, learn: Learn, governance: Governance, bench: BenchLab, model: ModelHub, pipeline: Pipeline, compare: Compare, evidence: Evidence, quant: QuantLab, share: Share, profile: ModelProfile, history: History, factory: Factory, settings: Settings, guide: Guide }[route];
+    training: Training, evaluation: Evaluation, knowledge: Knowledge, "knowledge-studio": KnowledgeStudio, lens: Lens, "agent-studio": AgentStudio, playground: Playground, weightlab: WeightLab, modelmap: ModelMap, robustness: Robustness, learn: Learn, governance: Governance, bench: BenchLab, model: ModelHub, pipeline: Pipeline, compare: Compare, evidence: Evidence, quant: QuantLab, share: Share, profile: ModelProfile, history: History, factory: Factory, settings: Settings, guide: Guide }[route as string] ?? Home;
   return (
     <AssistantProvider route={route}>
     <div className="flex min-h-full">

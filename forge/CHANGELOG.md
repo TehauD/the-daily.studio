@@ -1,5 +1,29 @@
 # FORGE changelog
 
+## 0.33.0 — Consolidation: one place for each job, one way to run, one vocabulary
+No new capability; everything that existed is still there, in fewer places.
+- **Navigation**: 30 sidebar pages → 19 (15 in Simple mode). Overlapping pages became tabs of one place, each keeping its
+  address so links, Pipeline steps and handoffs still work:
+  - **Models** (Set up): On this machine (was Model Observatory) · Find on the Hub (Model Hub) · Profile;
+  - **Evidence** (Did it work?): The answer · Compare · History · Detailed analysis (Evaluation Lab) · Transcripts
+    (Trajectory Explorer) · Knowledge graph — the last three in Expert mode;
+  - **Ship** (Make it smaller & ship): Make it smaller (Quantization Lab) · Export & LM Studio (Model Factory);
+  - **Experiment Studio**: Studies · Training data (Dataset Factory) · Training runs (Training Lab);
+  - **Learn**: Learning paths · Guide.
+  Page labels follow the six groups (Build it · Did it work? · Look inside · Make it smaller & ship · Share & decide · Set up).
+- **Share owns every outgoing file**, grouped by who it is for: task packs (a colleague), reproducibility bundles (a reviewer),
+  release bundles (the people deciding; built in Governance with the decision). Removed the duplicates in History and
+  Agent Studio (Agent Studio now links to Share).
+- **One way to run the protocol**: `validate.py`/`validate.ps1` gain `--profile quick` (= Quick look), `--no-seal` (practice
+  results only, final test untouched), `--list-models`, `--epochs`; profiles match the wizard presets. `skill_check.py` /
+  `skill-check.ps1` forward to it (old options translated). The in-app *Run everything that's left* runs the same steps.
+  Shared API client: `scripts/forge_client.py`.
+- **One vocabulary**: docs/GLOSSARY.md and the in-app hover glossary define arm, seed, run, variant, checkpoint, control,
+  prompting baseline, power, feedback (DPO), task pack, reproducibility and release bundle; the Quantization Lab now says
+  *variant* throughout.
+- **Docs**: docs/HANDBOOK.md maps every doc to the step in the app; README gains a *Where things are* table;
+  SKILL_CHECK.md marked retired.
+
 ## 0.32.0 — Preference learning (DPO) and Model Profile
 - **Preference learning**: new arm `dpo` continues the distilled adapter with DPO on *verified* preference pairs — the
   teacher's tool-replay-verified action preferred over the distilled student's own wrong attempt on the same training prompt

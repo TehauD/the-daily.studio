@@ -19,7 +19,7 @@ export default function Governance() {
   const [who, setWho] = useReviewer();
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Measure" title="Governance" right={<StudySelect />}
+      <PageHeader kicker="Share & decide" title="Governance" right={<StudySelect />}
         subtitle={<>Everything a reviewer needs: what the model is, how it fails, whether it knows when it doesn't know, who did what, and reports for each audience. Derived from recorded results only. <Term k="human">People decide</Term>.</>} />
       <div className="flex flex-wrap items-end gap-3 print:hidden">
         <div className="w-64"><Field label="Your name (recorded with your actions)" hint="Stored in this browser; a label, not a login."><input className={inputCls} value={who} onChange={(e) => setWho(e.target.value)} placeholder="e.g. J. Rivera, Patient Access" /></Field></div>

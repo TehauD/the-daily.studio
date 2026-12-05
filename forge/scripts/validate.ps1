@@ -10,9 +10,9 @@
 param(
     [string]$Teacher, [string]$Student,
     [string]$Template = 'itsm_servicenow', [string]$Pack,
-    [ValidateSet('pilot', 'research')][string]$Profile = 'research',
-    [int]$Seeds = 0, [int]$FewShot = 3, [int]$PerSkill = 80, [string]$CalibrateFrom, [string]$GeneralText,
-    [switch]$Quant, [switch]$YesSeal, [string]$Resume,
+    [ValidateSet('quick', 'pilot', 'research')][string]$Profile = 'research',
+    [int]$Seeds = 0, [int]$FewShot = -1, [int]$PerSkill = 80, [string]$CalibrateFrom, [string]$GeneralText,
+    [switch]$Quant, [switch]$YesSeal, [switch]$NoSeal, [switch]$ListModels, [string]$Resume,
     [string]$Url = 'http://127.0.0.1:8765', [string]$OutDir = 'validation'
 )
 $ErrorActionPreference = 'Stop'
@@ -20,10 +20,12 @@ $ErrorActionPreference = 'Stop'
 Assert-Venv
 $env:PYTHONUTF8 = '1'
 $a = @((Join-Path $PSScriptRoot 'validate.py'), '--url', $Url, '--out-dir', $OutDir)
-if ($Resume) { $a += @('--resume', $Resume) }
+if ($ListModels) { $a += '--list-models' }
+elseif ($Resume) { $a += @('--resume', $Resume) }
 else {
-    if (-not $Teacher -or -not $Student) { throw 'Pass -Teacher and -Student (see .\scripts\skill-check.ps1 -ListModels), or -Resume STUDY_ID.' }
-    $a += @('--teacher', $Teacher, '--student', $Student, '--template', $Template, '--profile', $Profile, '--fewshot', "$FewShot", '--per-skill', "$PerSkill")
+    if (-not $Teacher -or -not $Student) { throw 'Pass -Teacher and -Student (see .\scripts\validate.ps1 -ListModels), or -Resume STUDY_ID.' }
+    $a += @('--teacher', $Teacher, '--student', $Student, '--template', $Template, '--profile', $Profile, '--per-skill', "$PerSkill")
+    if ($FewShot -ge 0) { $a += @('--fewshot', "$FewShot") }
     if ($Pack) { $a += @('--pack', $Pack) }
     if ($Seeds -gt 0) { $a += @('--seeds', "$Seeds") }
     if ($CalibrateFrom) { $a += @('--calibrate-from', $CalibrateFrom) }
@@ -31,4 +33,5 @@ else {
 if ($GeneralText) { $a += @('--general-text', $GeneralText) }
 if ($Quant) { $a += '--quant' }
 if ($YesSeal) { $a += '--yes-seal' }
+if ($NoSeal) { $a += '--no-seal' }
 Invoke-Checked $Py $a

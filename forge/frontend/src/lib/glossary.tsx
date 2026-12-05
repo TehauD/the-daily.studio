@@ -19,6 +19,18 @@ export const GLOSSARY: Record<string, { term: string; plain: string }> = {
   gguf: { term: "GGUF", plain: "A compressed model file format used by LM Studio and Ollama for running models — not for training." },
   weightlab: { term: "Weight Lab", plain: "Mix, scale and trim trained adapters with exact math, then measure what each change does." },
   thermal: { term: "Thermal pause", plain: "If the graphics card gets too hot, work waits at a safe point until it cools. Results are unchanged." },
+  arm: { term: "Arm", plain: "One way of training inside a study — e.g. distilled from the teacher, the shuffled-answer control, or distillation plus feedback (DPO). Every arm is measured on the same tasks." },
+  seed: { term: "Seed", plain: "A repeat of the same arm with different randomness. Gains that hold across seeds are not luck." },
+  run: { term: "Run", plain: "One arm trained with one seed: it produces one adapter." },
+  variant: { term: "Variant", plain: "A changed copy of a trained student — quantized (smaller) in Ship, or mixed and trimmed in Weight Lab — measured on the same tasks as the original." },
+  checkpoint: { term: "Checkpoint", plain: "A saved point in a model's own pretraining, published by its makers (e.g. Pythia step 1000). Chart a skill across checkpoints in History." },
+  control: { term: "Negative control", plain: "An arm trained on the same examples with the answers shuffled. If it gains too, the score is rewarding format, not skill." },
+  baseline: { term: "Prompting baseline", plain: "The untrained student shown a few worked examples. Training is worth it only if it beats this cheaper option." },
+  power: { term: "Power", plain: "How likely a study is to detect a real gain of a given size. Frozen before training, so a 'no gain' result can be read honestly." },
+  dpo: { term: "Feedback (DPO)", plain: "Training on pairs: the teacher's verified answer preferred over the student's own mistake. Runs after distillation." },
+  pack: { term: "Task pack", plain: "A use case as data — the agent's job, tools, synthetic tables and verified tasks — to give a colleague. No code." },
+  bundle: { term: "Reproducibility bundle", plain: "A study's raw results and analyses, every file hashed, so a reviewer can recompute every number." },
+  release: { term: "Release bundle", plain: "Model card, reports and the recorded human decision for a study — for the people deciding about use." },
   human: { term: "Human review", plain: "People decide. FORGE measures and explains; it never approves a model for use." },
 };
 

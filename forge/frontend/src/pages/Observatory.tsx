@@ -17,7 +17,7 @@ export default function Observatory() {
   const n = models.data?.models.length;
   return (
     <div className="space-y-4 fit:flex fit:h-full fit:min-h-0 fit:flex-col fit:gap-3 fit:space-y-0">
-      <PageHeader kicker="Operate" title="Model Observatory" subtitle="Every model on this machine, measured from file headers — never by loading weights. Loading is not trainability: only complete local safetensors with a known causal-LM architecture can be students." />
+      <PageHeader kicker="Set up · Models" title="Model Observatory" subtitle="Every model on this machine, measured from file headers — never by loading weights. Loading is not trainability: only complete local safetensors with a known causal-LM architecture can be students." />
       <Tabs value={tab} onChange={setTab} tabs={[{ value: "local", label: "Local inventory", count: n }, { value: "hub", label: "Hugging Face Hub" }, { value: "pair", label: "Pair builder" }]} />
       {tab === "local" && <Local models={models} />}
       {tab === "hub" && <Hub />}

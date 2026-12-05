@@ -38,7 +38,7 @@ export default function ModelMap() {
   const running = s.data?.jobs?.find((j) => j.status === "running" && j.kind.startsWith("modelmap"));
   return (
     <div className="space-y-4 fit:flex fit:h-full fit:min-h-0 fit:flex-col fit:gap-3 fit:space-y-0">
-      <PageHeader kicker="See inside & control" title="Model Map"
+      <PageHeader kicker="Look inside" title="Model Map"
         subtitle="Three linked, measured views of the same tasks: how each model behaves (decision graph), how the student organises tasks inside its layers (representation map), and which words drove one decision (word view)."
         right={<>
           <StudySelect />

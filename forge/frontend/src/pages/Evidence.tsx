@@ -192,7 +192,7 @@ export default function Evidence() {
   const toCompare = () => { if (d && real) { handoff("compare.a", `arm:${d.study.id}:${real}`); handoff("compare.b", `arm:${d.study.id}:base`); } goto("compare"); };
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Measure" title="Evidence"
+      <PageHeader kicker="Did it work?" title="Evidence"
         subtitle="Did it learn, is training better than just prompting, could this study tell — and what did it cost?"
         right={<div className="flex flex-wrap items-center gap-2"><StudySelect />{d && d.splits.length > 1 && <Segmented label="Split" value={split ?? ""} onChange={setSp} options={d.splits.map((x) => ({ value: x, label: x === "test" ? "final test" : "practice (dev)" }))} />}</div>} />
       <ErrorLine error={e.error} />

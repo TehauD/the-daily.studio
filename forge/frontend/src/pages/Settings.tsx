@@ -27,7 +27,7 @@ function download(name: string, data: unknown) {
 export default function Settings() {
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Operate" title="System Settings" subtitle="Appearance is stored in this browser (localStorage forge.ui.v1). Runtime configuration is stored server-side and layered over environment variables; only loopback URLs are accepted." />
+      <PageHeader kicker="Set up" title="System Settings" subtitle="Appearance is stored in this browser (localStorage forge.ui.v1). Runtime configuration is stored server-side and layered over environment variables; only loopback URLs are accepted." />
       <div className="grid gap-4 xl:grid-cols-2">
         <div className="space-y-4"><Appearance /><GuardSettings /></div>
         <div className="space-y-4"><Runtime /><AzureSettings /><Environment /></div>

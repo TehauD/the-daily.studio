@@ -137,7 +137,7 @@ export default function QuantLab() {
   return (
     <div className="space-y-4">
       <PageHeader kicker="Make it smaller & ship" title="Quantization Lab"
-        subtitle="Make smaller versions of the trained student — in FORGE, for LM Studio or for vLLM — and see exactly what each one costs on the study's own tasks."
+        subtitle="Make smaller variants of the trained student — in FORGE, for LM Studio or for vLLM — and see exactly what each one costs on the study's own tasks."
         right={<div className="flex flex-wrap items-center gap-2"><StudySelect /><Segmented label="Split" value={split} onChange={setSplit} options={[{ value: "dev", label: "practice (dev)" }, { value: "test", label: "final test" }]} /></div>} />
       <ErrorLine error={q.error} />
       {!sid ? <Panel><Empty icon="layers">Choose a study in the top bar.</Empty></Panel> : !d ? <Skeleton h={300} /> : (
@@ -145,10 +145,10 @@ export default function QuantLab() {
           {!d.source && <Notice tone="warn">Quantization starts from the study's verified merged export. Seal the study, run the final test, then export (Pipeline → Make it smaller &amp; ship). Served variants can still be measured.</Notice>}
           {job && <Panel title={`Working: ${job.what}`} eyebrow="live"><JobLog key={job.id} jobId={job.id} height={160} onDone={() => { setJob(null); void q.reload(); }} /></Panel>}
           <Panel title="The answer" prov={<Prov kind="measured" source={split === "test" ? "sealed final test" : "practice tasks"} />}>
-            {!d.variants.length ? <p className="text-[13px] text-ink-2">No smaller versions yet. Start with <b>8-bit</b> (almost always safe) and <b>4-bit activation-aware</b> below, then compare.</p>
-              : best ? <p className="text-[13px] text-ink-2"><b className="text-good-ink">Smallest version that behaves like the original: {best.v.label}</b> — {GB(best.v.size_bytes)}{best.v.simulated ? " (estimated)" : ""} instead of {GB(d.bf16_bytes)}, {best.diff >= 0 ? "+" : "−"}{Math.abs(best.diff * 100).toFixed(1)} pts, same verdict on {fmtPct(best.v.results[split]?.agreement)} of tasks{split === "dev" ? ". Confirm it once on the final test." : "."}
+            {!d.variants.length ? <p className="text-[13px] text-ink-2">No variants yet. Start with <b>8-bit</b> (almost always safe) and <b>4-bit activation-aware</b> below, then compare.</p>
+              : best ? <p className="text-[13px] text-ink-2"><b className="text-good-ink">Smallest variant that behaves like the original: {best.v.label}</b> — {GB(best.v.size_bytes)}{best.v.simulated ? " (estimated)" : ""} instead of {GB(d.bf16_bytes)}, {best.diff >= 0 ? "+" : "−"}{Math.abs(best.diff * 100).toFixed(1)} pts, same verdict on {fmtPct(best.v.results[split]?.agreement)} of tasks{split === "dev" ? ". Confirm it once on the final test." : "."}
                 {best.v.simulated && " It is a FORGE simulation: make the real file for LM Studio or vLLM with the same bit width, then measure that."}</p>
-              : <p className="text-[13px] text-warn-ink"><b>No version matches the original yet</b> on {split === "test" ? "the final test" : "practice tasks"} (needs ≥ 95 % same verdicts and no measurable drop). Try a higher bit width{unq?.rate == null ? " — or measure the unquantized student first" : ""}.</p>}
+              : <p className="text-[13px] text-warn-ink"><b>No variant matches the original yet</b> on {split === "test" ? "the final test" : "practice tasks"} (needs ≥ 95 % same verdicts and no measurable drop). Try a higher bit width{unq?.rate == null ? " — or measure the unquantized student first" : ""}.</p>}
           </Panel>
           <Panel title="Size against accuracy" prov={<Prov kind="measured" source="same tasks, tools and scoring" />}
             right={<Explain title="Quantization" what={<>Quantization stores each weight with fewer bits. Each smaller version is a new model, measured on the same tasks as the original, task by task.</>}
@@ -156,9 +156,9 @@ export default function QuantLab() {
               math={<p>Reference quantizer: per group of g weights, scale = max|w| / (2^(b−1) − 1), ŵ = round(w/scale)·scale. Activation-aware: scale input channels by a^α before rounding, α chosen per layer to minimise ‖(W − Ŵ)·diag(a)‖.</p>} />}>
             <Frontier d={d} split={split} />
           </Panel>
-          <Panel title="Versions" prov={<Prov kind="measured" />}>
+          <Panel title="Variants" prov={<Prov kind="measured" />}>
             {!d.variants.length ? <Empty icon="layers">None yet — make one below.</Empty> : (
-              <div className="overflow-x-auto" tabIndex={0} aria-label="Versions, scrollable"><table className={cx("w-full text-[12px]", expert ? "min-w-[920px]" : "min-w-[640px]")}>
+              <div className="overflow-x-auto" tabIndex={0} aria-label="Variants, scrollable"><table className={cx("w-full text-[12px]", expert ? "min-w-[920px]" : "min-w-[640px]")}>
                 <thead><tr>{cols.map((h, i) => <th key={h + i} className={cx(th, i >= 2 && i < cols.length - 1 && "text-right")}>{h}</th>)}</tr></thead>
                 <tbody>
                   {unq && <tr className={tr}><td className={cx(td, "font-medium")}>original</td><td className={td}>16-bit merged export</td><td className={cx(td, "num whitespace-nowrap text-right font-mono")}>{GB(d.bf16_bytes)}</td>
@@ -186,7 +186,7 @@ export default function QuantLab() {
             <ErrorLine error={act.error} />
           </Panel>
           <div className="grid gap-4 xl:grid-cols-2 [&>*]:min-w-0">
-            <Panel title="Make a smaller version" prov={<Prov kind="declared" source="method catalogue" />}>
+            <Panel title="Make a variant" prov={<Prov kind="declared" source="method catalogue" />}>
               <div className="mb-3"><Segmented label="Where it will run" value={fam} onChange={(v) => { setFam(v); setRecipe(null); }} options={RUNTIMES.map((r) => ({ value: r.family, label: r.title }))} /></div>
               <p className="mb-2 text-[12px] text-ink-2">{RUNTIMES.find((r) => r.family === fam)?.sub}</p>
               <ul className="space-y-2">{d.methods.filter((m) => m.family === fam).map((m) => (
