@@ -54,3 +54,18 @@ def test_family_and_hub_profile_keep_declared_apart():
     hp = pf.profile_hub({"repo_id": "EleutherAI/pythia-160m", "revision": "abc", "config": PYTHIA_160M, "card": {"datasets": "EleutherAI/pile", "license": "apache-2.0"},
                          "parameters": {"total": 162322944}, "license": "apache-2.0", "download_bytes": 1, "checks": []})
     assert hp["declared"]["datasets"] == ["EleutherAI/pile"] and hp["params"]["exact"]["total"] == 162322944 and hp["family"]["id"] == "pythia"
+
+
+OLMOE = {"architectures": ["OlmoeForCausalLM"], "model_type": "olmoe", "hidden_size": 2048, "num_hidden_layers": 16, "num_attention_heads": 16,
+         "num_key_value_heads": 16, "intermediate_size": 1024, "vocab_size": 50304, "num_experts": 64, "num_experts_per_tok": 8,
+         "max_position_embeddings": 4096, "rope_theta": 10000, "rms_norm_eps": 1e-5, "tie_word_embeddings": False}
+
+
+def test_mixture_of_experts_total_vs_active_parameters():
+    a = pf.architecture(OLMOE)
+    assert a["moe"] == {"experts": 64, "active": 8, "shared": 0, "expert_width": 1024} and "64 experts, 8 active" in a["mlp"]
+    p = pf.computed_params(a)
+    assert 6.5e9 < p["total"] < 7.3e9 and 1.0e9 < p["active_per_token"] < 1.6e9          # "1B-7B": ~1.3B active of ~6.9B
+    assert any(x["part"] == "router" for x in p["parts"])
+    assert pf.family("allenai/OLMoE-1B-7B-0125")["id"] == "olmoe" and pf.family("allenai/Olmo-3-7B-Instruct")["id"] == "olmo"
+    assert pf.architecture(PYTHIA_160M)["moe"] is None

@@ -14,6 +14,8 @@ FORGE uses these words the same way everywhere (app, docs, reports). The app sho
 | **untrained student** | the base student measured on the same tasks (`base` in files) | the prompting baseline |
 | **prompting baseline** | the untrained student shown k worked examples (`fewshot` arm in files) | — |
 | **negative control** | the arm trained on shuffled answers; must not gain | — |
+| **specialists** | one adapter per skill on the same base, chosen per request by a **router** | a mixture-of-experts model |
+| **mixture of experts (MoE)** | a model architecture whose layers contain many MLP experts, a few active per token | specialists |
 | **variant** | a changed copy of a trained student: quantized (Ship) or merged/scaled/trimmed (Weight Lab) | an arm; a checkpoint |
 | **checkpoint** | a saved point in a model's *own* pretraining, published by its makers (e.g. Pythia `step1000`) | a training snapshot of an adapter |
 | **practice tasks (dev)** | held-out tasks used while building | the final test |

@@ -20,6 +20,15 @@ from typing import Any
 
 # Reproducible research families. "declared" text is a pointer, not a claim FORGE verified: read the linked card.
 FAMILIES: dict[str, dict[str, Any]] = {
+    "olmoe": {
+        "name": "OLMoE (AI2)", "match": r"^allenai/olmoe", "architecture": "Mixture-of-experts OLMo decoder: many small MLP experts per layer, a router picks a few per token",
+        "sizes": ["allenai/OLMoE-1B-7B-0125", "allenai/OLMoE-1B-7B-0125-Instruct"],
+        "data": "Open pretraining data (the Dolma family) and open post-training data; the card links the exact releases.",
+        "method": "Pretrained from scratch as a sparse mixture of experts, then post-trained (see the card and the OLMoE paper).",
+        "checkpoints": "Intermediate checkpoints published as repository branches.",
+        "study": "Compare its active parameters per token with its total: it is as large in memory as a dense model of its total size, but much cheaper per token. Look at which experts handle which skills.",
+        "card": "https://huggingface.co/allenai",
+    },
     "pythia": {
         "name": "Pythia (EleutherAI)", "match": r"^eleutherai/pythia-", "architecture": "GPT-NeoX decoder (parallel attention + MLP, rotary positions, LayerNorm)",
         "sizes": ["EleutherAI/pythia-70m", "EleutherAI/pythia-160m", "EleutherAI/pythia-410m", "EleutherAI/pythia-1b", "EleutherAI/pythia-1.4b"],
@@ -81,6 +90,10 @@ def architecture(cfg: dict[str, Any]) -> dict[str, Any]:
     lt = c.get("layer_types")
     if lt is None and c.get("sliding_window") and c.get("use_sliding_window"):
         lt = ["sliding_attention"] * (L or 0)
+    E = _g(c, "num_experts", "num_local_experts", "n_routed_experts", "moe_num_experts")
+    k = _g(c, "num_experts_per_tok", "moe_top_k", "num_experts_per_token", "top_k")
+    moe = {"experts": E, "active": k, "shared": _g(c, "n_shared_experts", "num_shared_experts", default=0),
+           "expert_width": _g(c, "moe_intermediate_size", default=inter)} if E and E > 1 else None
     pos = ("rotary" if any(k in c for k in ("rope_theta", "rotary_emb_base", "rotary_pct", "rope_scaling")) or mt in ("gpt_neox", "llama", "olmo", "olmo2", "olmo3", "qwen2", "qwen3")
            else "learned absolute" if mt in ("gpt2",) else "see config")
     return {
@@ -91,7 +104,8 @@ def architecture(cfg: dict[str, Any]) -> dict[str, Any]:
         "attention_layers": ({"full": sum(1 for x in lt if "full" in x), "sliding": sum(1 for x in lt if "sliding" in x), "window": c.get("sliding_window"), "pattern": lt[:12]}
                              if lt else {"full": L, "sliding": 0, "window": None, "pattern": None}),
         "positions": pos, "rope_theta": _g(c, "rope_theta", "rotary_emb_base"), "rope_scaling": c.get("rope_scaling"), "rotary_pct": c.get("rotary_pct"),
-        "mlp": ("gated (SwiGLU-style: gate · up → down)" if gated else "plain (up → activation → down)"), "mlp_gated": gated,
+        "mlp": (f"mixture of {moe['experts']} experts, {moe['active']} active per token" + (f" + {moe['shared']} shared" if moe["shared"] else "") if moe else
+                "gated (SwiGLU-style: gate · up → down)" if gated else "plain (up → activation → down)"), "mlp_gated": gated or bool(moe), "moe": moe,
         "activation": _g(c, "hidden_act", "activation_function"),
         "norm": "RMSNorm" if "rms_norm_eps" in c else "LayerNorm" if any(k in c for k in ("layer_norm_eps", "layer_norm_epsilon")) else None,
         "parallel_residual": c.get("use_parallel_residual"), "tied_embeddings": bool(c.get("tie_word_embeddings", cfg.get("tie_word_embeddings", False))),
@@ -106,10 +120,18 @@ def computed_params(a: dict[str, Any]) -> dict[str, Any] | None:
         return None
     kv = kv or heads
     attn = L * (h * heads * hd + 2 * h * kv * hd + heads * hd * h)
-    mlp = L * ((3 if a["mlp_gated"] else 2) * h * i)
     norms = L * 2 * h + h
     emb = V * h
     head = 0 if a["tied_embeddings"] else V * h
+    moe = a.get("moe")
+    if moe:
+        per_expert = 3 * h * (moe["expert_width"] or i)
+        experts = L * (moe["experts"] + (moe["shared"] or 0)) * per_expert
+        router = L * h * moe["experts"]
+        out = _shares({"embeddings": emb, "attention": attn, "mlp": experts, "router": router, "norms": norms, "output head": head}, "computed from config.json")
+        out["active_per_token"] = out["total"] - experts + L * ((moe["active"] or 1) + (moe["shared"] or 0)) * per_expert
+        return out
+    mlp = L * ((3 if a["mlp_gated"] else 2) * h * i)
     return _shares({"embeddings": emb, "attention": attn, "mlp": mlp, "norms": norms, "output head": head}, "computed from config.json")
 
 
@@ -118,17 +140,18 @@ def _shares(parts: dict[str, int], basis: str) -> dict[str, Any]:
     return {"total": tot, "basis": basis, "parts": [{"part": k, "params": v, "share": v / tot if tot else 0} for k, v in parts.items()]}
 
 
-PART = [("output head", re.compile(r"(lm_head|embed_out)")), ("embeddings", re.compile(r"(embed_tokens|wte|wpe|embed_in|word_embeddings)")),
+PART = [("router", re.compile(r"(mlp\.gate\.weight|block_sparse_moe\.gate\.|\.router\.)")), ("output head", re.compile(r"(lm_head|embed_out)")), ("embeddings", re.compile(r"(embed_tokens|wte|wpe|embed_in|word_embeddings)")),
         ("norms", re.compile(r"(norm|ln_|layernorm|\.ln\d)")), ("mlp", re.compile(r"(mlp|dense_h_to_4h|dense_4h_to_h|gate_proj|up_proj|down_proj|\.fc\d|c_fc)")),
         ("attention", re.compile(r"(attn|attention|q_proj|k_proj|v_proj|o_proj|query_key_value|c_attn)"))]
 
 
-def exact_params(model_dir: Path) -> dict[str, Any] | None:
+def exact_params(model_dir: Path, moe: dict | None = None) -> dict[str, Any] | None:
     """Exact parameter count per component from the safetensors headers (shapes only — no weights are loaded)."""
     files = sorted(Path(model_dir).glob("*.safetensors"))
     if not files:
         return None
     parts = {k: 0 for k, _ in PART} | {"other": 0}
+    expert_params = 0
     for f in files:
         with open(f, "rb") as fh:
             n = int.from_bytes(fh.read(8), "little")
@@ -141,9 +164,15 @@ def exact_params(model_dir: Path) -> dict[str, Any] | None:
                 numel *= d
             part = next((k for k, rx in PART if rx.search(name)), "other")
             parts[part] += numel
-    if not parts["other"]:
-        parts.pop("other")
-    return _shares(parts, f"exact, from {len(files)} safetensors header(s)")
+            if ".experts." in name and "shared" not in name:
+                expert_params += numel
+    for k in ("other", "router"):
+        if not parts[k]:
+            parts.pop(k)
+    out = _shares(parts, f"exact, from {len(files)} safetensors header(s)")
+    if moe and expert_params and moe.get("experts"):
+        out["active_per_token"] = out["total"] - expert_params + expert_params * (moe.get("active") or 1) / moe["experts"]
+    return out
 
 
 def checkpoints(repo: str, api: Any | None = None) -> dict[str, Any]:
@@ -179,7 +208,7 @@ def profile_local(model: dict[str, Any]) -> dict[str, Any]:
     lin = model_lineage(d, model["name"]) if d else None
     repo = (lin or {}).get("repo") or model["name"]
     return {"source": "local", "name": model["name"], "repo": repo, "revision": (lin or {}).get("revision"), "path": str(d) if d else None,
-            "architecture": a, "params": {"exact": exact_params(d) if d else None, "computed": computed_params(a) if a else None},
+            "architecture": a, "params": {"exact": exact_params(d, (a or {}).get("moe")) if d else None, "computed": computed_params(a) if a else None},
             "declared": (lin or {}).get("declared"), "publisher": (lin or {}).get("publisher"), "family": family(repo),
             "honesty": "Architecture and exact parameter counts are read from this model's own files. Data and method are what the publisher "
                        "declares — FORGE does not verify what a model was trained on."}

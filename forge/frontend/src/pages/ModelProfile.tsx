@@ -9,8 +9,9 @@ import type { Model } from "../lib/types";
 
 interface Arch { model_type: string | null; class: string | null; hidden: number | null; layers: number | null; heads: number | null; kv_heads: number | null; head_dim: number | null;
   intermediate: number | null; vocab: number | null; context: number | null; attention: string | null; attention_layers: { full: number | null; sliding: number; window: number | null; pattern: string[] | null };
-  positions: string; rope_theta: number | null; rotary_pct: number | null; mlp: string; mlp_gated: boolean; activation: string | null; norm: string | null; parallel_residual: boolean | null; tied_embeddings: boolean; dtype: string | null }
-interface Params { total: number; basis: string; parts: { part: string; params: number; share: number }[] }
+  positions: string; rope_theta: number | null; rotary_pct: number | null; mlp: string; mlp_gated: boolean; activation: string | null; norm: string | null; parallel_residual: boolean | null; tied_embeddings: boolean; dtype: string | null;
+  moe: { experts: number; active: number; shared: number; expert_width: number | null } | null }
+interface Params { total: number; basis: string; parts: { part: string; params: number; share: number }[]; active_per_token?: number }
 interface Family { id: string; name: string; architecture: string; sizes: string[]; data: string; method: string; checkpoints: string; study: string; card: string }
 interface ProfileT { source: "local" | "hub"; name: string; repo: string; revision: string | null; path: string | null; architecture: Arch | null;
   params: { exact: Params | null; computed: Params | null }; declared: { license?: string | null; datasets?: string[]; base_model?: string[]; language?: string[]; has_model_card?: boolean } | null;
@@ -19,7 +20,7 @@ interface Ckpt { revision: string; step: number | null; stage: string | null; to
 interface CkptT { repo: string; count: number; with_steps: number; stages: Record<string, number>; revisions: Ckpt[] }
 
 const n = (v: number | null | undefined) => (v == null ? "—" : v >= 1e9 ? `${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}K` : String(v));
-const PART_COLOR: Record<string, string> = { embeddings: "var(--cat-1)", attention: "var(--cat-2)", mlp: "var(--cat-3)", norms: "var(--cat-4)", "output head": "var(--cat-7)", other: "var(--ink-3)" };
+const PART_COLOR: Record<string, string> = { embeddings: "var(--cat-1)", attention: "var(--cat-2)", mlp: "var(--cat-3)", norms: "var(--cat-4)", "output head": "var(--cat-7)", router: "var(--cat-8)", other: "var(--ink-3)" };
 
 /** One decoder block, drawn from the config: what a token passes through, N times. */
 function Diagram({ a }: { a: Arch }) {
@@ -38,7 +39,7 @@ function Diagram({ a }: { a: Arch }) {
         <rect x={140} y={18} width={330} height={154} rx={10} fill="none" stroke="var(--line-strong)" strokeDasharray="5 4" />
         <text x={150} y={34} fontSize={10.5} fill="var(--ink-2)">× {a.layers ?? "?"} blocks</text>
         {box(156, 46, 140, 56, "Attention", `${a.heads ?? "?"} heads · ${a.kv_heads ?? "?"} k/v · ${a.positions}`, PART_COLOR.attention)}
-        {box(314, a.parallel_residual ? 46 : 108, 140, 56, "MLP", `${a.mlp_gated ? "gated" : "plain"} · ${n(a.intermediate)} wide · ${a.activation ?? ""}`, PART_COLOR.mlp)}
+        {box(314, a.parallel_residual ? 46 : 108, 140, 56, a.moe ? "Experts (MoE)" : "MLP", a.moe ? `${a.moe.experts} experts · router picks ${a.moe.active}` : `${a.mlp_gated ? "gated" : "plain"} · ${n(a.intermediate)} wide · ${a.activation ?? ""}`, PART_COLOR.mlp)}
         {!a.parallel_residual && <line x1={296} x2={310} y1={74} y2={130} stroke="var(--ink-3)" markerEnd="url(#arr)" />}
         <text x={156} y={128} fontSize={9.5} fill="var(--ink-2)">{a.norm ?? "norm"} before each</text>
         <text x={156} y={142} fontSize={9.5} fill="var(--ink-2)">{a.attention_layers.sliding ? `${a.attention_layers.sliding} sliding-window (${a.attention_layers.window}) · ${a.attention_layers.full} full` : "full attention in every block"}</text>
@@ -160,6 +161,10 @@ export default function ModelProfile() {
                 {!params ? <Empty icon="info">Not enough information to count parameters.</Empty> : (<>
                   <div className="mb-2 text-[13px] text-ink-2"><b className="num font-mono text-[18px] text-ink">{n(params.total)}</b> parameters{d.params.exact && !d.params.exact.parts.length ? <> · exact total {n(d.params.exact.total)} (Hub)</> : null}</div>
                   <ParamBar p={params} />
+                  {params.active_per_token != null && (
+                    <div className="mt-3 rounded-[var(--radius)] border border-line bg-surface-2 p-2.5 text-[12.5px] text-ink-2">
+                      <b className="text-ink">Mixture of experts:</b> about <b className="num font-mono text-ink">{n(params.active_per_token)}</b> parameters work on each token, out of {n(params.total)} in total.
+                      It is as large in memory as a dense model of {n(params.total)} — every expert must be loaded — but each token costs about as much compute as a {n(params.active_per_token)} model.</div>)}
                   {d.params.exact?.parts.length && d.params.computed ? <p className="mt-2 text-[11.5px] text-ink-3">The formula from config.json gives {n(d.params.computed.total)} — a check on the layout reading.</p> : null}
                   {a && a.vocab && params.total < 5e8 && <p className="mt-2 text-[11.5px] text-ink-2">In small models the vocabulary is a large share of all parameters — one reason tied embeddings are common at this size.</p>}
                 </>)}

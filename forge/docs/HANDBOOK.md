@@ -10,6 +10,7 @@ Words are defined once in [GLOSSARY.md](GLOSSARY.md).
 | **Build it** — an agent or a document pack; your own data | [USE_CASES.md](USE_CASES.md), [LOADING_DATA.md](LOADING_DATA.md) |
 | **Build it → Experiment Studio** — the study design, presets, speed | [RESEARCH_PROTOCOL.md](RESEARCH_PROTOCOL.md), [TURBO.md](TURBO.md), [AUTOTUNE.md](AUTOTUNE.md) |
 | **Feedback** — preference learning after distillation | [PREFERENCE.md](PREFERENCE.md) |
+| **Specialists + router** — a team of small experts vs one generalist | [SPECIALISTS.md](SPECIALISTS.md) |
 | **Did it work?** — Evidence, controls, power, forgetting | [EVIDENCE.md](EVIDENCE.md), [RIGOR.md](RIGOR.md), [BENCH.md](BENCH.md) |
 | **Run the whole protocol** — in the app (Pipeline) or one command | [VALIDATION_KIT.md](VALIDATION_KIT.md) |
 | **Ship** — make it smaller, GGUF for LM Studio, vLLM | [QUANTIZATION.md](QUANTIZATION.md) |

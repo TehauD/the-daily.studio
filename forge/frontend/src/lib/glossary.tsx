@@ -28,6 +28,8 @@ export const GLOSSARY: Record<string, { term: string; plain: string }> = {
   baseline: { term: "Prompting baseline", plain: "The untrained student shown a few worked examples. Training is worth it only if it beats this cheaper option." },
   power: { term: "Power", plain: "How likely a study is to detect a real gain of a given size. Frozen before training, so a 'no gain' result can be read honestly." },
   dpo: { term: "Feedback (DPO)", plain: "Training on pairs: the teacher's verified answer preferred over the student's own mistake. Runs after distillation." },
+  specialists: { term: "Specialists + router", plain: "One small adapter per skill on the same base model, and a router that reads each request and picks the expert. Compared with one generalist." },
+  moe: { term: "Mixture of experts (MoE)", plain: "A model whose layers hold many small expert networks; a router uses only a few per word. It needs memory for all of them but computes with only a few." },
   pack: { term: "Task pack", plain: "A use case as data — the agent's job, tools, synthetic tables and verified tasks — to give a colleague. No code." },
   bundle: { term: "Reproducibility bundle", plain: "A study's raw results and analyses, every file hashed, so a reviewer can recompute every number." },
   release: { term: "Release bundle", plain: "Model card, reports and the recorded human decision for a study — for the people deciding about use." },

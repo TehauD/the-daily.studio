@@ -1,5 +1,17 @@
 # FORGE changelog
 
+## 0.35.0 — Specialists + router, and mixture-of-experts readouts
+- **Specialists + router** (arm `specialists`, needs `teacher_filtered`): one adapter per skill trained on that skill's
+  verified records, plus a transparent router (multinomial naive Bayes on the request's words and word pairs, fitted on
+  training requests only). Two companion arms are added automatically: `specialists_oracle` (perfect routing — the upper
+  bound) and `specialists_merged` (the experts' changes averaged exactly into one adapter). Pre-declared secondary contrasts,
+  Holm-corrected: team vs generalist, perfect vs real router (cost of routing mistakes), merged vs routed. Router accuracy
+  per split. SEAL hashes every expert and the router; bundles include them. Evidence → *A team of specialists, or one
+  generalist?* docs/SPECIALISTS.md. Tested end to end on a tiny stand-in; not yet measured on a real model.
+- **Mixture-of-experts readouts** (Model Profile): experts per layer, active per token, shared experts, router parameters,
+  and active vs total parameters (OLMoE-1B-7B: ≈ 6.9 B total, ≈ 1.3 B active — matches its name); OLMoE family preset.
+  An MoE model needs memory for every expert: it saves compute, not VRAM.
+
 ## 0.34.0 — Research-grade inference: preregistered verdict, equivalence tests, multiplicity
 - **The verdict follows the study's preregistered decision rule.** New studies freeze an analysis plan (`plan.analysis_plan`;
   older studies get the same default, labelled retrospective). Primary contrast (first arm − untrained, final test):
