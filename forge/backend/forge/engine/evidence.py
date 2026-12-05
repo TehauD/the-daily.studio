@@ -115,8 +115,15 @@ def evidence(study: Any) -> dict[str, Any]:
         for tid, v in sorted(votes.items()):
             if tid in b and not b[tid]["score"]["strict_success"] and sum(v) * 2 > len(v):
                 fixed.append({"task_id": tid, "family": b[tid]["family"], "seeds_right": sum(v), "seeds": len(v)})
-    verdict = _verdict(contrasts, trained, splits)
-    verdict["prompting"] = _prompting(vs_prompting, trained)
+    from forge.engine import inference as inf
+    aplan = {**inf.plan_for(study), "_min_gain": plan.get("min_gain", 0.05)}
+    equiv: dict[str, dict[str, Any]] = {}
+    for sp, rep in reports.items():
+        for arm, c in ((rep.get("splits", {}).get(sp) or {}).get("arms") or {}).items():
+            if (c.get("vs_fewshot") or {}).get("equivalence"):
+                equiv.setdefault(sp, {})[arm] = c["vs_fewshot"]["equivalence"]
+    verdict = _verdict(contrasts, trained, splits, reports, aplan)
+    verdict["prompting"] = _prompting(vs_prompting, trained, reports, equiv)
     pw = plan.get("power")
     power = None
     if pw:
@@ -134,9 +141,13 @@ def evidence(study: Any) -> dict[str, Any]:
             "splits": splits, "parts": [{"key": k, "label": l} for k, l in PARTS], "components": comp, "contrasts": contrasts, "seeds": seeds,
             "skills": {sp: dict(v) for sp, v in skills.items()}, "curves": curves, "fixed": fixed[:12], "fixed_total": len(fixed), "fixed_split": sp0,
             "verdict": verdict, "vs_prompting": vs_prompting, "fewshot": ({"k": fs["k"], **_fewshot_meta(study)} if fs.get("k") else None),
+            "inference": {"plan": {k: v for k, v in aplan.items() if k != "_min_gain"},
+                          "secondary": (((reports.get("test") or {}).get("inference") or {}).get("secondary")
+                                        or (inf.secondary_family(reports["test"], study) if reports.get("test") else {})),
+                          "exploratory": aplan["exploratory"]},
             "power": power, "forgetting": fr, "preference": preference, "preference_pairs": _pairs_meta(study, preference),
-            "honesty": "Strict success on synthetic tasks. A gain over the untrained student with the negative control flat shows the student learned "
-                       "the skill and that the measurement responds to real learning, not to format alone. It does not show performance on real requests, "
+            "honesty": "Strict success on synthetic tasks. A gain confirmed by the preregistered rule, with the negative control flat, shows the student learned "
+                       "the skill and that the measurement responds to real learning, not to format alone; a suggestive gain does not. It does not show performance on real requests, "
                        "clinical validity or deployment readiness."}
 
 
@@ -165,62 +176,85 @@ def _fewshot_meta(study: Any) -> dict[str, Any]:
     return {"task_ids": m.get("task_ids"), "families": m.get("families"), "sha256": m.get("sha256")}
 
 
-def _prompting(vs: dict, trained: list[str]) -> dict[str, Any] | None:
-    """Training vs prompting the untrained student with worked examples."""
+def _prompting(vs: dict, trained: list[str], reports: dict, eq: dict) -> dict[str, Any] | None:
+    """Training vs prompting the untrained student with worked examples — superiority from the Holm family, sameness only by TOST."""
     sp = "test" if "test" in vs else ("dev" if "dev" in vs else None)
     if not sp:
         return None
     c = vs[sp]
-    real = next((a for a in trained if a not in CONTROL_ARMS and a in c), None)
-    where = "the sealed final test" if sp == "test" else "practice (dev) tasks"
+    real = next((a for a in trained if a not in CONTROL_ARMS and a != "dpo" and a in c), None) or next((a for a in trained if a not in CONTROL_ARMS and a in c), None)
+    where = "the sealed final test" if sp == "test" else "practice (dev) tasks — provisional"
     out: dict[str, Any] = {"split": sp, "arm": real}
-    f = c.get("fewshot")
-    if f:
-        out["prompting_gain"] = f["gain"]
+    if c.get("fewshot"):
+        out["prompting_gain"] = c["fewshot"]["gain"]
     if not real:
         return out
     r = c[real]
     lo, hi = r["ci"]
-    if lo is not None and lo > 0:
-        out |= {"status": "training_beats_prompting", "text": f"Training adds value beyond prompting: on {where} the trained student beats the untrained "
-                f"student given worked examples by {r['gain'] * 100:+.1f} pts (95 % {lo * 100:+.1f} to {hi * 100:+.1f})."}
-    elif hi is not None and hi < 0:
-        out |= {"status": "prompting_beats_training", "text": f"Prompting with worked examples does better than training on {where} "
-                f"({-r['gain'] * 100:.1f} pts ahead): training is not justified for this task set as it stands."}
+    e = (eq.get(sp) or {}).get(real) or {}
+    holm = ((reports.get("test") or {}).get("inference") or {}).get("secondary", {}).get(f"{real}-fewshot") if sp == "test" else None
+    p_adj = holm["p_holm"] if holm else None
+    rng = f"{r['gain'] * 100:+.1f} pts (95 % {lo * 100:+.1f} to {hi * 100:+.1f})"
+    out |= {"p_holm": p_adj, "equivalence": e or None}
+    beats = lo is not None and lo > 0 and (p_adj is None or p_adj < 0.05)
+    worse = hi is not None and hi < 0 and (p_adj is None or p_adj < 0.05)
+    if beats:
+        out |= {"status": "training_beats_prompting", "text": f"Training adds value beyond prompting on {where}: {rng}" + (f", Holm-adjusted p {p_adj:.3f}." if p_adj is not None else ".")}
+    elif worse:
+        out |= {"status": "prompting_beats_training", "text": f"Prompting with worked examples does better than training on {where}: {rng}."}
+    elif e.get("equivalent"):
+        out |= {"status": "equivalent", "text": f"Training and prompting are equivalent on {where}: the 90 % range of the difference "
+                f"({e['ci90'][0] * 100:+.1f} to {e['ci90'][1] * 100:+.1f} pts) lies within ±{e['margin'] * 100:.1f} pts — the cheaper option is enough."}
     else:
-        out |= {"status": "no_difference_shown", "text": f"No difference shown between training and prompting with worked examples on {where} "
-                f"({r['gain'] * 100:+.1f} pts, 95 % {lo * 100:+.1f} to {hi * 100:+.1f}): the cheaper option may be enough."}
+        out |= {"status": "inconclusive", "text": f"Can't tell whether training beats prompting on {where}: {rng}"
+                + (f"; not equivalent within ±{e['margin'] * 100:.1f} pts either" if e else "") + ". More seeds or tasks are needed to decide."}
     return out
 
 
-def _verdict(contrasts: dict, trained: list[str], splits: list[str]) -> dict[str, Any]:
+def _verdict(contrasts: dict, trained: list[str], splits: list[str], reports: dict, plan: dict) -> dict[str, Any]:
+    """The study's own preregistered decision rule (forge/engine/inference.py), plus the negative-control validity check."""
     sp = "test" if "test" in contrasts else ("dev" if "dev" in contrasts else None)
     if not sp:
         return {"status": "not_measured", "text": "No analysed results yet: run Evaluate and Analyze."}
     c = contrasts[sp]
-    real = next((a for a in trained if a not in CONTROL_ARMS and a in c), None)
+    primary = trained[0]
+    real = primary if primary in c and primary not in CONTROL_ARMS else next((a for a in trained if a not in CONTROL_ARMS and a in c), None)
     ctl = next((a for a in trained if a in CONTROL_ARMS and a in c), None)
-    where = "the sealed final test" if sp == "test" else "practice (dev) tasks"
+    where = "the sealed final test" if sp == "test" else "practice (dev) tasks — provisional until the final test"
     if not real:
         return {"status": "not_measured", "text": "No trained arm analysed."}
+    dec = ((reports.get(sp) or {}).get("inference") or {}).get("primary", {}).get(sp)
+    if dec is None:  # analysis written before the inference plan existed: apply the default rule now
+        from forge.engine import inference as inf
+        rc = (reports.get(sp) or {}).get("splits", {}).get(sp, {}).get("arms", {}).get(real) or {}
+        dec = inf.primary_decision(rc, plan, plan.get("_min_gain", 0.05)) if rc else None
     r = c[real]
-    learned = r["ci"][0] is not None and r["ci"][0] > 0
-    out = {"split": sp, "real_arm": real, "control_arm": ctl, "learned": learned}
+    rng = f"{r['gain'] * 100:+.1f} pts (95 % {r['ci'][0] * 100:+.1f} to {r['ci'][1] * 100:+.1f})"
+    pg = r.get("p_groups")
+    out: dict[str, Any] = {"split": sp, "real_arm": real, "control_arm": ctl, "decision": dec, "rule": plan["primary"]["rule"],
+                           "rule_retrospective": plan.get("retrospective", False)}
+    status = (dec or {}).get("status", "not_shown")
+    out["learned"] = status == "confirmed"
     if ctl:
         k = c[ctl]
-        ctl_flat = k["ci"][0] is not None and k["ci"][0] <= 0 <= (k["ci"][1] or 0)
-        ctl_below = k["ci"][1] is not None and r["ci"][0] is not None and k["ci"][1] < r["ci"][0]
-        out |= {"control_flat": ctl_flat, "control_below_real": ctl_below}
-        if learned and (ctl_flat or ctl_below):
-            out |= {"status": "learned_and_valid", "text": f"Learned, and the measurement passes its control: on {where} the trained student gains "
-                    f"{r['gain'] * 100:+.1f} pts (95 % {r['ci'][0] * 100:+.1f} to {r['ci'][1] * 100:+.1f}), while the negative control — same examples with "
-                    f"answers shuffled — gains {k['gain'] * 100:+.1f} pts (95 % {k['ci'][0] * 100:+.1f} to {k['ci'][1] * 100:+.1f})."}
-        elif learned:
-            out |= {"status": "control_failed", "text": f"Gain on {where}, but the negative control also gains ({k['gain'] * 100:+.1f} pts): part of the measured gain may come from format alone. Investigate before trusting it."}
-        else:
-            out |= {"status": "not_shown", "text": f"No gain shown on {where}: the range of the trained student's gain includes zero."}
+        ctl_gains = k["ci"][0] is not None and k["ci"][0] > 0 and not (k["ci"][1] is not None and r["ci"][0] is not None and k["ci"][1] < r["ci"][0])
+        out |= {"control_flat": not ctl_gains}
+        if ctl_gains and status in ("confirmed", "suggestive"):
+            return out | {"status": "control_failed", "text": f"Gain on {where} ({rng}), but the negative control also gains "
+                          f"({k['gain'] * 100:+.1f} pts): part of the gain may come from format alone. Investigate before trusting it."}
+    ctl_txt = " The negative control — same examples, answers shuffled — did not gain." if ctl and out.get("control_flat") else (
+              " Add a shuffled_control arm to show the measurement responds to real learning." if not ctl else "")
+    mean_txt = "" if not dec else (" The gain clears the preregistered minimum that matters." if dec.get("meaningful") else
+                                   f" It is not shown to reach the preregistered minimum of {dec['min_gain'] * 100:.1f} pts.")
+    p_txt = f"sign-flip p over task groups {pg:.3g}" if pg is not None else "no group test"
+    if status == "confirmed":
+        out |= {"status": "learned_and_valid" if ctl else "learned",
+                "text": f"Learned — confirmed by the study's preregistered rule on {where}: {rng}, {p_txt}.{mean_txt}{ctl_txt}"}
+    elif status == "suggestive":
+        why = "the range is above zero but the significance test is not below 0.05" if (dec or {}).get("range_above_zero") else "the test passes but the range includes zero"
+        out |= {"status": "suggestive", "text": f"Suggestive, not confirmed, on {where}: {rng}, {p_txt} — {why}. More seeds or task groups would settle it.{ctl_txt}"}
+    elif status == "negative":
+        out |= {"status": "negative", "text": f"Worse on {where}: the trained student is measurably below the untrained one ({rng})."}
     else:
-        out |= {"status": "learned" if learned else "not_shown",
-                "text": (f"Gain on {where}: {r['gain'] * 100:+.1f} pts (95 % {r['ci'][0] * 100:+.1f} to {r['ci'][1] * 100:+.1f}). Add a shuffled_control arm to show the measurement responds to real learning."
-                         if learned else f"No gain shown on {where}: the range includes zero.")}
+        out |= {"status": "not_shown", "text": f"No gain shown on {where}: {rng}, {p_txt}."}
     return out

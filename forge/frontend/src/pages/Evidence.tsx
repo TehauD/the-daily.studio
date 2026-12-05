@@ -19,7 +19,11 @@ interface EvidenceT {
   seeds: Record<string, Record<string, Record<string, number>>>; skills: Record<string, Record<string, Record<string, number>>>;
   curves: Record<string, { seed: number; train: [number, number][]; heldout: [number, number][] }[]>;
   fixed: { task_id: string; family: string; seeds_right: number; seeds: number }[]; fixed_total: number; fixed_split: string | null;
-  verdict: { status: string; text: string; split?: string; real_arm?: string; control_arm?: string | null; prompting?: { status?: string; text?: string; split: string } | null }; honesty: string;
+  verdict: { status: string; text: string; split?: string; real_arm?: string; control_arm?: string | null; rule?: string; rule_retrospective?: boolean;
+    decision?: { status: string; meaningful: boolean; min_gain: number; p_groups: number | null; p_seeds: number | null } | null;
+    prompting?: { status?: string; text?: string; split: string; p_holm?: number | null; equivalence?: { margin: number; ci90: number[]; equivalent: boolean } | null } | null }; honesty: string;
+  inference?: { plan: { alpha: number; primary: { contrast: string; rule: string }; secondary: { correction: string; supported_if: string }; equivalence: { method: string; margins: Record<string, number> }; retrospective?: boolean };
+    secondary: Record<string, { label: string; mean: number | null; ci: (number | null)[]; p: number; p_holm: number; supported: boolean }>; exploratory: string[] };
   vs_prompting: Record<string, Record<string, Contrast>>; fewshot: { k: number; task_ids?: string[]; families?: string[]; sha256?: string } | null; power: PowerT | null; forgetting: ForgettingT | null;
   preference: Record<string, Contrast & { arm: string; from_arm: string }>; preference_pairs: Record<string, { pairs: number; on_policy: number; near_miss: number; student_right: number; examined: number }> | null;
 }
@@ -33,7 +37,8 @@ const pp = (v: number | null | undefined) => (v == null ? "—" : `${v >= 0 ? "+
 const VERDICT: Record<string, { tone: "good" | "warn" | "crit" | "default"; icon: "check" | "alert" | "info"; title: string }> = {
   learned_and_valid: { tone: "good", icon: "check", title: "Learned — and the measurement passes its control" },
   learned: { tone: "good", icon: "check", title: "Learned" }, control_failed: { tone: "crit", icon: "alert", title: "Gain, but the control also gains" },
-  not_shown: { tone: "warn", icon: "info", title: "Not shown on strict success" }, not_measured: { tone: "default", icon: "info", title: "Not measured yet" } };
+  not_shown: { tone: "warn", icon: "info", title: "Not shown on strict success" }, not_measured: { tone: "default", icon: "info", title: "Not measured yet" },
+  suggestive: { tone: "warn", icon: "info", title: "Suggestive, not confirmed" }, negative: { tone: "crit", icon: "alert", title: "Worse than untrained" } };
 
 function GainCard({ title, c, tone, sub, expert = true }: { title: string; c?: Contrast; tone: string; sub: string; expert?: boolean }) {
   const lo = c?.ci[0] ?? null, hi = c?.ci[1] ?? null, g = c?.gain ?? null;
@@ -128,22 +133,30 @@ const INK: Record<Tone, string> = { good: "text-good-ink", warn: "text-warn-ink"
 
 /** The four questions a reviewer asks, each answered in plain words first. */
 function tiles(d: EvidenceT, split: string): Tile[] {
-  const where = split === "test" ? "final test" : "practice tasks";
   const real = d.study.arms.find((a) => a !== CTRL && a !== DPO) ?? d.study.arms.find((a) => a !== CTRL);
   const c = real ? d.contrasts[split]?.[real] : undefined;
   const ctl = d.contrasts[split]?.[CTRL];
-  const st = d.verdict.split === split ? d.verdict.status : c?.ci[0] != null && c.ci[0] > 0 ? "learned" : c ? "not_shown" : "not_measured";
-  const learned: Tile = st === "not_measured" || !c ? { q: "Did it learn?", a: "Not measured yet", tone: "default", line: "Run Evaluate and Analyze.", to: "ev-learned" }
-    : st === "control_failed" ? { q: "Did it learn?", a: "Can't trust it yet", tone: "crit", num: pp(c.gain), line: `The shuffled-answer control also gained (${pp(ctl?.gain)}): the score may reward format.`, to: "ev-learned" }
-    : c.ci[0] != null && c.ci[0] > 0 ? { q: "Did it learn?", a: d.study.arms.includes(CTRL) ? "Yes — and the control confirms it" : "Yes", tone: "good", num: pp(c.gain),
-      line: `${fmtPct(c.control_rate)} → ${fmtPct(c.arm_rate)} on the ${where}; at least ${pp(c.ci[0])} even in the worst plausible case.`, to: "ev-learned" }
-    : { q: "Did it learn?", a: "Not shown", tone: "warn", num: pp(c.gain), line: `${fmtPct(c.control_rate)} → ${fmtPct(c.arm_rate)} on the ${where}; the gain could be zero.`, to: "ev-learned" };
+  // The other split (practice, when the verdict is on the final test): the same preregistered rule, applied here.
+  const rangeOk = c?.ci[0] != null && c.ci[0] > 0, testOk = c?.p_groups != null && c.p_groups < 0.05;
+  const vst = d.verdict.split === split ? d.verdict.status : !c ? "not_measured" : rangeOk && testOk ? (d.study.arms.includes(CTRL) ? "learned_and_valid" : "learned")
+    : c.ci[1] != null && c.ci[1] < 0 ? "negative" : rangeOk || testOk ? "suggestive" : "not_shown";
+  const provisional = split === "dev" ? " (practice tasks — provisional)" : "";
+  const learned: Tile = !c ? { q: "Did it learn?", a: "Not measured yet", tone: "default", line: "Run Evaluate and Analyze.", to: "ev-learned" }
+    : vst === "control_failed" ? { q: "Did it learn?", a: "Can't trust it yet", tone: "crit", num: pp(c.gain), line: `The shuffled-answer control also gained (${pp(ctl?.gain)}): the score may reward format.`, to: "ev-learned" }
+    : vst === "learned_and_valid" || vst === "learned" ? { q: "Did it learn?", a: (vst === "learned_and_valid" ? "Yes — confirmed, control flat" : "Yes — confirmed") + provisional, tone: "good", num: pp(c.gain),
+      line: `${fmtPct(c.control_rate)} → ${fmtPct(c.arm_rate)}; passes the study's preregistered rule${d.verdict.decision && !d.verdict.decision.meaningful ? ", but not shown to reach the minimum gain that matters" : ""}.`, to: "ev-learned" }
+    : vst === "suggestive" ? { q: "Did it learn?", a: "Suggestive, not confirmed", tone: "warn", num: pp(c.gain), line: "The range and the significance test disagree. More seeds or task groups would settle it.", to: "ev-learned" }
+    : vst === "negative" ? { q: "Did it learn?", a: "No — it got worse", tone: "crit", num: pp(c.gain), line: `${fmtPct(c.control_rate)} → ${fmtPct(c.arm_rate)}.`, to: "ev-learned" }
+    : { q: "Did it learn?", a: "Not shown", tone: "warn", num: pp(c.gain), line: `${fmtPct(c.control_rate)} → ${fmtPct(c.arm_rate)}${provisional}; the gain could be zero.`, to: "ev-learned" };
   const vp = real ? d.vs_prompting?.[split]?.[real] : undefined;
+  const pst = d.verdict.prompting?.split === split ? d.verdict.prompting?.status : undefined;
+  const eqm = d.verdict.prompting?.equivalence;
   const prompting: Tile = !d.fewshot ? { q: "Better than just prompting?", a: "Not measured", tone: "default", line: "Studies created before v0.30 have no prompting baseline.", to: "ev-prompting" }
     : !vp ? { q: "Better than just prompting?", a: "Not measured yet", tone: "default", line: "Analyse the study to compare.", to: "ev-prompting" }
-    : vp.ci[0] != null && vp.ci[0] > 0 ? { q: "Better than just prompting?", a: "Yes — training adds value", tone: "good", num: pp(vp.gain), line: `Beats the untrained model shown ${d.fewshot.k} worked examples (${fmtPct(vp.control_rate)} → ${fmtPct(vp.arm_rate)}).`, to: "ev-prompting" }
-    : vp.ci[1] != null && vp.ci[1] < 0 ? { q: "Better than just prompting?", a: "No — prompting does better", tone: "crit", num: pp(vp.gain), line: `${d.fewshot.k} worked examples in the prompt beat training on these tasks.`, to: "ev-prompting" }
-    : { q: "Better than just prompting?", a: "No difference shown", tone: "warn", num: pp(vp.gain), line: `Showing ${d.fewshot.k} worked examples may be enough — training isn't justified yet.`, to: "ev-prompting" };
+    : pst === "training_beats_prompting" ? { q: "Better than just prompting?", a: "Yes — training adds value", tone: "good", num: pp(vp.gain), line: `Beats the untrained model shown ${d.fewshot.k} worked examples (${fmtPct(vp.control_rate)} → ${fmtPct(vp.arm_rate)}).`, to: "ev-prompting" }
+    : pst === "prompting_beats_training" ? { q: "Better than just prompting?", a: "No — prompting does better", tone: "crit", num: pp(vp.gain), line: `${d.fewshot.k} worked examples in the prompt beat training on these tasks.`, to: "ev-prompting" }
+    : pst === "equivalent" ? { q: "Better than just prompting?", a: "No — they're equivalent", tone: "warn", num: pp(vp.gain), line: `Within ±${((eqm?.margin ?? 0.05) * 100).toFixed(0)} pts of each other (equivalence test): the cheaper option is enough.`, to: "ev-prompting" }
+    : { q: "Better than just prompting?", a: "Can't tell yet", tone: "default", num: pp(vp.gain), line: "Neither better nor shown equivalent: the range is too wide. More seeds or tasks are needed.", to: "ev-prompting" };
   const p = d.power;
   const power: Tile = !p ? { q: "Could this study tell?", a: "Not planned", tone: "default", line: "No power analysis was frozen with this study (created before v0.30).", to: "ev-power" }
     : p.mde_groups == null ? { q: "Could this study tell?", a: "Too small to tell", tone: "warn", line: "Even a +60 pt gain would often be missed. Add task groups or seeds.", to: "ev-power" }
@@ -172,6 +185,34 @@ function Scorecard({ items }: { items: Tile[] }) {
           <div className="mt-1.5 text-[11px] text-accent">See the evidence ↓</div>
         </a>))}
     </div>
+  );
+}
+
+/** How every comparison on this page is judged: primary rule, validity check, Holm family, equivalence, exploratory. */
+function Judged({ d, expert }: { d: EvidenceT; expert: boolean }) {
+  const inf = d.inference!;
+  const sec = Object.entries(inf.secondary);
+  const dec = d.verdict.decision;
+  return (
+    <details className="rounded-[var(--radius)] border border-line bg-surface" open={expert}>
+      <summary className="cursor-pointer select-none px-4 py-2.5 text-[13px] font-medium text-ink">How each comparison is judged <span className="font-normal text-ink-3">— decided before training{inf.plan.retrospective ? " (default plan, applied to a study created before it existed)" : ", frozen with the plan"}</span></summary>
+      <div className="space-y-3 p-4 pt-1 text-[12.5px] text-ink-2">
+        <div><b className="text-ink">Primary</b> — {inf.plan.primary.contrast}. Rule: {inf.plan.primary.rule}.{dec && <> Result: <b className="text-ink">{dec.status}</b>{dec.meaningful ? "; reaches the preregistered minimum gain" : ""}.</>}</div>
+        <div><b className="text-ink">Validity check</b> — the negative control must not gain; reported without correction, so a failure is never hidden.</div>
+        <div><b className="text-ink">Secondary</b> — {inf.plan.secondary.correction}; a result counts only if {inf.plan.secondary.supported_if}.
+          {sec.length ? (
+            <div className="mt-1.5 overflow-x-auto" tabIndex={0} aria-label="Secondary comparisons, scrollable"><table className="w-full min-w-[560px] text-[12px]">
+              <thead><tr><th className={th}>comparison (final test)</th><th className={cx(th, "text-right")}>difference</th><th className={cx(th, "text-right")}>95 % range</th><th className={cx(th, "text-right")}>p</th><th className={cx(th, "text-right")}>Holm p</th><th className={th}>counts?</th></tr></thead>
+              <tbody>{sec.map(([k, r]) => (
+                <tr key={k} className={tr}><td className={td}>{r.label}</td><td className={cx(td, "num text-right font-mono")}>{pp(r.mean)}</td>
+                  <td className={cx(td, "num whitespace-nowrap text-right font-mono")}>{r.ci[0] == null ? "—" : `${(r.ci[0] * 100).toFixed(1)} … ${((r.ci[1] ?? 0) * 100).toFixed(1)}`}</td>
+                  <td className={cx(td, "num text-right font-mono")}>{r.p < 0.001 ? "< 0.001" : r.p.toFixed(3)}</td><td className={cx(td, "num text-right font-mono")}>{r.p_holm < 0.001 ? "< 0.001" : r.p_holm.toFixed(3)}</td>
+                  <td className={td}>{r.supported ? <Badge tone="good">supported</Badge> : <Badge>not supported</Badge>}</td></tr>))}</tbody></table></div>
+          ) : <span> None on the final test yet.</span>}</div>
+        <div><b className="text-ink">Equivalence</b> — "no difference" is never read from a non-significant test. {inf.plan.equivalence.method}; margins: training vs prompting ±{((inf.plan.equivalence.margins.training_vs_prompting ?? 0.05) * 100).toFixed(1)} pts, a quantized variant vs the original ±{((inf.plan.equivalence.margins.quantized_vs_original ?? 0.03) * 100).toFixed(0)} pts.</div>
+        <div><b className="text-ink">Exploratory</b> — shown with ranges, never with a pass/fail claim: {inf.exploratory.join(", ")}.</div>
+      </div>
+    </details>
   );
 }
 
@@ -286,6 +327,7 @@ export default function Evidence() {
             </section>
           </div>
           <section id="ev-power" className="scroll-mt-4" aria-label="Could this study tell"><PowerPanel p={d.power} /></section>
+          {d.inference && <Judged d={d} expert={expert} />}
           <Limits>{d.honesty}</Limits>
         </>)}
     </div>

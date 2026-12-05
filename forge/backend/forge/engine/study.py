@@ -24,6 +24,7 @@ from typing import Any, Callable, Iterator
 import psutil
 
 from forge.engine import datasets as ds
+from forge.engine import inference
 from forge.engine import statistics as st
 from forge.engine.runtime import (ChatBackend, EpisodeConfig, OllamaBackend, OpenAICompatBackend, OracleBackend,
                                   TransformersBackend, run_episode)
@@ -254,6 +255,8 @@ class Study:
             # Preregistered baselines and power analysis (frozen with the plan, before any training).
             "baselines": {"fewshot": {"k": int(fewshot_k), "source": "training split only"}} if fewshot_k else {},
             "power": None,
+            # How each comparison is judged — primary decision rule, Holm family, equivalence margins (forge/engine/inference.py).
+            "analysis_plan": inference.default_plan(min_gain, arms, len(seeds if seeds is not None else prof["seeds"])),
             "base_hash": base_hash, "engine_source_sha256": engine_source_hash(),
             "environment": environment or {"python": sys.version.split()[0], "platform": platform.platform()},
         }
@@ -681,9 +684,13 @@ class Study:
                         vs = st.analyze_contrast(a, so)
                         vs.pop("per_group_delta", None)
                         c["vs_from_arm"] = {"arm": src, **vs}
-                if fewshot:  # what training adds over prompting with examples
+                if fewshot:  # what training adds over prompting with examples — and whether the two are equivalent
                     vf = st.analyze_contrast(a, fewshot, broadcast_control_seed=control_seed)
                     vf.pop("per_group_delta", None)
+                    from forge.engine import inference as inf
+                    margin = inf.plan_for(self)["equivalence"]["margins"]["training_vs_prompting"]
+                    vf["equivalence"] = inf.tost(st.paired_matrix(a, fewshot, control_seed).delta, margin,
+                                                 discordant=inf.discordance(a, fewshot, control_seed))
                     c["vs_fewshot"] = vf
                 c["teacher_gap_closed"] = st.teacher_gap_closed(c["control_rate"], c["arm_rate"], sec["teacher_rate"])
                 # McNemar (diagnostic): one fixed paraphrase (p0) per group, per seed.
@@ -717,6 +724,13 @@ class Study:
                 sec["arms"][arm] = c
             report["splits"][split] = sec
         primary = self.plan["arms"][0]
+        from forge.engine import inference as inf
+        ap = inf.plan_for(self)
+        report["inference"] = {"plan": ap, "primary": {}, "secondary": inf.secondary_family(report, self)}
+        for sp_, sec_ in report["splits"].items():
+            pc = (sec_.get("arms") or {}).get(primary)
+            if pc:
+                report["inference"]["primary"][sp_] = inf.primary_decision(pc.get("focus") or pc, ap, self.plan.get("min_gain", 0.05))
         test = report["splits"].get("test", {}).get("arms", {}).get(primary)
         if test and self.plan.get("focus"):
             # Preregistered at init: the focus-skill contrast is primary; everything else is secondary.

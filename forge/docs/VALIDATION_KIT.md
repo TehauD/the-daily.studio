@@ -45,7 +45,7 @@ with `-Resume study_…`; finished stages are not repeated, and episodes resume 
 
 ## Reading the report
 
-- **Verdict** `learned_and_valid`: the trained student's gain range is above zero *and* the negative control's is not.
+- **Verdict** `learned_and_valid`: the preregistered rule confirms the gain (95 % range above zero **and** sign-flip p < 0.05 over task groups — and over seeds with ≥ 6 seeds) and the negative control did not gain. `suggestive` means the two disagree: more seeds or tasks are needed.
 - **Training vs prompting**: if prompting with three examples matches training, training is not justified for these tasks.
 - **Power**: an observed gain below the detectable gain means a non-significant result is not evidence of no effect.
 - **Forgetting**: general-text perplexity change with its range.

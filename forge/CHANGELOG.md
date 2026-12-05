@@ -1,5 +1,22 @@
 # FORGE changelog
 
+## 0.34.0 — Research-grade inference: preregistered verdict, equivalence tests, multiplicity
+- **The verdict follows the study's preregistered decision rule.** New studies freeze an analysis plan (`plan.analysis_plan`;
+  older studies get the same default, labelled retrospective). Primary contrast (first arm − untrained, final test):
+  *confirmed* only when the 95 % range is above 0 **and** the sign-flip test over task groups gives p < 0.05 (and over seeds
+  with ≥ 6 seeds); *suggestive* when they disagree; *not shown*; *negative*; plus whether it reaches the preregistered minimum
+  gain. Previously "learned" needed only the range above 0.
+  **Correction:** the evidence run in docs/EVIDENCE.md (+13.2 pts, p = 0.063) was reported as `learned_and_valid`; it is
+  *suggestive, not confirmed*. The negative-control result stands.
+- **Equivalence is tested, never inferred from "not significant".** TOST with margins fixed in advance — training vs
+  prompting (the minimum gain) and quantized variant vs original (±3 pts) — using the 90 % bootstrap range widened by a Wilson
+  bound on paired disagreements, so a small sample with no disagreements cannot claim equivalence. The prompting tile now
+  says *training adds value / equivalent / prompting does better / can't tell yet*; the Quantization Lab calls a variant
+  equivalent only on a passed TOST and states the tightest margin the study's size allows (48 tasks: ±5.3 pts).
+- **Multiplicity**: every comparison is labelled primary, validity check, secondary (Holm-corrected together across the
+  final test) or exploratory (ranges only). Evidence shows the full table under *How each comparison is judged*.
+- Tests: tests/test_inference.py (rule outcomes, seed requirement, Holm family, equivalence needs enough pairs). docs/RIGOR.md §4.
+
 ## 0.33.0 — Consolidation: one place for each job, one way to run, one vocabulary
 No new capability; everything that existed is still there, in fewer places.
 - **Navigation**: 30 sidebar pages → 19 (15 in Simple mode). Overlapping pages became tabs of one place, each keeping its

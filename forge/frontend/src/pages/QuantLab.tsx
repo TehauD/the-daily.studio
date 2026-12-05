@@ -10,7 +10,8 @@ import { usePrefs } from "../lib/prefs";
 import type { Job } from "../lib/types";
 
 interface Rate { rate: number | null; ci: number[] | null; n: number; speed?: { tokens_per_s: number; median_episode_ms: number | null } | null }
-interface VRes extends Rate { agreement: number | null; only_quant_right: number; only_unquantized_right: number; mcnemar_p: number | null }
+interface Equiv { margin: number; ci90: [number, number]; equivalent: boolean; non_inferior: boolean; best_possible_margin?: number; pairs?: number }
+interface VRes extends Rate { agreement: number | null; only_quant_right: number; only_unquantized_right: number; mcnemar_p: number | null; equivalence: Equiv | null }
 interface Method { id: string; label: string; family: string; runtime: string; bits: number; group?: number; calibrated: boolean; needs: string[]; about: string }
 interface Variant { label: string; method: string; method_label: string; family: string; runtime: string; simulated: boolean; created_at: string; size_bytes: number | null;
   effective_bits: number | null; calibration: { source?: string; samples?: number } | null; summary: { mean_rel_error?: number; mean_sqnr_db?: number; compression?: number }; results: Record<string, VRes>; ref: string }
@@ -107,7 +108,9 @@ function LayerMap({ sid, label }: { sid: string; label: string }) {
 function pick(d: LabT, split: string): { v: Variant; diff: number } | null {
   const u = d.unquantized[split]?.rate;
   if (u == null) return null;
-  const ok = d.variants.map((v) => ({ v, r: v.results[split] })).filter(({ v, r }) => r?.rate != null && v.size_bytes && (r.agreement ?? 0) >= 0.95 && (r.rate! - u) >= -0.02 && (r.mcnemar_p ?? 1) >= 0.05);
+  // "Behaves like the original" is an equivalence claim: the 90 % range of the difference must lie inside ±margin (TOST),
+  // never just "no significant difference".
+  const ok = d.variants.map((v) => ({ v, r: v.results[split] })).filter(({ v, r }) => r?.rate != null && v.size_bytes && r.equivalence?.equivalent);
   ok.sort((a, b) => (a.v.size_bytes ?? 0) - (b.v.size_bytes ?? 0));
   return ok[0] ? { v: ok[0].v, diff: ok[0].r!.rate! - u } : null;
 }
@@ -146,9 +149,9 @@ export default function QuantLab() {
           {job && <Panel title={`Working: ${job.what}`} eyebrow="live"><JobLog key={job.id} jobId={job.id} height={160} onDone={() => { setJob(null); void q.reload(); }} /></Panel>}
           <Panel title="The answer" prov={<Prov kind="measured" source={split === "test" ? "sealed final test" : "practice tasks"} />}>
             {!d.variants.length ? <p className="text-[13px] text-ink-2">No variants yet. Start with <b>8-bit</b> (almost always safe) and <b>4-bit activation-aware</b> below, then compare.</p>
-              : best ? <p className="text-[13px] text-ink-2"><b className="text-good-ink">Smallest variant that behaves like the original: {best.v.label}</b> — {GB(best.v.size_bytes)}{best.v.simulated ? " (estimated)" : ""} instead of {GB(d.bf16_bytes)}, {best.diff >= 0 ? "+" : "−"}{Math.abs(best.diff * 100).toFixed(1)} pts, same verdict on {fmtPct(best.v.results[split]?.agreement)} of tasks{split === "dev" ? ". Confirm it once on the final test." : "."}
+              : best ? <p className="text-[13px] text-ink-2"><b className="text-good-ink">Smallest variant that behaves like the original: {best.v.label}</b> — {GB(best.v.size_bytes)}{best.v.simulated ? " (estimated)" : ""} instead of {GB(d.bf16_bytes)}, {best.diff >= 0 ? "+" : "−"}{Math.abs(best.diff * 100).toFixed(1)} pts, equivalent within ±{((best.v.results[split]?.equivalence?.margin ?? 0.03) * 100).toFixed(0)} pts (90 % range {((best.v.results[split]?.equivalence?.ci90[0] ?? 0) * 100).toFixed(1)} to {((best.v.results[split]?.equivalence?.ci90[1] ?? 0) * 100).toFixed(1)}), same verdict on {fmtPct(best.v.results[split]?.agreement)} of tasks{split === "dev" ? ". Confirm it once on the final test." : "."}
                 {best.v.simulated && " It is a FORGE simulation: make the real file for LM Studio or vLLM with the same bit width, then measure that."}</p>
-              : <p className="text-[13px] text-warn-ink"><b>No variant matches the original yet</b> on {split === "test" ? "the final test" : "practice tasks"} (needs ≥ 95 % same verdicts and no measurable drop). Try a higher bit width{unq?.rate == null ? " — or measure the unquantized student first" : ""}.</p>}
+              : <p className="text-[13px] text-warn-ink"><b>No variant matches the original yet</b> on {split === "test" ? "the final test" : "practice tasks"} (the 90 % range of the difference must lie within ±{((d.variants.find((v) => v.results[split]?.equivalence)?.results[split]?.equivalence?.margin ?? 0.03) * 100).toFixed(0)} pts — "no significant difference" is not enough).{(() => { const e = d.variants.map((v) => v.results[split]?.equivalence).find((x) => x?.best_possible_margin != null); return e && e.best_possible_margin! >= e.margin ? ` With ${e.pairs} tasks, even perfect agreement can only show ±${(e.best_possible_margin! * 100).toFixed(1)} pts: add task groups to test ±${(e.margin * 100).toFixed(0)}` : " Try a higher bit width"; })()}{unq?.rate == null ? " — or measure the unquantized student first" : ""}.</p>}
           </Panel>
           <Panel title="Size against accuracy" prov={<Prov kind="measured" source="same tasks, tools and scoring" />}
             right={<Explain title="Quantization" what={<>Quantization stores each weight with fewer bits. Each smaller version is a new model, measured on the same tasks as the original, task by task.</>}
@@ -169,7 +172,8 @@ export default function QuantLab() {
                       <td className={td}>{v.method_label}{v.simulated && <span className="ml-1"><Badge>simulated</Badge></span>}</td>
                       <td className={cx(td, "num whitespace-nowrap text-right font-mono")}>{GB(v.size_bytes)}{v.simulated && v.size_bytes ? " est." : ""}</td>
                       <td className={cx(td, "num whitespace-nowrap text-right font-mono")}>{r ? `${fmtPct(r.rate, 1)}${expert && r.ci ? ` (${fmtPct(r.ci[0])}–${fmtPct(r.ci[1])})` : ""}` : "—"}</td>
-                      <td className={cx(td, "num text-right font-mono", diff != null && diff < -0.02 && "text-crit-ink")}>{diff == null ? "—" : `${diff >= 0 ? "+" : "−"}${Math.abs(diff * 100).toFixed(1)} pts`}</td>
+                      <td className={cx(td, "num whitespace-nowrap text-right font-mono", diff != null && diff < -0.02 && "text-crit-ink")}>{diff == null ? "—" : `${diff >= 0 ? "+" : "−"}${Math.abs(diff * 100).toFixed(1)} pts`}
+                        {r?.equivalence && <span className={cx("ml-1.5 font-sans text-[10.5px]", r.equivalence.equivalent ? "text-good-ink" : "text-ink-3")} title={`90 % range ${(r.equivalence.ci90[0] * 100).toFixed(1)} to ${(r.equivalence.ci90[1] * 100).toFixed(1)} pts; margin ±${(r.equivalence.margin * 100).toFixed(0)}`}>{r.equivalence.equivalent ? "equivalent" : "not shown equivalent"}</span>}</td>
                       <td className={cx(td, "num text-right font-mono")}>{r?.agreement == null ? "—" : `${fmtPct(r.agreement)}${expert ? "" : " of tasks"}`}</td>
                       {expert && <><td className={cx(td, "num text-right font-mono")}>{r ? `${r.only_quant_right} / ${r.only_unquantized_right}` : "—"}</td>
                         <td className={cx(td, "num text-right font-mono")}>{r?.mcnemar_p == null ? "—" : r.mcnemar_p.toFixed(3)}</td>

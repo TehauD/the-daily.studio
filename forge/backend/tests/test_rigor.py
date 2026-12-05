@@ -69,7 +69,7 @@ def test_fewshot_baseline_examples_come_from_training_and_feed_the_analysis(tmp_
     (s.root / "reports" / "analysis_dev.json").write_text(json.dumps(rep))
     e = evidence(s)
     assert e["components"]["dev"]["fewshot"]["strict_success"]["rate"] == 1.0
-    assert e["verdict"]["prompting"]["status"] == "no_difference_shown" and e["vs_prompting"]["dev"]["fewshot"]["gain"] == 1.0
+    assert e["verdict"]["prompting"]["status"] == "inconclusive" and not e["verdict"]["prompting"]["equivalence"]["equivalent"]  # too few pairs to claim equivalence and e["vs_prompting"]["dev"]["fewshot"]["gain"] == 1.0
     assert e["power"]["design"]["seeds"] == 2 and e["fewshot"]["k"] == 3
 
 

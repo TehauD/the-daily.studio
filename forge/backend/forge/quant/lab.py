@@ -205,6 +205,27 @@ def _speed(eps: list[dict]) -> dict[str, Any] | None:
     return {"tokens_per_s": tok / (ms / 1000), "median_episode_ms": lat[len(lat) // 2] if lat else None, "completion_tokens": tok}
 
 
+def _equivalence(eps: list[dict], ref: dict, margin: float) -> dict[str, Any] | None:
+    """TOST over task groups: is the variant's strict success within ±margin of the original's, task for task?"""
+    import numpy as np
+
+    from forge.engine import inference as inf
+    by, grp = ref.get("by_task") or {}, ref.get("group_of") or {}
+    groups: dict[str, list[float]] = {}
+    only_q = sum(1 for e in eps if e["task_id"] in by and e["score"]["strict_success"] and not by[e["task_id"]])
+    only_u = sum(1 for e in eps if e["task_id"] in by and not e["score"]["strict_success"] and by[e["task_id"]])
+    n = sum(1 for e in eps if e["task_id"] in by)
+    for e in eps:
+        if e["task_id"] in by:
+            groups.setdefault(grp.get(e["task_id"], e["task_id"]), []).append(float(bool(e["score"]["strict_success"])) - float(by[e["task_id"]]))
+    if len(groups) < 3:
+        return None
+    from forge.engine.statistics import wilson
+    out = inf.tost(np.array([[sum(v) / len(v) for v in groups.values()]]), margin, discordant=(only_q, only_u, n))
+    out["best_possible_margin"] = wilson(0, n, z=1.6449)[1]   # even with zero disagreements, this many tasks cannot show a tighter margin
+    return out
+
+
 def lab(study: Any) -> dict[str, Any]:
     from forge.engine.study import read_jsonl
     arm, seed = study.plan["arms"][0], study.plan["seeds"][0]
@@ -218,7 +239,10 @@ def lab(study: Any) -> dict[str, Any]:
         p = study.episode_path(arm, split, seed)
         if p.exists():
             eps = read_jsonl(p)
-            ref[split] = {**_rate(eps), "by_task": {e["task_id"]: bool(e["score"]["strict_success"]) for e in eps}}
+            ref[split] = {**_rate(eps), "by_task": {e["task_id"]: bool(e["score"]["strict_success"]) for e in eps},
+                          "group_of": {e["task_id"]: e["group_id"] for e in eps}}
+    from forge.engine import inference as inf
+    margin = inf.plan_for(study)["equivalence"]["margins"]["quantized_vs_original"]
     variants = []
     qd = study.root / "quant"
     for d in sorted(qd.iterdir()) if qd.is_dir() else []:
@@ -237,7 +261,8 @@ def lab(study: Any) -> dict[str, Any]:
                 b = sum(1 for q, u in paired if q and not u)
                 c = sum(1 for q, u in paired if u and not q)
                 res[split] = {**r, "agreement": (sum(1 for q, u in paired if q == u) / len(paired)) if paired else None,
-                              "only_quant_right": b, "only_unquantized_right": c, "mcnemar_p": st.mcnemar_exact(b, c)["p"] if paired else None}
+                              "only_quant_right": b, "only_unquantized_right": c, "mcnemar_p": st.mcnemar_exact(b, c)["p"] if paired else None,
+                              "equivalence": _equivalence(eps, ref.get(split, {}), margin)}
         summ = man.get("summary") or {}
         variants.append({"label": man["label"], "method": man["method"]["id"], "method_label": man["method"]["label"], "family": man["family"],
                          "runtime": man["runtime"], "simulated": man.get("simulated", False), "created_at": man["created_at"],
@@ -251,7 +276,7 @@ def lab(study: Any) -> dict[str, Any]:
             if p.exists():
                 anchors.setdefault(name, {})[split] = {k: v for k, v in _rate(read_jsonl(p)).items() if k != "speed"}
     return {"source": str(src) if src else None, "bf16_bytes": bf16, "sealed": bool(study.state.get("sealed")), "anchors": anchors,
-            "unquantized": {sp: {k: v for k, v in r.items() if k != "by_task"} for sp, r in ref.items()}, "unquantized_ref": f"arm:{study.plan['study_id']}:{arm}",
+            "unquantized": {sp: {k: v for k, v in r.items() if k not in ("by_task", "group_of")} for sp, r in ref.items()}, "equivalence_margin": margin, "unquantized_ref": f"arm:{study.plan['study_id']}:{arm}",
             "variants": variants, "methods": METHODS, "honesty": HONESTY}
 
 

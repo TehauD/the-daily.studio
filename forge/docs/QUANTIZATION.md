@@ -38,8 +38,12 @@ separate virtual environment; it records library versions and file hashes in `fo
 this machine, then register it (`POST …/quant/served`, loopback endpoints only) and FORGE evaluates it.
 
 ## What the Lab reports
-Per variant and split: strict success with Wilson range, agreement with the unquantized student task by task, and McNemar's
-test against it; size (estimated or measured) against the bf16 size. Test results only after SEAL.
+Per variant and split: strict success with Wilson range, agreement with the unquantized student task by task, McNemar's
+test against it, and an **equivalence test** (TOST, ±3 pts, fixed in advance): the 90 % range of the difference — bootstrap
+over task groups, widened by a Wilson bound on the tasks only one of them got right — must lie inside ±3 pts. Only then is
+a variant called *equivalent* and eligible as "the smallest variant that behaves like the original". With few tasks this is
+impossible by design (48 tasks can show at best ±5.3 pts); the Lab says so and how many it would take. Size (estimated or
+measured) against the bf16 size. Test results only after SEAL.
 
 ## Not done / not claimed
 - vLLM and llama.cpp paths were **not executed** in the development sandbox (no GPU, no third-party binaries run there);

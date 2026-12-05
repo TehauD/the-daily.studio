@@ -50,6 +50,23 @@ The built-in text (`forge/engine/general_text.py`, written for FORGE) is small: 
 capability. Point it at your own file for a stronger check (blank lines separate passages). Runs any time after Train; uses no
 task data, so it is allowed before and after SEAL. `POST /api/studies/{id}/forgetting`.
 
+## 4. How each comparison is judged (preregistered inference plan)
+
+Every new study freezes an analysis plan with its design (`plan.analysis_plan`; studies created earlier get the same
+default, labelled as applied retrospectively). Evidence shows it under *How each comparison is judged*.
+
+| role | what | decision |
+|---|---|---|
+| **primary** | the first arm − untrained student, sealed final test | *confirmed* = 95 % range above 0 **and** sign-flip over task groups p < 0.05 (and over seeds when ≥ 6 seeds); *suggestive* = only one holds; *not shown*; *negative*. *Meaningful* = range's lower end ≥ preregistered minimum gain |
+| **validity check** | negative control − untrained | must not gain; reported uncorrected so a failure is never hidden |
+| **secondary** | other arms, prompting − untrained, trained − prompting, DPO − its source arm, out-of-distribution, regression (final test) | Holm-corrected together; *supported* = Holm p < 0.05 and range excludes 0 |
+| **equivalence** | trained vs prompting (margin = minimum gain); a quantized variant vs the original (±3 pts) | TOST: the 90 % range must lie inside ±margin. The range is the bootstrap, widened by a Wilson bound on paired disagreements, so a small sample with no disagreements cannot claim equivalence (48 tasks can show at best about ±5.3 pts) |
+| **exploratory** | per-skill, practice-task contrasts, Weight Lab variants, checkpoints, forgetting, benches | ranges only, never a pass/fail claim |
+
+"No difference" is never read from a non-significant test: it is *equivalent* (TOST passes), *better/worse* (supported), or
+*can't tell yet*. Tested in `tests/test_inference.py`: the rule's four outcomes, the seed requirement at 6 seeds, Holm
+across the family, and that 48 tasks cannot establish ±3-pt equivalence while 1,000 can.
+
 ## What these do not do
 
 They make a synthetic-task result more trustworthy. They do not show performance on real requests, clinical validity or

@@ -16,9 +16,11 @@ controls run as ordinary study arms, on the same tasks, seeds and sealed final t
 If the negative control gains as much as the real arm, the metric is rewarding format, not skill, and the page says so
 (`control_failed`). Add the control by selecting the arm *Negative control (shuffled answers)* when creating a study.
 
-The verdict (`engine/evidence.py`) is one of: `learned_and_valid`, `learned` (no control run), `control_failed`, `not_shown`,
-`not_measured`. It is computed from the study's own analysis reports (crossed bootstrap over seeds × task groups); nothing
-is hand-entered.
+The verdict follows the study's **preregistered decision rule** (frozen with the plan; see RIGOR.md §4): *confirmed* when the
+95 % crossed-bootstrap range is above 0 **and** the sign-flip test over task groups gives p < 0.05 (and over seeds, when there
+are ≥ 6); *suggestive* when only one of the two holds; *not shown*; or *negative*. With the control it becomes
+`learned_and_valid`, `learned` (no control run), `control_failed`, `suggestive`, `not_shown`, `negative` or `not_measured`.
+It is computed from the study's own analysis reports; nothing is hand-entered.
 
 ## A measured run (this repository's validation, v0.29)
 
@@ -39,11 +41,16 @@ Sealed final test, strict success (right tool, right arguments, right answer, no
 Per-seed strict success, trained: 14.6 %, 16.7 %, 8.3 %; control: 0 %, 0 %, 0 %.
 
 Gain over the untrained student (crossed bootstrap, seeds × groups): **+13.2 pts (95 % +2.8 to +26.4)**; control
-**+0.0 pts (+0.0 to +0.0)**. Verdict: `learned_and_valid`. On practice (dev) tasks: +9.7 pts (+1.4 to +20.8).
+**+0.0 pts (+0.0 to +0.0)**. On practice (dev) tasks: +9.7 pts (+1.4 to +20.8).
+
+**Verdict: suggestive, not confirmed.** Versions before 0.34 reported this run as `learned_and_valid` because the bootstrap
+range excludes zero. Under the preregistered rule (introduced in 0.34 and applied to this study retrospectively) the range
+and the significance test disagree — p = 0.063 over task groups — so the gain is suggestive, not confirmed. The negative
+control result (no gain) stands.
 
 What this does **not** establish, stated plainly:
 - The sign-flip tests are not significant at 5 %: p = 0.063 over task groups; p = 0.25 over seeds, which is the smallest
-  value 3 seeds can give. The bootstrap range excludes zero; the permutation tests do not confirm it. More seeds are needed.
+  value 3 seeds can give. More seeds or task groups are needed to confirm the gain.
 - The student is a tiny stand-in, and the absolute rate (13 %) says nothing about OLMo 3 7B. The run validates the
   *instrument* (it detects learning and rejects format-only training), not a production model.
 - Synthetic tasks only. No performance on real requests, clinical validity or deployment readiness is claimed.
