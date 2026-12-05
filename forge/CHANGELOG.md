@@ -11,6 +11,11 @@
 - **Mixture-of-experts readouts** (Model Profile): experts per layer, active per token, shared experts, router parameters,
   and active vs total parameters (OLMoE-1B-7B: ≈ 6.9 B total, ≈ 1.3 B active — matches its name); OLMoE family preset.
   An MoE model needs memory for every expert: it saves compute, not VRAM.
+- Wiring run in the app (CPU, mock teacher, tiny stand-in, 2 seeds): collect → train 2 × (generalist + 3 experts + merge) →
+  practice evaluation → analysis → stopped at the seal. Router accuracy 100 % on training requests, 67 % on practice and test
+  — the catalog's "missing item" requests are worded like "look up an item" (the difference is whether the item exists), a
+  real limit of routing by words that the perfect-router comparison exists to measure. No learning at 30 steps (all 0 %).
+- Accessibility: locked Pipeline phases are no longer faded (the fade pushed their number below AA contrast).
 
 ## 0.34.0 — Research-grade inference: preregistered verdict, equivalence tests, multiplicity
 - **The verdict follows the study's preregistered decision rule.** New studies freeze an analysis plan (`plan.analysis_plan`;

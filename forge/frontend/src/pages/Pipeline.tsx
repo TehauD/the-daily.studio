@@ -78,7 +78,7 @@ export default function Pipeline() {
           {d.study && <Autopilot sid={d.study.id} sealed={d.study.sealed} onChange={() => void pl.reload()} />}
           <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {d.phases.map((p, i) => { const st = STATUS[p.status] ?? STATUS.locked; return (
-              <section key={p.key} id={`phase-${p.key}`} aria-labelledby={`h-${p.key}`} className={cx("scroll-mt-20 rounded-[var(--radius)] border bg-surface p-4", p.status === "locked" ? "border-line opacity-[.92]" : "border-line")}>
+              <section key={p.key} id={`phase-${p.key}`} aria-labelledby={`h-${p.key}`} className={cx("scroll-mt-20 rounded-[var(--radius)] border bg-surface p-4", "border-line")}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     <span className={cx("mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 font-mono text-[12px]", st.ring, st.cls)}>{i + 1}</span>
