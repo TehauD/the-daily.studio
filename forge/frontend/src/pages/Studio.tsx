@@ -143,7 +143,7 @@ function Wizard({ onCreated }: { onCreated: (id: string) => void }) {
               {Object.keys(cat.data?.arms ?? {}).map((a) => {
                 const on = f.arms.includes(a);
                 return <button key={a} type="button" onClick={() => setF({ ...f, arms: on ? f.arms.filter((x) => x !== a) : [...f.arms, a] })} aria-pressed={on}
-                  className={cx("rounded-[3px] border px-2 py-1 font-mono text-[11px] transition", on ? "border-accent bg-accent-soft text-ink" : "border-line text-ink-3 hover:text-ink")}>{a}{a === "shuffled_control" ? " ·negative control" : a === "dpo" ? " ·feedback (DPO, after distillation)" : cat.data?.mvp_arms.includes(a) ? "" : " ·ablation"}</button>;
+                  className={cx("rounded-[3px] border px-2 py-1 font-mono text-[11px] transition", on ? "border-accent bg-accent-soft text-ink" : "border-line text-ink-3 hover:text-ink")}>{a}{a === "shuffled_control" ? " ·negative control" : a === "dpo" ? " ·feedback (DPO, after distillation)" : a === "specialists" ? " ·team of experts + router" : a.startsWith("specialists_") ? " ·added with specialists" : cat.data?.mvp_arms.includes(a) ? "" : " ·ablation"}</button>;
               })}
             </div>
           </Field>

@@ -129,6 +129,8 @@ def secondary_family(report: dict[str, Any], study: Any) -> dict[str, dict[str, 
     for a, c in arms.items():
         if a not in (primary, "shuffled_control"):
             add(f"{a}-base", f"{a} − untrained", c)
+        for other, vc in (c.get("vs") or {}).items():
+            add(f"{a}-{other}", f"{a} − {other}", vc)
         if c.get("vs_from_arm"):
             add(f"{a}-{c['vs_from_arm']['arm']}", f"{a} − {c['vs_from_arm']['arm']}", c["vs_from_arm"])
     add("fewshot-base", "prompting − untrained", sec.get("fewshot_vs_base"))

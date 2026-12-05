@@ -25,6 +25,7 @@ interface EvidenceT {
   inference?: { plan: { alpha: number; primary: { contrast: string; rule: string }; secondary: { correction: string; supported_if: string }; equivalence: { method: string; margins: Record<string, number> }; retrospective?: boolean };
     secondary: Record<string, { label: string; mean: number | null; ci: (number | null)[]; p: number; p_holm: number; supported: boolean }>; exploratory: string[] };
   vs_prompting: Record<string, Record<string, Contrast>>; fewshot: { k: number; task_ids?: string[]; families?: string[]; sha256?: string } | null; power: PowerT | null; forgetting: ForgettingT | null;
+  team: ({ routing: Record<string, Record<string, { accuracy: number; n: number }> | null> | null } & Record<string, { rates: Record<string, number | null>; routed_vs_generalist: Contrast | null; oracle_vs_routed: Contrast | null; merged_vs_routed: Contrast | null } | unknown>) | null;
   preference: Record<string, Contrast & { arm: string; from_arm: string }>; preference_pairs: Record<string, { pairs: number; on_policy: number; near_miss: number; student_right: number; examined: number }> | null;
 }
 
@@ -32,7 +33,8 @@ const CTRL = "shuffled_control";
 const FS = "fewshot";
 const DPO = "dpo";
 const color = (arm: string) => (arm === "base" ? "var(--s-base)" : arm === "teacher" ? "var(--s-teacher)" : arm === CTRL ? "var(--ink-3)" : arm === FS ? "var(--cat-7)" : arm === DPO ? "var(--cat-5)" : "var(--s-tuned)");
-const name = (arm: string) => (arm === "base" ? "untrained" : arm === "teacher" ? "teacher" : arm === CTRL ? "negative control" : arm === FS ? "prompted" : arm === DPO ? "+ feedback (DPO)" : "trained");
+const TEAM: Record<string, string> = { specialists: "team (routed)", specialists_oracle: "team (perfect router)", specialists_merged: "team merged" };
+const name = (arm: string) => (arm === "base" ? "untrained" : arm === "teacher" ? "teacher" : arm === CTRL ? "negative control" : arm === FS ? "prompted" : arm === DPO ? "+ feedback (DPO)" : TEAM[arm] ?? "trained");
 const pp = (v: number | null | undefined) => (v == null ? "—" : `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(1)} pts`);
 const VERDICT: Record<string, { tone: "good" | "warn" | "crit" | "default"; icon: "check" | "alert" | "info"; title: string }> = {
   learned_and_valid: { tone: "good", icon: "check", title: "Learned — and the measurement passes its control" },
@@ -133,7 +135,7 @@ const INK: Record<Tone, string> = { good: "text-good-ink", warn: "text-warn-ink"
 
 /** The four questions a reviewer asks, each answered in plain words first. */
 function tiles(d: EvidenceT, split: string): Tile[] {
-  const real = d.study.arms.find((a) => a !== CTRL && a !== DPO) ?? d.study.arms.find((a) => a !== CTRL);
+  const real = d.study.arms.find((a) => a !== CTRL && a !== DPO && !TEAM[a]) ?? d.study.arms.find((a) => a !== CTRL);
   const c = real ? d.contrasts[split]?.[real] : undefined;
   const ctl = d.contrasts[split]?.[CTRL];
   // The other split (practice, when the verdict is on the final test): the same preregistered rule, applied here.
@@ -188,6 +190,37 @@ function Scorecard({ items }: { items: Tile[] }) {
   );
 }
 
+type TeamSplit = { rates: Record<string, number | null>; routed_vs_generalist: Contrast | null; oracle_vs_routed: Contrast | null; merged_vs_routed: Contrast | null };
+/** Specialists + router: four systems side by side and the three contrasts that take the result apart. */
+function TeamPanel({ d, split, expert }: { d: EvidenceT; split: string; expert: boolean }) {
+  const t = (d.team as Record<string, unknown>)[split] as TeamSplit | undefined;
+  const routing = d.team!.routing;
+  const acc = routing ? Object.entries(routing).map(([sd, r]) => [sd, r?.[split]?.accuracy] as const).filter(([, a]) => a != null) : [];
+  return (
+    <section id="ev-team" className="scroll-mt-4" aria-label="A team of specialists or one generalist">
+      <Panel title="A team of specialists, or one generalist?" prov={<Prov kind="measured" source="same tasks, same scoring" />}
+        right={<Explain title="Specialists + router" what={<>One small adapter per skill, each trained only on that skill, and a router that reads the request and picks the expert. All experts share the base model, so the team fits the same GPU.</>}
+          read={<ul className="list-disc space-y-1 pl-4"><li><b>Team vs generalist</b>: does splitting the work pay off?</li><li><b>Perfect router vs real router</b>: what routing mistakes cost — if this is large, improve the router, not the experts.</li><li><b>Merged vs routed</b>: the experts' changes averaged into one adapter — if it matches the team, you don't need a router at all.</li></ul>}
+          math={<p>Router: multinomial naive Bayes on the request's words and word pairs, fitted on training requests only. Contrasts: crossed bootstrap over seeds × task groups; Holm-corrected with the other secondary comparisons on the final test.</p>} />}>
+        {!t ? <Empty icon="dot">Analyse the study to compare the team with the generalist.</Empty> : (<>
+          <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {(["teacher_filtered", "specialists", "specialists_oracle", "specialists_merged"] as const).map((a) => (
+              <div key={a} className="rounded-[var(--radius)] border border-line p-2.5"><div className="text-[11.5px] text-ink-3">{a === "teacher_filtered" ? "one generalist" : name(a)}</div>
+                <div className="num font-mono text-[20px] text-ink">{fmtPct(t.rates[a])}</div></div>))}
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {t.routed_vs_generalist && <GainCard expert={expert} title="Team vs one generalist" c={t.routed_vs_generalist} tone="var(--cat-3)" sub="does splitting the work pay off?" />}
+            {t.oracle_vs_routed && <GainCard expert={expert} title="Perfect router vs real router" c={t.oracle_vs_routed} tone="var(--cat-4)" sub="what routing mistakes cost" />}
+            {t.merged_vs_routed && <GainCard expert={expert} title="Merged vs routed" c={t.merged_vs_routed} tone="var(--cat-7)" sub="could one merged adapter replace the router?" />}
+          </div>
+          {acc.length > 0 && <p className="mt-2 text-[12.5px] text-ink-2">Router accuracy on {split === "test" ? "the final test" : "practice tasks"}: {acc.map(([sd, a]) => `seed ${sd} ${fmtPct(a)}`).join(" · ")}.</p>}
+          <p className="mt-1 text-[11.5px] text-ink-3">Secondary comparisons: they count only if they survive the Holm correction (see "How each comparison is judged").</p>
+        </>)}
+      </Panel>
+    </section>
+  );
+}
+
 /** How every comparison on this page is judged: primary rule, validity check, Holm family, equivalence, exploratory. */
 function Judged({ d, expert }: { d: EvidenceT; expert: boolean }) {
   const inf = d.inference!;
@@ -226,7 +259,7 @@ export default function Evidence() {
   const [sp, setSp] = useState<string | null>(null);
   const split = sp && d?.splits.includes(sp) ? sp : d?.splits[0] ?? null;
   const order = useMemo(() => (d && split ? ["base", FS, ...d.study.arms.filter((a) => a !== CTRL), ...d.study.arms.filter((a) => a === CTRL), "teacher"].filter((a) => d.components[split]?.[a]) : []), [d, split]);
-  const real = d?.study.arms.find((a) => a !== CTRL && a !== DPO) ?? d?.study.arms.find((a) => a !== CTRL);
+  const real = d?.study.arms.find((a) => a !== CTRL && a !== DPO && !TEAM[a]) ?? d?.study.arms.find((a) => a !== CTRL);
   const v = d ? VERDICT[d.verdict.status] ?? VERDICT.not_measured : null;
   const con = d && split ? d.contrasts[split] ?? {} : {};
   const vp = d && split ? d.vs_prompting?.[split] ?? {} : {};
@@ -292,6 +325,7 @@ export default function Evidence() {
             </details>
           </section>
 
+          {d.team && split && <TeamPanel d={d} split={split} expert={expert} />}
           {d.study.arms.includes(DPO) && (
             <section id="ev-feedback" className="scroll-mt-4" aria-label="Did feedback help">
               <Panel title="Did feedback help? Preference learning on top of distillation" prov={<Prov kind="measured" source="verified preference pairs, training split only" />}

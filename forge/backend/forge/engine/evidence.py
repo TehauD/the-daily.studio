@@ -141,6 +141,7 @@ def evidence(study: Any) -> dict[str, Any]:
             "splits": splits, "parts": [{"key": k, "label": l} for k, l in PARTS], "components": comp, "contrasts": contrasts, "seeds": seeds,
             "skills": {sp: dict(v) for sp, v in skills.items()}, "curves": curves, "fixed": fixed[:12], "fixed_total": len(fixed), "fixed_split": sp0,
             "verdict": verdict, "vs_prompting": vs_prompting, "fewshot": ({"k": fs["k"], **_fewshot_meta(study)} if fs.get("k") else None),
+            "team": _team(reports, plan),
             "inference": {"plan": {k: v for k, v in aplan.items() if k != "_min_gain"},
                           "secondary": (((reports.get("test") or {}).get("inference") or {}).get("secondary")
                                         or (inf.secondary_family(reports["test"], study) if reports.get("test") else {})),
@@ -155,6 +156,23 @@ def _contrast(c: dict) -> dict[str, Any]:
     return {"gain": c.get("mean"), "ci": [c.get("ci_low"), c.get("ci_high")], "arm_rate": c.get("arm_rate"),
             "control_rate": c.get("control_rate"), "p_groups": (c.get("sign_flip_groups") or {}).get("p"),
             "p_seeds": (c.get("sign_flip_seeds") or {}).get("p"), "min_p_seeds": (c.get("sign_flip_seeds") or {}).get("min_attainable_p")}
+
+
+def _team(reports: dict, plan: dict) -> dict[str, Any] | None:
+    """Specialists + router: the four systems side by side and the three pre-declared contrasts that take the result apart."""
+    if "specialists" not in plan["arms"]:
+        return None
+    out: dict[str, Any] = {"routing": None}
+    for sp, rep in reports.items():
+        arms = (rep.get("splits", {}).get(sp) or {}).get("arms") or {}
+        if "specialists" not in arms:
+            continue
+        g = lambda a, o: _contrast(((arms.get(a) or {}).get("vs") or {}).get(o) or {}) if ((arms.get(a) or {}).get("vs") or {}).get(o) else None
+        out[sp] = {"rates": {a: (arms.get(a) or {}).get("arm_rate") for a in ("teacher_filtered", "specialists", "specialists_oracle", "specialists_merged")},
+                   "routed_vs_generalist": g("specialists", "teacher_filtered"), "oracle_vs_routed": g("specialists_oracle", "specialists"),
+                   "merged_vs_routed": g("specialists_merged", "specialists")}
+        out["routing"] = rep.get("routing") or out["routing"]
+    return out
 
 
 def _pairs_meta(study: Any, preference: dict) -> dict[str, Any] | None:

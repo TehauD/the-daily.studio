@@ -54,6 +54,10 @@ def files(study: Any, include_adapters: bool = False) -> list[Path]:
     if (r / "runs").is_dir():
         for sd in sorted((r / "runs").glob("*/seed*")):
             out += [sd / n for n in RUN_FILES if (sd / n).exists()]
+            if (sd / "router.json").exists():
+                out.append(sd / "router.json")
+            for ex in sorted((sd / "experts").glob("*")) if (sd / "experts").is_dir() else []:
+                out += [ex / n for n in RUN_FILES if (ex / n).exists()]
             if include_adapters and (sd / "adapter" / "adapter_model.safetensors").exists():
                 out.append(sd / "adapter" / "adapter_model.safetensors")
     if (r / "quant").is_dir():
