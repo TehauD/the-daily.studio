@@ -21,6 +21,17 @@ LM Studio / Ollama (teacher) ◄─HTTP(loopback, trust_env=False, no redirects)
 | API | Thin routing, validation, guards | Business logic |
 | UI | Render measured state with provenance | Fabricate metrics |
 
+## Arms: one registry
+
+Every kind of arm a study can contain is defined once in `backend/forge/engine/arms.py` (`ArmSpec`): its role (primary,
+control, recipe, feedback, team), the question it answers, its training data, its **trainer** (`lora`, `dpo`, `experts`, or
+`derived` — built by another arm), its **evaluator** (`adapter`, `team`, `team_oracle`), the arms it is compared with, the
+arms it requires and the companions it brings, and its label and colour. Training order, dispatch, evaluation, seal hashing,
+export, the analysis's head-to-head contrasts, the inference plan's secondary family, the Evidence page's *Other questions
+this study asked* and the study wizard's grouping all read this table. Adding an arm is one entry (plus an implementation
+for a new trainer or evaluator); `tests/test_arms.py` checks every entry is complete. The older `{arm: {data, train,
+compare}}` shape frozen into existing plans is derived from it, unchanged.
+
 ## Persistence
 - SQLite with forward-only migrations (v1 registry/experiments, v2 jobs/studies).
 - Study directory = the system of record for research: `plan.json` + `plan.sha256` (frozen), `state.json`,

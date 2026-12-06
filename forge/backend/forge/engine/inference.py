@@ -33,10 +33,12 @@ VERSION = "forge-inference-1"
 
 
 def default_plan(min_gain: float, arms: list[str], seeds: int) -> dict[str, Any]:
+    from forge.engine import arms as reg
     primary = arms[0]
-    sec = [f"{a} − untrained" for a in arms[1:] if a != "shuffled_control"] + [
-        "prompting − untrained", f"{primary} − prompting", "dpo − its source arm", f"{primary} − untrained (out-of-distribution)",
-        f"{primary} − untrained (regression tasks)"]
+    known = [a for a in arms if a in reg.ARMS]
+    sec = [f"{a} − untrained" for a in known[1:] if reg.ARMS[a].role != "control"]
+    sec += [f"{a} − {o} ({reg.ARMS[a].question})" for a in known for o in reg.ARMS[a].compare if o in arms]
+    sec += ["prompting − untrained", f"{primary} − prompting", f"{primary} − untrained (out-of-distribution)", f"{primary} − untrained (regression tasks)"]
     return {
         "version": VERSION, "alpha": ALPHA,
         "primary": {"contrast": f"{primary} − untrained student", "split": "test",

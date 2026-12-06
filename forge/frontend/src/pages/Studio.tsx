@@ -8,7 +8,8 @@ import { useAction, useApi } from "../lib/hooks";
 import { usePrefs } from "../lib/prefs";
 import type { Job, Model, Readiness, StudySummary } from "../lib/types";
 
-interface Catalog { profiles: Record<string, { seeds: number[]; purpose: string; train: Record<string, unknown>; taskset: Record<string, unknown> }>; arms: Record<string, { data: string; train: Record<string, unknown> }>; stages: string[]; gpu_stages: string[]; mvp_arms: string[]; skills: Record<string, { id: string; label: string }[]> }
+interface Catalog { profiles: Record<string, { seeds: number[]; purpose: string; train: Record<string, unknown>; taskset: Record<string, unknown> }>; arms: Record<string, { data: string; train: Record<string, unknown> }>; stages: string[]; gpu_stages: string[]; mvp_arms: string[]; skills: Record<string, { id: string; label: string }[]>;
+  registry?: { roles: { role: string; title: string; about: string }[]; arms: Record<string, { key: string; label: string; role: string; question: string; help: string; requires: string[]; companions: string[] }> } }
 
 const STAGE_LABEL: Record<string, string> = { init: "Init", collect: "Collect", build: "Build", train: "Train", evaluate_dev: "Eval · dev", analyze_dev: "Analyze · dev",
   seal: "Seal", evaluate_test: "Eval · test", analyze_test: "Analyze · test", export: "Export" };
@@ -138,14 +139,30 @@ function Wizard({ onCreated }: { onCreated: (id: string) => void }) {
             <Segmented label="Profile" value={f.profile} onChange={(v) => setF({ ...f, profile: v })} options={["smoke", "pilot", "research"].map((p) => ({ value: p, label: p }))} />
           </Field>
           {prof && <div className="rounded-[var(--radius)] border border-line bg-surface-2 p-2.5 text-[11.5px] leading-relaxed text-ink-2"><b className="font-medium text-ink">{prof.seeds.length} seed{prof.seeds.length > 1 ? "s" : ""}</b> · {prof.purpose}{prefs.mode === "expert" && <div className="mt-1 font-mono text-[10.5px] text-ink-3">train {JSON.stringify(prof.train)} · tasks {JSON.stringify(prof.taskset)}</div>}</div>}
-          <Field label="Arms" hint="First arm is the preregistered primary contrast vs base. Additional arms are ablations (one factor each).">
-            <div className="flex flex-wrap gap-1.5">
-              {Object.keys(cat.data?.arms ?? {}).map((a) => {
-                const on = f.arms.includes(a);
-                return <button key={a} type="button" onClick={() => setF({ ...f, arms: on ? f.arms.filter((x) => x !== a) : [...f.arms, a] })} aria-pressed={on}
-                  className={cx("rounded-[3px] border px-2 py-1 font-mono text-[11px] transition", on ? "border-accent bg-accent-soft text-ink" : "border-line text-ink-3 hover:text-ink")}>{a}{a === "shuffled_control" ? " ·negative control" : a === "dpo" ? " ·feedback (DPO, after distillation)" : a === "specialists" ? " ·team of experts + router" : a.startsWith("specialists_") ? " ·added with specialists" : cat.data?.mvp_arms.includes(a) ? "" : " ·ablation"}</button>;
-              })}
-            </div>
+          <Field label="What the study compares (arms)" hint="The first arm is the preregistered primary contrast with the untrained student. Every other arm answers its own question, judged as a secondary comparison.">
+            {cat.data?.registry ? (() => {
+              const reg = cat.data.registry!;
+              const companions = new Set(f.arms.flatMap((a) => reg.arms[a]?.companions ?? []));
+              const toggle = (a: string) => { const on = f.arms.includes(a); const comps = reg.arms[a]?.companions ?? [];
+                setF({ ...f, arms: on ? f.arms.filter((x) => x !== a && !comps.includes(x)) : [...f.arms, a] }); };
+              return (
+                <div className="space-y-2.5">{reg.roles.map((r) => {
+                  const items = Object.values(reg.arms).filter((a) => a.role === r.role && !Object.values(reg.arms).some((p) => p.companions.includes(a.key)));
+                  if (!items.length) return null;
+                  return (
+                    <div key={r.role} role="group" aria-label={r.title}>
+                      <div className="text-[11.5px] font-medium text-ink">{r.title} <span className="font-normal text-ink-3">— {r.about}</span></div>
+                      <div className="mt-1 flex flex-wrap gap-1.5">{items.map((a) => {
+                        const on = f.arms.includes(a.key);
+                        return <button key={a.key} type="button" title={`${a.question}${a.help ? ` ${a.help}` : ""}${a.requires.length ? ` Needs: ${a.requires.join(", ")}.` : ""}`} aria-pressed={on} onClick={() => toggle(a.key)}
+                          className={cx("rounded-[var(--radius)] border px-2 py-1 text-left text-[11.5px] transition", on ? "border-accent bg-accent-soft text-ink" : "border-line text-ink-2 hover:text-ink")}>{a.label}</button>; })}</div>
+                    </div>); })}
+                  {companions.size > 0 && <p className="text-[11px] text-ink-3">Added automatically: {[...companions].map((c) => reg.arms[c]?.label ?? c).join(", ")}.</p>}
+                </div>);
+            })() : (
+              <div className="flex flex-wrap gap-1.5">{Object.keys(cat.data?.arms ?? {}).map((a) => { const on = f.arms.includes(a);
+                return <button key={a} type="button" aria-pressed={on} onClick={() => setF({ ...f, arms: on ? f.arms.filter((x) => x !== a) : [...f.arms, a] })}
+                  className={cx("rounded-[3px] border px-2 py-1 font-mono text-[11px]", on ? "border-accent bg-accent-soft text-ink" : "border-line text-ink-3")}>{a}</button>; })}</div>)}
           </Field>
           <Field label="Focus skills (optional)" hint={f.focus_skills.length ? "Training uses only these skills. Every skill is still evaluated, so you see the gain on the focus and any spill-over or regression elsewhere. The focus-skill gain becomes the preregistered primary result." : "None selected: train on every skill."}>
             <div className="flex flex-wrap gap-1.5">

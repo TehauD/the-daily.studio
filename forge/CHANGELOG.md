@@ -1,5 +1,20 @@
 # FORGE changelog
 
+## 0.36.0 — One arm registry; generated questions; feature freeze
+No new capability. Structural pass so new designs stop adding special cases.
+- **Arm registry** (`forge/engine/arms.py`): every arm defined once — role, question, data, trainer (lora / dpo / experts /
+  derived), evaluator (adapter / team / team_oracle), comparisons, requirements, companions, label, colour. The study engine
+  (training order and dispatch, evaluation, seal hashing, export), the analysis's head-to-head contrasts, the inference plan's
+  secondary family and the Evidence page read it; the per-arm branches in those places are gone. Frozen plans keep working
+  (their `arm_overrides` shape is derived from the registry unchanged; tests/test_arms.py checks it). Recipe ablations now
+  declare their comparison with the distilled arm, so it is analysed and Holm-corrected like every other question.
+- **Evidence → "Other questions this study asked"**: one card per declared comparison (question, result, Holm standing,
+  router accuracy or feedback-pair mix where relevant), generated from the registry — replacing the separate DPO and team
+  panels. The four-tile answer at the top is unchanged.
+- **Study wizard**: arms grouped by the question they answer (distillation, controls, which recipe, feedback, team), with
+  plain labels; companions are listed as added automatically.
+- **Feature freeze** until a real pilot has run on the target hardware.
+
 ## 0.35.0 — Specialists + router, and mixture-of-experts readouts
 - **Specialists + router** (arm `specialists`, needs `teacher_filtered`): one adapter per skill trained on that skill's
   verified records, plus a transparent router (multinomial naive Bayes on the request's words and word pairs, fitted on

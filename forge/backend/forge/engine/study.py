@@ -24,6 +24,7 @@ from typing import Any, Callable, Iterator
 import psutil
 
 from forge.engine import datasets as ds
+from forge.engine import arms as arms_registry
 from forge.engine import inference
 from forge.engine import statistics as st
 from forge.engine.runtime import (ChatBackend, EpisodeConfig, OllamaBackend, OpenAICompatBackend, OracleBackend,
@@ -50,27 +51,9 @@ PROFILES: dict[str, dict[str, Any]] = {
                                                            "regression_groups": 20},
                  "train": {"epochs": 3}, "purpose": "preregistered — eligible for the review gate"},
 }
-TRAIN_ARMS: dict[str, dict[str, Any]] = {
-    "teacher_filtered": {"data": "teacher_filtered", "train": {}},
-    "teacher_raw": {"data": "teacher_raw", "train": {}},
-    "oracle_sft": {"data": "oracle_sft", "train": {}},
-    "quarter_data": {"data": "quarter_data", "train": {}},
-    "last_turn_only": {"data": "last_turn_only", "train": {}},
-    "rank4": {"data": "teacher_filtered", "train": {"rank": 4, "alpha": 8}},
-    "attention_only": {"data": "teacher_filtered", "train": {"target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]}},
-    "all_token_loss": {"data": "teacher_filtered", "train": {"all_token_loss": True}},
-    # Negative control: verified completions shuffled across tasks. Should show no gain; a gain means the measurement is broken.
-    "shuffled_control": {"data": "shuffled_control", "train": {}},
-    # Preference learning: continues the teacher_filtered (SFT) adapter of the same seed with DPO on verified pairs
-    # (teacher-verified action preferred over the SFT student's own wrong attempt). See forge/engine/preference.py.
-    "dpo": {"data": "teacher_filtered", "train": {"objective": "dpo", "from_arm": "teacher_filtered"}},
-    # Specialists + router (forge/engine/experts.py): one adapter per skill and a trained router, with two companions added
-    # automatically — perfect routing (upper bound) and the experts merged into one adapter (merge vs route).
-    "specialists": {"data": "teacher_filtered", "train": {"objective": "specialists"}, "compare": ["teacher_filtered"]},
-    "specialists_oracle": {"data": "teacher_filtered", "train": {"objective": "route_oracle", "from_arm": "specialists"}, "compare": ["specialists"]},
-    "specialists_merged": {"data": "teacher_filtered", "train": {"objective": "merge", "from_arm": "specialists"}, "compare": ["specialists"]},
-}
-TEAM_ARMS = {"specialists", "specialists_oracle"}   # evaluated through the router backend, not a single adapter
+# Every kind of arm is defined once in forge/engine/arms.py; this is the {arm: {data, train, compare}} view older code and
+# frozen plans (`arm_overrides`) use.
+TRAIN_ARMS: dict[str, dict[str, Any]] = arms_registry.legacy_table()
 DEFAULT_TRAIN = {"rank": 16, "alpha": 32, "dropout": 0.05, "lr": 2e-4, "warmup_ratio": 0.03, "micro_batch": 1,
                  "grad_accum": 8, "max_seq_len": 2048, "epochs": 3.0, "max_steps": -1, "target_modules": "all-linear",
                  "min_free_vram_mb": 12000}
@@ -203,12 +186,10 @@ class Study:
         if unknown or not arms:
             raise StudyError(f"unknown/empty arms {unknown}; choose from {list(TRAIN_ARMS)}")
         prof = PROFILES[profile]
-        if "dpo" in arms and "teacher_filtered" not in arms:
-            raise StudyError("The dpo arm continues the teacher_filtered (distilled) adapter: include teacher_filtered too")
-        if any(a.startswith("specialists") for a in arms):
-            if "teacher_filtered" not in arms:
-                raise StudyError("Specialists are compared with one generalist: include teacher_filtered too")
-            arms = list(arms) + [a for a in ("specialists", "specialists_oracle", "specialists_merged") if a not in arms]
+        try:  # requirements (e.g. DPO needs the distilled arm) and companions (specialists bring their two comparisons)
+            arms = arms_registry.complete(arms)
+        except ValueError as e:
+            raise StudyError(str(e)) from e
         if agent is not None:
             # Purpose-built agent: tasks are the agent's verified practice tasks (split by entity).
             rows = agent.tasks_for_study(require_review)
@@ -531,7 +512,7 @@ class Study:
         out = {}
         dev = self._dev_records()
         # Arms that continue another arm's adapter (DPO) train after it.
-        for arm in sorted(self.plan["arms"], key=lambda a: bool(TRAIN_ARMS[a]["train"].get("from_arm"))):
+        for arm in arms_registry.training_order(self.plan["arms"]):
             records = [json.loads(line) for line in (self.root / "datasets" / arm / "records.jsonl").read_text(encoding="utf-8").splitlines() if line]
             for seed in self.plan["seeds"]:
                 rd = self.run_dir(arm, seed)
@@ -546,19 +527,10 @@ class Study:
                                                                  if k in TrainConfig.__dataclass_fields__})
                 emit({"event": "train_start", "arm": arm, "seed": seed, "records": len(records),
                       "isolated": self._isolate_runs()})
-                obj = TRAIN_ARMS[arm]["train"].get("objective")
-                if obj in ("route_oracle", "merge"):
-                    raise StudyError(f"{arm} seed {seed} is built by the specialists arm, which did not finish")
-                if self._isolate_runs():
-                    rep = self._train_in_child(arm, seed, hash_cache)
-                elif obj == "specialists":
-                    from forge.engine.experts import train_all
-                    rep = train_all(self, seed, emit, hash_cache)
-                elif obj == "dpo":
-                    from forge.engine.preference import train_dpo
-                    rep = train_dpo(self, arm, seed, emit, hash_cache)
-                else:
-                    rep = train_lora(cfg, hash_cache=hash_cache, emit=emit)
+                trainer = arms_registry.spec(arm).trainer
+                if trainer == "derived":
+                    raise StudyError(f"{arm} seed {seed} is built by the {arms_registry.spec(arm).from_arm} arm, which did not finish")
+                rep = self._train_in_child(arm, seed, hash_cache) if self._isolate_runs() else self._train_with(arm, seed, cfg, emit, hash_cache)
                 if self.plan.get("base_hash") and rep["base_hash_before"] != self.plan["base_hash"]:
                     raise StudyError("Student weights differ from the base hash frozen at init")
                 out[f"{arm}/seed{seed}"] = rep["adapter_sha256"]
@@ -595,19 +567,27 @@ class Study:
 
     def train_one(self, arm: str, seed: int, emit: Callable, hash_cache: Path | None = None) -> dict:
         """Train a single arm × seed in this process (the child side of _train_in_child)."""
-        from forge.engine.train import TrainConfig, train_lora
-        if TRAIN_ARMS[arm]["train"].get("objective") == "dpo":
-            from forge.engine.preference import train_dpo
-            return train_dpo(self, arm, seed, emit, hash_cache)
-        if TRAIN_ARMS[arm]["train"].get("objective") == "specialists":
-            from forge.engine.experts import train_all
-            return train_all(self, seed, emit, hash_cache)
+        from forge.engine.train import TrainConfig
         records = [json.loads(line) for line in (self.root / "datasets" / arm / "records.jsonl").read_text(encoding="utf-8").splitlines() if line]
         params = {**self.plan["train"], **TRAIN_ARMS[arm]["train"]}
         cfg = TrainConfig(model_path=self.plan["student"]["path"], records=records, output_dir=str(self.run_dir(arm, seed)),
                           seed=seed, eval_records=self._dev_records(), teacher_endpoint=self.plan["teacher"].get("endpoint"),
                           device=self.plan["device"], **{k: v for k, v in params.items() if k in TrainConfig.__dataclass_fields__})
-        return train_lora(cfg, hash_cache=hash_cache, emit=emit)
+        return self._train_with(arm, seed, cfg, emit, hash_cache)
+
+    def _train_with(self, arm: str, seed: int, cfg: Any, emit: Callable, hash_cache: Path | None) -> dict:
+        """Dispatch on the arm's trainer (forge/engine/arms.py)."""
+        trainer = arms_registry.spec(arm).trainer
+        if trainer == "dpo":
+            from forge.engine.preference import train_dpo
+            return train_dpo(self, arm, seed, emit, hash_cache)
+        if trainer == "experts":
+            from forge.engine.experts import train_all
+            return train_all(self, seed, emit, hash_cache)
+        if trainer == "lora":
+            from forge.engine.train import train_lora
+            return train_lora(cfg, hash_cache=hash_cache, emit=emit)
+        raise StudyError(f"{arm} has no trainer of its own ({trainer})")
 
     def _student(self, factory: Callable | None, adapter: Path | None) -> ChatBackend:
         if factory:
@@ -630,9 +610,10 @@ class Study:
         getattr(b, "unload", lambda: None)()
         for arm in self.plan["arms"]:
             for seed in self.plan["seeds"]:
-                if arm in TEAM_ARMS and factory is None:  # a team of experts behind the router (or a perfect router)
+                ev = arms_registry.spec(arm).evaluator
+                if ev in ("team", "team_oracle") and factory is None:  # a team of experts behind the router (or a perfect router)
                     from forge.engine.experts import SpecialistsBackend
-                    s = SpecialistsBackend(self, seed, oracle=arm == "specialists_oracle")
+                    s = SpecialistsBackend(self, seed, oracle=ev == "team_oracle")
                     for split in splits:
                         self._evaluate(s, arm, split, seed, tasks, emit)
                     s.unload()
@@ -658,7 +639,7 @@ class Study:
         adapters = {}
         for arm in self.plan["arms"]:
             for seed in self.plan["seeds"]:
-                if arm in TEAM_ARMS:  # every expert and the router are frozen by hash
+                if arms_registry.spec(arm).evaluator in ("team", "team_oracle"):  # every expert and the router are frozen by hash
                     from forge.engine.experts import expert_dirs
                     for fam, d in expert_dirs(self, seed).items():
                         adapters[f"{arm}/seed{seed}/{fam}"] = sha256_file(d / "adapter_model.safetensors")
@@ -709,19 +690,12 @@ class Study:
                 c = st.analyze_contrast(a, base, broadcast_control_seed=control_seed)
                 c["invalid_rate_arm"] = sum(o["invalid"] > 0 for o in a) / len(a)
                 c["invalid_rate_control"] = sum(o["invalid"] > 0 for o in base) / len(base)
-                for other in TRAIN_ARMS.get(arm, {}).get("compare", []):  # pre-declared head-to-head contrasts
+                for other in (arms_registry.spec(arm).compare if arm in arms_registry.ARMS else ()):  # pre-declared head-to-head contrasts
                     oo = self.observations(other, split)
                     if oo:
                         vo = st.analyze_contrast(a, oo)
                         vo.pop("per_group_delta", None)
                         c.setdefault("vs", {})[other] = vo
-                src = TRAIN_ARMS.get(arm, {}).get("train", {}).get("from_arm")
-                if src and src in self.plan["arms"] and TRAIN_ARMS[arm]["train"].get("objective") == "dpo":  # what preference learning adds over the adapter it continued
-                    so = self.observations(src, split)
-                    if so:
-                        vs = st.analyze_contrast(a, so)
-                        vs.pop("per_group_delta", None)
-                        c["vs_from_arm"] = {"arm": src, **vs}
                 if fewshot:  # what training adds over prompting with examples — and whether the two are equivalent
                     vf = st.analyze_contrast(a, fewshot, broadcast_control_seed=control_seed)
                     vf.pop("per_group_delta", None)
@@ -819,7 +793,7 @@ class Study:
         import torch
         from peft import PeftModel
         from transformers import AutoModelForCausalLM, AutoTokenizer
-        arm = next(a for a in self.plan["arms"] if a not in TEAM_ARMS)   # a single adapter (a routed team is served as experts, not merged)
+        arm = next(a for a in self.plan["arms"] if arms_registry.spec(a).evaluator == "adapter")   # a single adapter (a routed team is served as experts, not merged)
         seed = self.plan["seeds"][0]
         adapter = self.run_dir(arm, seed) / "adapter"
         out = self.root / "exports" / f"{arm}-seed{seed}-merged"

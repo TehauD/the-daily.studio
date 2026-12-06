@@ -23,7 +23,9 @@ from forge.engine import statistics as st
 
 PARTS = [("strict_success", "strict success (all right)"), ("tool_selection_correct", "right tool chosen"),
          ("argument_accuracy", "right arguments"), ("answer_correct", "right final answer"), ("invalid", "invalid tool calls (lower is better)")]
-CONTROL_ARMS = {"shuffled_control"}
+from forge.engine import arms as arms_registry  # noqa: E402
+
+CONTROL_ARMS = arms_registry.CONTROL
 
 
 def _eps(study: Any, arm: str, split: str, seeds: list[int]) -> dict[int, list[dict]]:
@@ -55,7 +57,7 @@ def evidence(study: Any) -> dict[str, Any]:
     ctl = plan["eval"]["control_seed_broadcast"]
     trained = list(plan["arms"])
     fs = (plan.get("baselines") or {}).get("fewshot") or {}
-    models = [("base", "untrained student", [ctl])] + ([("fewshot", f"untrained + {fs['k']} examples in prompt", [ctl])] if fs.get("k") else []) + [(a, ("negative control (shuffled answers)" if a in CONTROL_ARMS else f"trained · {a}"), plan["seeds"]) for a in trained] \
+    models = [("base", "untrained student", [ctl])] + ([("fewshot", f"untrained + {fs['k']} examples in prompt", [ctl])] if fs.get("k") else []) + [(a, (arms_registry.ARMS[a].label if a in arms_registry.ARMS else f"trained · {a}"), plan["seeds"]) for a in trained] \
         + [("teacher", "teacher", [0])]
     reports = {}
     for sp in ("dev", "test"):
@@ -82,16 +84,12 @@ def evidence(study: Any) -> dict[str, Any]:
                 skills[sp][f][arm] = sum(v) / len(v)
     contrasts: dict[str, dict[str, Any]] = {}
     vs_prompting: dict[str, dict[str, Any]] = {}
-    preference: dict[str, dict[str, Any]] = {}
     for sp, rep in reports.items():
         sec = rep.get("splits", {}).get(sp, {})
         for arm, c in (sec.get("arms") or {}).items():
             contrasts.setdefault(sp, {})[arm] = _contrast(c)
             if c.get("vs_fewshot"):
                 vs_prompting.setdefault(sp, {})[arm] = _contrast(c["vs_fewshot"])
-        for arm, c in (sec.get("arms") or {}).items():
-            if c.get("vs_from_arm"):
-                preference[sp] = {"arm": arm, "from_arm": c["vs_from_arm"]["arm"], **_contrast(c["vs_from_arm"])}
         if sec.get("fewshot_vs_base"):
             vs_prompting.setdefault(sp, {})["fewshot"] = _contrast(sec["fewshot_vs_base"])
     curves: dict[str, list[dict[str, Any]]] = {}
@@ -141,12 +139,13 @@ def evidence(study: Any) -> dict[str, Any]:
             "splits": splits, "parts": [{"key": k, "label": l} for k, l in PARTS], "components": comp, "contrasts": contrasts, "seeds": seeds,
             "skills": {sp: dict(v) for sp, v in skills.items()}, "curves": curves, "fixed": fixed[:12], "fixed_total": len(fixed), "fixed_split": sp0,
             "verdict": verdict, "vs_prompting": vs_prompting, "fewshot": ({"k": fs["k"], **_fewshot_meta(study)} if fs.get("k") else None),
-            "team": _team(reports, plan),
+            "questions": _questions(study, reports, plan),
+            "arm_meta": {a: {"label": x.label, "short": x.short, "color": x.color, "role": x.role} for a, x in arms_registry.ARMS.items()},
             "inference": {"plan": {k: v for k, v in aplan.items() if k != "_min_gain"},
                           "secondary": (((reports.get("test") or {}).get("inference") or {}).get("secondary")
                                         or (inf.secondary_family(reports["test"], study) if reports.get("test") else {})),
                           "exploratory": aplan["exploratory"]},
-            "power": power, "forgetting": fr, "preference": preference, "preference_pairs": _pairs_meta(study, preference),
+            "power": power, "forgetting": fr,
             "honesty": "Strict success on synthetic tasks. A gain confirmed by the preregistered rule, with the negative control flat, shows the student learned "
                        "the skill and that the measurement responds to real learning, not to format alone; a suggestive gain does not. It does not show performance on real requests, "
                        "clinical validity or deployment readiness."}
@@ -158,32 +157,44 @@ def _contrast(c: dict) -> dict[str, Any]:
             "p_seeds": (c.get("sign_flip_seeds") or {}).get("p"), "min_p_seeds": (c.get("sign_flip_seeds") or {}).get("min_attainable_p")}
 
 
-def _team(reports: dict, plan: dict) -> dict[str, Any] | None:
-    """Specialists + router: the four systems side by side and the three pre-declared contrasts that take the result apart."""
-    if "specialists" not in plan["arms"]:
-        return None
-    out: dict[str, Any] = {"routing": None}
-    for sp, rep in reports.items():
-        arms = (rep.get("splits", {}).get(sp) or {}).get("arms") or {}
-        if "specialists" not in arms:
+def _questions(study: Any, reports: dict, plan: dict) -> list[dict[str, Any]]:
+    """Every head-to-head comparison the study declared (arm registry), with its result per split, its standing in the
+    Holm-corrected secondary family on the final test, and the extra evidence the arm brings (router accuracy, pair mix)."""
+    from forge.engine import inference as inf
+    fam = (((reports.get("test") or {}).get("inference") or {}).get("secondary")
+           or (inf.secondary_family(reports["test"], study) if reports.get("test") else {}))
+    out = []
+    for arm in plan["arms"]:
+        a = arms_registry.ARMS.get(arm)
+        if not a:
             continue
-        g = lambda a, o: _contrast(((arms.get(a) or {}).get("vs") or {}).get(o) or {}) if ((arms.get(a) or {}).get("vs") or {}).get(o) else None
-        out[sp] = {"rates": {a: (arms.get(a) or {}).get("arm_rate") for a in ("teacher_filtered", "specialists", "specialists_oracle", "specialists_merged")},
-                   "routed_vs_generalist": g("specialists", "teacher_filtered"), "oracle_vs_routed": g("specialists_oracle", "specialists"),
-                   "merged_vs_routed": g("specialists_merged", "specialists")}
-        out["routing"] = rep.get("routing") or out["routing"]
+        for other in a.compare:
+            if other not in plan["arms"]:
+                continue
+            by_split = {}
+            for sp, rep in reports.items():
+                c = ((rep.get("splits", {}).get(sp) or {}).get("arms") or {}).get(arm) or {}
+                v = (c.get("vs") or {}).get(other) or (c.get("vs_from_arm") if (c.get("vs_from_arm") or {}).get("arm") == other else None)
+                if v:
+                    by_split[sp] = _contrast(v)
+            extras: dict[str, Any] = {}
+            if a.extras == "routing":
+                extras["routing"] = next((rep.get("routing") for rep in reports.values() if rep.get("routing")), None)
+            elif a.extras == "pairs":
+                extras["pairs"] = _pairs_meta(study, arm)
+            h = fam.get(f"{arm}-{other}")
+            out.append({"id": f"{arm}-{other}", "arm": arm, "other": other, "role": a.role, "question": a.question,
+                        "title": f"{a.short} vs {arms_registry.ARMS[other].short}", "help": a.help, "results": by_split,
+                        "holm": {"p": h["p"], "p_holm": h["p_holm"], "supported": h["supported"]} if h else None, "extras": extras})
     return out
 
 
-def _pairs_meta(study: Any, preference: dict) -> dict[str, Any] | None:
-    if not preference:
-        return None
-    arm = next(iter(preference.values()))["arm"]
+def _pairs_meta(study: Any, arm: str) -> dict[str, Any] | None:
     out: dict[str, Any] = {}
     for d in sorted((study.root / "datasets" / arm).glob("seed*/manifest.json")):
         m = json.loads(d.read_text(encoding="utf-8"))
         out[d.parent.name] = {k: m.get(k) for k in ("pairs", "on_policy", "near_miss", "student_right", "examined")}
-    return out
+    return out or None
 
 
 def _fewshot_meta(study: Any) -> dict[str, Any]:
@@ -200,7 +211,7 @@ def _prompting(vs: dict, trained: list[str], reports: dict, eq: dict) -> dict[st
     if not sp:
         return None
     c = vs[sp]
-    real = next((a for a in trained if a not in CONTROL_ARMS and a != "dpo" and a in c), None) or next((a for a in trained if a not in CONTROL_ARMS and a in c), None)
+    real = trained[0] if trained[0] in c and trained[0] not in CONTROL_ARMS else next((a for a in trained if a not in CONTROL_ARMS and a in c), None)
     where = "the sealed final test" if sp == "test" else "practice (dev) tasks — provisional"
     out: dict[str, Any] = {"split": sp, "arm": real}
     if c.get("fewshot"):

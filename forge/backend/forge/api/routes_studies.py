@@ -42,6 +42,7 @@ def catalog():
                          for k, v in PROFILES.items()},
             "arms": {k: v for k, v in TRAIN_ARMS.items()}, "stages": STAGES, "gpu_stages": sorted(GPU_STAGES),
             "mvp_arms": ["teacher_filtered"],
+            "registry": __import__("forge.engine.arms", fromlist=["catalog"]).catalog(),   # role, label, question, companions per arm
             # Trainable skills per task-set kind (focus selection); regression-only skills are evaluated, never trained.
             "skills": {"catalog": [{"id": f, "label": knowledge.SKILL_LABEL[f]} for f in ("catalog_lookup", "multi_step_quote", "missing_item")],
                        "docqa": [{"id": f, "label": knowledge.SKILL_LABEL[f]} for f in ("doc_answerable", "doc_unanswerable")]}}

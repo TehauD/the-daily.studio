@@ -72,7 +72,8 @@ def test_dpo_end_to_end_on_tiny_olmo3(tmp_path, monkeypatch):
         s.run_stage(st_, emit=lambda e: None)
     rep_dev = s.analyze(("dev",))
     c = rep_dev["splits"]["dev"]["arms"]["dpo"]
-    assert c["vs_from_arm"]["arm"] == "teacher_filtered" and c["vs_from_arm"]["mean"] is not None
+    assert c["vs"]["teacher_filtered"]["mean"] is not None
     (s.root / "reports" / "analysis_dev.json").write_text(json.dumps(rep_dev))
     e = evidence(s)
-    assert e["preference"]["dev"]["arm"] == "dpo"
+    q = next(x for x in e["questions"] if x["id"] == "dpo-teacher_filtered")
+    assert q["results"]["dev"]["gain"] is not None and q["extras"]["pairs"]["seed0"]["pairs"] >= 1

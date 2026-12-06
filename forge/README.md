@@ -1,4 +1,4 @@
-# FORGE — Local Distillation Lab (v0.35.0)
+# FORGE — Local Distillation Lab (v0.36.0)
 
 A local-first research instrument for **teacher → student LLM distillation on one consumer NVIDIA GPU**.
 A large model you run in LM Studio (the *teacher*) solves tool-use or document-QA tasks. FORGE keeps only its
@@ -12,6 +12,9 @@ no telemetry, original model weights are never modified.
 <sub>Knowledge Graph from a real run (smoke profile, 1 seed: shows the wiring works, not a finding). Edge width = strict success per skill; green = the tuned student.</sub>
 
 ---
+
+> **Feature freeze (from 0.36):** no new capabilities until a real pilot has run on the target hardware
+> (`.\scripts\validate.ps1 -Profile pilot -YesSeal`). Changes until then are fixes and what that run shows is needed.
 
 **Map of the docs:** [docs/HANDBOOK.md](docs/HANDBOOK.md) · **words:** [docs/GLOSSARY.md](docs/GLOSSARY.md)
 

@@ -25,16 +25,19 @@ interface EvidenceT {
   inference?: { plan: { alpha: number; primary: { contrast: string; rule: string }; secondary: { correction: string; supported_if: string }; equivalence: { method: string; margins: Record<string, number> }; retrospective?: boolean };
     secondary: Record<string, { label: string; mean: number | null; ci: (number | null)[]; p: number; p_holm: number; supported: boolean }>; exploratory: string[] };
   vs_prompting: Record<string, Record<string, Contrast>>; fewshot: { k: number; task_ids?: string[]; families?: string[]; sha256?: string } | null; power: PowerT | null; forgetting: ForgettingT | null;
-  team: ({ routing: Record<string, Record<string, { accuracy: number; n: number }> | null> | null } & Record<string, { rates: Record<string, number | null>; routed_vs_generalist: Contrast | null; oracle_vs_routed: Contrast | null; merged_vs_routed: Contrast | null } | unknown>) | null;
-  preference: Record<string, Contrast & { arm: string; from_arm: string }>; preference_pairs: Record<string, { pairs: number; on_policy: number; near_miss: number; student_right: number; examined: number }> | null;
+  questions: Question[]; arm_meta: Record<string, { label: string; short: string; color: string; role: string }>;
 }
 
 const CTRL = "shuffled_control";
 const FS = "fewshot";
-const DPO = "dpo";
-const color = (arm: string) => (arm === "base" ? "var(--s-base)" : arm === "teacher" ? "var(--s-teacher)" : arm === CTRL ? "var(--ink-3)" : arm === FS ? "var(--cat-7)" : arm === DPO ? "var(--cat-5)" : "var(--s-tuned)");
-const TEAM: Record<string, string> = { specialists: "team (routed)", specialists_oracle: "team (perfect router)", specialists_merged: "team merged" };
-const name = (arm: string) => (arm === "base" ? "untrained" : arm === "teacher" ? "teacher" : arm === CTRL ? "negative control" : arm === FS ? "prompted" : arm === DPO ? "+ feedback (DPO)" : TEAM[arm] ?? "trained");
+interface Question { id: string; arm: string; other: string; role: string; question: string; title: string; help: string; results: Record<string, Contrast>;
+  holm: { p: number; p_holm: number; supported: boolean } | null;
+  extras: { routing?: Record<string, Record<string, { accuracy: number; n: number }> | null> | null; pairs?: Record<string, { pairs: number; on_policy: number; near_miss: number; student_right: number; examined: number }> | null } }
+/** Arm names and colours come from the arm registry (sent with the evidence); these cover the measured non-arms. */
+let META: EvidenceT["arm_meta"] = {};
+const color = (arm: string) => (arm === "base" ? "var(--s-base)" : arm === "teacher" ? "var(--s-teacher)" : arm === FS ? "var(--cat-7)" : META[arm]?.color ?? "var(--s-tuned)");
+const name = (arm: string) => (arm === "base" ? "untrained" : arm === "teacher" ? "teacher" : arm === FS ? "prompted" : arm === "teacher_filtered" ? "trained" : META[arm]?.short ?? "trained");
+const isPrimaryish = (arm: string) => arm !== CTRL && !["feedback", "team"].includes(META[arm]?.role ?? "");
 const pp = (v: number | null | undefined) => (v == null ? "—" : `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(1)} pts`);
 const VERDICT: Record<string, { tone: "good" | "warn" | "crit" | "default"; icon: "check" | "alert" | "info"; title: string }> = {
   learned_and_valid: { tone: "good", icon: "check", title: "Learned — and the measurement passes its control" },
@@ -135,7 +138,7 @@ const INK: Record<Tone, string> = { good: "text-good-ink", warn: "text-warn-ink"
 
 /** The four questions a reviewer asks, each answered in plain words first. */
 function tiles(d: EvidenceT, split: string): Tile[] {
-  const real = d.study.arms.find((a) => a !== CTRL && a !== DPO && !TEAM[a]) ?? d.study.arms.find((a) => a !== CTRL);
+  const real = d.study.arms.find(isPrimaryish) ?? d.study.arms.find((a) => a !== CTRL);
   const c = real ? d.contrasts[split]?.[real] : undefined;
   const ctl = d.contrasts[split]?.[CTRL];
   // The other split (practice, when the verdict is on the final test): the same preregistered rule, applied here.
@@ -190,33 +193,29 @@ function Scorecard({ items }: { items: Tile[] }) {
   );
 }
 
-type TeamSplit = { rates: Record<string, number | null>; routed_vs_generalist: Contrast | null; oracle_vs_routed: Contrast | null; merged_vs_routed: Contrast | null };
-/** Specialists + router: four systems side by side and the three contrasts that take the result apart. */
-function TeamPanel({ d, split, expert }: { d: EvidenceT; split: string; expert: boolean }) {
-  const t = (d.team as Record<string, unknown>)[split] as TeamSplit | undefined;
-  const routing = d.team!.routing;
-  const acc = routing ? Object.entries(routing).map(([sd, r]) => [sd, r?.[split]?.accuracy] as const).filter(([, a]) => a != null) : [];
+/** Every other question the study declared (arm registry): one card per comparison, judged in the secondary family. */
+function Questions({ d, split, expert }: { d: EvidenceT; split: string; expert: boolean }) {
+  const qs = d.questions.filter((q) => q.results[split] || q.results.test || q.results.dev);
+  if (!qs.length) return null;
+  const roles = [...new Set(qs.map((q) => q.role))];
   return (
-    <section id="ev-team" className="scroll-mt-4" aria-label="A team of specialists or one generalist">
-      <Panel title="A team of specialists, or one generalist?" prov={<Prov kind="measured" source="same tasks, same scoring" />}
-        right={<Explain title="Specialists + router" what={<>One small adapter per skill, each trained only on that skill, and a router that reads the request and picks the expert. All experts share the base model, so the team fits the same GPU.</>}
-          read={<ul className="list-disc space-y-1 pl-4"><li><b>Team vs generalist</b>: does splitting the work pay off?</li><li><b>Perfect router vs real router</b>: what routing mistakes cost — if this is large, improve the router, not the experts.</li><li><b>Merged vs routed</b>: the experts' changes averaged into one adapter — if it matches the team, you don't need a router at all.</li></ul>}
-          math={<p>Router: multinomial naive Bayes on the request's words and word pairs, fitted on training requests only. Contrasts: crossed bootstrap over seeds × task groups; Holm-corrected with the other secondary comparisons on the final test.</p>} />}>
-        {!t ? <Empty icon="dot">Analyse the study to compare the team with the generalist.</Empty> : (<>
-          <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {(["teacher_filtered", "specialists", "specialists_oracle", "specialists_merged"] as const).map((a) => (
-              <div key={a} className="rounded-[var(--radius)] border border-line p-2.5"><div className="text-[11.5px] text-ink-3">{a === "teacher_filtered" ? "one generalist" : name(a)}</div>
-                <div className="num font-mono text-[20px] text-ink">{fmtPct(t.rates[a])}</div></div>))}
-          </div>
-          <div className="grid gap-3 md:grid-cols-3">
-            {t.routed_vs_generalist && <GainCard expert={expert} title="Team vs one generalist" c={t.routed_vs_generalist} tone="var(--cat-3)" sub="does splitting the work pay off?" />}
-            {t.oracle_vs_routed && <GainCard expert={expert} title="Perfect router vs real router" c={t.oracle_vs_routed} tone="var(--cat-4)" sub="what routing mistakes cost" />}
-            {t.merged_vs_routed && <GainCard expert={expert} title="Merged vs routed" c={t.merged_vs_routed} tone="var(--cat-7)" sub="could one merged adapter replace the router?" />}
-          </div>
-          {acc.length > 0 && <p className="mt-2 text-[12.5px] text-ink-2">Router accuracy on {split === "test" ? "the final test" : "practice tasks"}: {acc.map(([sd, a]) => `seed ${sd} ${fmtPct(a)}`).join(" · ")}.</p>}
-          <p className="mt-1 text-[11.5px] text-ink-3">Secondary comparisons: they count only if they survive the Holm correction (see "How each comparison is judged").</p>
-        </>)}
-      </Panel>
+    <section id="ev-questions" className="scroll-mt-4 space-y-3" aria-label="Other questions this study asked">
+      <h2 className="pt-2 text-[15px] font-semibold text-ink">Other questions this study asked <span className="font-normal text-ink-3">— each a secondary comparison, judged together (Holm) on the final test</span></h2>
+      {roles.map((role) => (
+        <div key={role} className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {qs.filter((q) => q.role === role).map((q) => {
+            const c = q.results[split];
+            return (
+              <div key={q.id} className="flex flex-col gap-2 rounded-[var(--radius)] border border-line bg-surface p-3">
+                <div><div className="text-[13px] font-semibold text-ink">{q.question}</div>
+                  <div className="text-[11.5px] text-ink-3">{q.title}{q.holm ? <> · {q.holm.supported ? <Badge tone="good">supported</Badge> : <Badge>not supported</Badge>}{expert ? ` Holm p ${q.holm.p_holm < 0.001 ? "< 0.001" : q.holm.p_holm.toFixed(3)}` : ""}</> : split === "dev" ? " · practice tasks: exploratory" : ""}</div></div>
+                {c ? <GainCard expert={expert} title={q.title} c={c} tone={color(q.arm)} sub={`${name(q.arm)} ${fmtPct(c.arm_rate)} vs ${name(q.other)} ${fmtPct(c.control_rate)}`} />
+                  : <Empty icon="dot">Not measured on {split === "test" ? "the final test" : "practice tasks"} yet.</Empty>}
+                {q.extras.routing && <p className="text-[12px] text-ink-2">Router accuracy on {split === "test" ? "the final test" : "practice tasks"}: {Object.entries(q.extras.routing).map(([sd, r]) => r?.[split] ? `seed ${sd} ${fmtPct(r[split].accuracy)}` : null).filter(Boolean).join(" · ") || "—"}.</p>}
+                {q.extras.pairs && <p className="text-[12px] text-ink-2">Feedback pairs: {Object.entries(q.extras.pairs).map(([sd, m]) => `${sd}: ${m.pairs} (${m.on_policy} from its own mistakes, ${m.near_miss} near-miss; already right on ${m.student_right} of ${m.examined})`).join(" · ")}.</p>}
+                {q.help && <p className="text-[11.5px] text-ink-3">{q.help}</p>}
+              </div>); })}
+        </div>))}
     </section>
   );
 }
@@ -259,7 +258,8 @@ export default function Evidence() {
   const [sp, setSp] = useState<string | null>(null);
   const split = sp && d?.splits.includes(sp) ? sp : d?.splits[0] ?? null;
   const order = useMemo(() => (d && split ? ["base", FS, ...d.study.arms.filter((a) => a !== CTRL), ...d.study.arms.filter((a) => a === CTRL), "teacher"].filter((a) => d.components[split]?.[a]) : []), [d, split]);
-  const real = d?.study.arms.find((a) => a !== CTRL && a !== DPO && !TEAM[a]) ?? d?.study.arms.find((a) => a !== CTRL);
+  if (d) META = d.arm_meta ?? {};
+  const real = d?.study.arms.find(isPrimaryish) ?? d?.study.arms.find((a) => a !== CTRL);
   const v = d ? VERDICT[d.verdict.status] ?? VERDICT.not_measured : null;
   const con = d && split ? d.contrasts[split] ?? {} : {};
   const vp = d && split ? d.vs_prompting?.[split] ?? {} : {};
@@ -325,24 +325,7 @@ export default function Evidence() {
             </details>
           </section>
 
-          {d.team && split && <TeamPanel d={d} split={split} expert={expert} />}
-          {d.study.arms.includes(DPO) && (
-            <section id="ev-feedback" className="scroll-mt-4" aria-label="Did feedback help">
-              <Panel title="Did feedback help? Preference learning on top of distillation" prov={<Prov kind="measured" source="verified preference pairs, training split only" />}
-                right={<Explain title="Preference learning (DPO)" what={<>After distillation, the student answered the training prompts itself. Wherever its action differed from the teacher's verified one, that pair — verified answer preferred, the student's own mistake rejected — became feedback. DPO then nudged the distilled model toward the preferred answers.</>}
-                  read={<ul className="list-disc space-y-1 pl-4"><li>The gain here is <b>feedback over distillation alone</b>: the DPO model against the distilled model it started from, same seeds, same tasks.</li><li><b>On-policy</b> pairs come from the student's own mistakes; <b>near-miss</b> pairs (right format, wrong content) are used only where it was already right.</li></ul>}
-                  math={<p>L = −log σ(β·[(log π(y⁺|x) − log π_ref(y⁺|x)) − (log π(y⁻|x) − log π_ref(y⁻|x))]), β = 0.1; π_ref = the distilled model, frozen.</p>} />}>
-                {split && d.preference?.[split] ? (
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <GainCard expert={expert} title="Feedback (DPO) vs distillation alone" c={d.preference[split]} tone={color(DPO)} sub={`with feedback ${fmtPct(d.preference[split].arm_rate)} vs distilled ${fmtPct(d.preference[split].control_rate)}`} />
-                    <div className="rounded-[var(--radius)] border border-line p-3 text-[12px] text-ink-2">
-                      <div className="text-[12.5px] font-medium text-ink">The feedback it learned from</div>
-                      {Object.entries(d.preference_pairs ?? {}).map(([sd, m]) => <div key={sd} className="mt-1">{sd}: <b className="text-ink">{m.pairs}</b> pairs — {m.on_policy} from its own mistakes, {m.near_miss} near-miss; already right on {m.student_right} of {m.examined} prompts.</div>)}
-                      <div className="mt-2 text-[11.5px] text-ink-3">Few on-policy pairs means the distilled student was already right on most training prompts: feedback then has little to teach.</div>
-                    </div>
-                  </div>) : <Empty icon="dot">Analyse the study to compare feedback with distillation alone.</Empty>}
-              </Panel>
-            </section>)}
+          {split && <Questions d={d} split={split} expert={expert} />}
           <div className="grid gap-4 xl:grid-cols-2 [&>*]:min-w-0">
             <section id="ev-prompting" className="scroll-mt-4" aria-label="Better than just prompting">
               <Panel title="Better than just prompting?" prov={<Prov kind="measured" source={d.fewshot ? `${d.fewshot.k} training examples in the prompt` : "not measured"} />}>

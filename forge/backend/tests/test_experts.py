@@ -62,4 +62,6 @@ def test_specialists_end_to_end_on_tiny_olmo3(tmp_path, monkeypatch):
     assert any(k.startswith("specialists/seed0/") for k in seal) and "specialists/seed0/router" in seal
     (s.root / "reports" / "analysis_dev.json").write_text(json.dumps(rep))
     e = evidence(s)
-    assert e["team"]["dev"]["routed_vs_generalist"]["gain"] is not None and e["team"]["routing"]["0"]["dev"]["accuracy"] is not None
+    qs = {x["id"]: x for x in e["questions"]}
+    assert {"specialists-teacher_filtered", "specialists_oracle-specialists", "specialists_merged-specialists"} <= set(qs)
+    assert qs["specialists-teacher_filtered"]["results"]["dev"]["gain"] is not None and qs["specialists-teacher_filtered"]["extras"]["routing"]["0"]["dev"]["accuracy"] is not None
