@@ -65,23 +65,67 @@ Everything the site owner does in Cloudflare (and GitHub) to run the-daily.studi
   - Then: **Block** for 10 seconds
   
   A person signing in makes two or three requests, so only scripts hit this.
-- [ ] *Custom rules* (2.69) ▸ Create rule — blocks the same short list of scanner-bait paths the Worker tarpits (`worker/honeypot.mjs`), a step earlier still, at Cloudflare's edge, before the Worker ever runs:
+- [ ] *Custom rules* (2.69) ▸ Create rule: blocks the usual scanner-bait paths at Cloudflare's edge, before the Worker ever runs. It is wider than the Worker's list (`worker/honeypot.mjs`), because a rule here can match any part of a path or its ending, while the Worker only sees the exact paths and folders listed in `wrangler.jsonc`:
   - Name: `honeypot-block`
-  - Use the **Expression Editor** (not the dropdown builder — it can't express `starts_with` or a path list in one rule) and paste:
+  - Use the **Expression Editor** (not the dropdown builder) and paste:
     ```
-    lower(http.request.uri.path) in {"/.env" "/.env.local" "/.env.production" "/.env.development" "/.env.bak" "/.git/config" "/.git/head" "/wp-login.php" "/xmlrpc.php" "/.aws/credentials" "/.docker/config.json" "/.vscode/sftp.json" "/config.php" "/configuration.php" "/admin.php" "/.htaccess" "/.htpasswd" "/id_rsa" "/id_rsa.pub"}
-    or starts_with(lower(http.request.uri.path), "/wp-admin/")
-    or starts_with(lower(http.request.uri.path), "/wp-content/")
-    or starts_with(lower(http.request.uri.path), "/phpmyadmin/")
-    or starts_with(lower(http.request.uri.path), "/.git/")
-    or starts_with(lower(http.request.uri.path), "/.aws/")
-    or starts_with(lower(http.request.uri.path), "/.vscode/")
-    or starts_with(lower(http.request.uri.path), "/.docker/")
+    (
+      lower(http.request.uri.path) contains "/.env"
+      or lower(http.request.uri.path) contains "/.git"
+      or lower(http.request.uri.path) contains "/.svn"
+      or lower(http.request.uri.path) contains "/.hg"
+      or lower(http.request.uri.path) contains "/.docker"
+      or lower(http.request.uri.path) contains "/.aws"
+      or lower(http.request.uri.path) contains "/.ssh"
+      or lower(http.request.uri.path) contains "/.terraform"
+      or lower(http.request.uri.path) contains "/.vscode"
+      or lower(http.request.uri.path) contains "/.idea"
+      or lower(http.request.uri.path) contains "/.ds_store"
+      or lower(http.request.uri.path) contains "/.htaccess"
+      or lower(http.request.uri.path) contains "/.htpasswd"
+      or lower(http.request.uri.path) contains "/wp-"
+      or lower(http.request.uri.path) contains "/xmlrpc.php"
+      or lower(http.request.uri.path) contains "/phpmyadmin"
+      or lower(http.request.uri.path) contains "/adminer"
+      or lower(http.request.uri.path) contains "/cgi-bin"
+      or lower(http.request.uri.path) contains "/web-inf"
+      or lower(http.request.uri.path) contains "/vendor/phpunit"
+      or lower(http.request.uri.path) contains "/telescope/requests"
+      or lower(http.request.uri.path) contains "/actuator"
+      or lower(http.request.uri.path) contains "/_profiler"
+      or lower(http.request.uri.path) contains "/server-status"
+      or lower(http.request.uri.path) contains "/server-info"
+      or lower(http.request.uri.path) contains "/id_rsa"
+      or lower(http.request.uri.path) in {"/api/config" "/config" "/config.json" "/config.yml" "/config.js"}
+      or ends_with(lower(http.request.uri.path), ".php")
+      or ends_with(lower(http.request.uri.path), ".asp")
+      or ends_with(lower(http.request.uri.path), ".aspx")
+      or ends_with(lower(http.request.uri.path), ".jsp")
+      or ends_with(lower(http.request.uri.path), ".cgi")
+      or ends_with(lower(http.request.uri.path), ".sql")
+      or ends_with(lower(http.request.uri.path), ".sql.gz")
+      or ends_with(lower(http.request.uri.path), ".sqlite")
+      or ends_with(lower(http.request.uri.path), ".sqlite3")
+      or ends_with(lower(http.request.uri.path), ".bak")
+      or ends_with(lower(http.request.uri.path), ".backup")
+      or ends_with(lower(http.request.uri.path), ".old")
+      or ends_with(lower(http.request.uri.path), ".orig")
+      or ends_with(lower(http.request.uri.path), ".swp")
+      or ends_with(lower(http.request.uri.path), ".zip")
+      or ends_with(lower(http.request.uri.path), ".tar.gz")
+      or ends_with(lower(http.request.uri.path), ".tgz")
+      or ends_with(lower(http.request.uri.path), ".7z")
+      or lower(http.user_agent) contains "tlm-audit-scanner"
+    )
     ```
   - Then: **Block**.
+  - **What it matches:** hidden tooling folders and files (`/.env`, `/.git`, `/.svn`, `/.aws`, `/.ssh`, `/.vscode`, `/.DS_Store`, `/.htaccess`…), WordPress and PHP stacks (`/wp-`, `xmlrpc.php`, phpMyAdmin, Adminer, phpunit), Java and server-status endpoints (`/actuator`, `/web-inf`, `/server-status`), a few config paths (`/config`, `/config.json`, `/api/config`), and anything *ending* in a file type this site never serves (`.php`, `.asp`, `.jsp`, `.sql`, `.bak`, `.zip`, `.tar.gz`…). It also blocks one known abusive scanner by its User-Agent (`tlm-audit-scanner`). The path is lower-cased first, so `/.ENV` and `/WP-Login.php` match too.
+  - **What it leaves alone:** `/.well-known/` (security.txt and similar) stays open on purpose, and none of the site's own 98 or so paths match; the list was simulated against every page, guide, room, data file and font in `dist/` before it was written down. If a new page or file type of your own ever matches, remove that clause.
+  - **Size:** the expression is about 2.6 KB; Cloudflare's limit is 4,096 characters. If the editor ever complains (or you add more), split it into two rules (the `ends_with` lines and the User-Agent clause in a second one called `honeypot-block-2`), which costs one more of the free plan's slots.
+  - **Optional:** if your plan offers it, wrap the path in `url_decode(...)` (`lower(url_decode(http.request.uri.path))`) so encoded forms (`%2e%65nv`) match as well; the Free plan does not always allow it.
   - This uses 1 of the free plan's 5 Custom Rule slots (checked against Cloudflare's current docs, November 2026); the `/auth/` rate limit above is a separate quota (1 of 1 on Free) and doesn't compete with it.
-  - **What this changes:** with the rule on, these paths are blocked at the edge and never reach the Worker at all — the tarpit in `worker/honeypot.mjs` (and its auto-block, Part I) never gets the chance to run for anything on this exact list, because the block already happened first. Both are still worth keeping: this list and the Worker's don't have to be kept in lockstep (miss a path here and the Worker still tarpits it), and the honeypot's auto-block (Part I) extends the same protection to any IP abusive enough to earn it, on paths beyond whatever this rule happens to name.
-  - **Check, after saving:** `curl -sI https://the-daily.studio/.env` should show `403` (or whatever status your Block action is configured to send) immediately — no multi-second wait, unlike the tarpit.
+  - **What this changes:** with the rule on, anything it matches is blocked at the edge and never reaches the Worker, so the tarpit in `worker/honeypot.mjs` (and its auto-block, Part I) does not run for those requests. Both are still worth keeping: the Worker's list is the fallback if the rule is ever off or edited, it also feeds `scan-guard` (Part J), which scores what an address asks for, and the auto-block extends the same protection to repeat visitors.
+  - **Check, after saving:** `curl -sI https://the-daily.studio/.env` and `curl -sI https://the-daily.studio/anything.php` should both show `403` immediately (no multi-second wait, unlike the tarpit), and `curl -sI https://the-daily.studio/.well-known/security.txt` should not be blocked. Then watch *Security ▸ Events* for a day: every row from this rule should be a probe, not a person.
 
 **Security ▸ Bots**
 - [ ] **Bot Fight Mode: off**, and **JavaScript detections: off**. They inject a script and set a `cf_clearance` cookie, which the privacy policy says the site doesn't do. The WAF and rate limit above cover abuse.

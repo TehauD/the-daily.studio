@@ -41,7 +41,41 @@ export const FEATURES = [
 
 const NAV = [
   ['guide/', 'Guide'], ['guide/getting-started/', 'Start'], ['guide/write-a-song-over-a-beat/', 'Write'], ['guide/sing-record-and-tune/', 'Sing'], ['guide/record-guitar-and-voice/', 'Record'], ['guide/guitar-tones-and-rig/', 'Tones'], ['guide/split-song-into-stems/', 'Stems'],
-  ['guide/chords-tab-and-lyrics/', 'Chords & tab'], ['guide/hum-to-song/', 'Hum'], ['guide/live-visuals-and-stage-show/', 'Stage'], ['guide/perform-and-share/', 'Perform'], ['guide/keep-your-studio-in-sync/', 'Sync'], ['guide/about/', 'About']
+  ['guide/chords-tab-and-lyrics/', 'Chords & tab'], ['guide/hum-to-song/', 'Hum'], ['guide/live-visuals-and-stage-show/', 'Stage'], ['guide/perform-and-share/', 'Perform'], ['guide/keep-your-studio-in-sync/', 'Sync'], ['guide/your-data/', 'Your data'], ['guide/about/', 'About']
+];
+
+/** the guide in four groups, in the order a person works: the menu and the guide's first page both read this */
+const GROUPS = [
+  ['Start', ['getting-started']],
+  ['Write and sing', ['write-a-song-over-a-beat', 'sing-record-and-tune', 'hum-to-song', 'chords-tab-and-lyrics']],
+  ['Record and sound', ['record-guitar-and-voice', 'guitar-tones-and-rig', 'split-song-into-stems']],
+  ['Play and keep', ['live-visuals-and-stage-show', 'perform-and-share', 'keep-your-studio-in-sync', 'your-data']],
+];
+const LABEL = { 'getting-started': 'Getting started', 'write-a-song-over-a-beat': 'Write over a beat', 'sing-record-and-tune': 'Sing and tune', 'hum-to-song': 'Hum a song', 'chords-tab-and-lyrics': 'Chords, tab, lyrics', 'record-guitar-and-voice': 'Record and loop', 'guitar-tones-and-rig': 'Guitar tones', 'split-song-into-stems': 'Split into stems', 'live-visuals-and-stage-show': 'Stage show', 'perform-and-share': 'Perform and share', 'keep-your-studio-in-sync': 'Sync and backup', 'your-data': 'Your data' };
+
+/** the order the guides are read in: "Next up" at the foot of each page follows it */
+const FLOW = ['getting-started', 'hum-to-song', 'write-a-song-over-a-beat', 'sing-record-and-tune', 'chords-tab-and-lyrics', 'record-guitar-and-voice', 'guitar-tones-and-rig', 'split-song-into-stems', 'live-visuals-and-stage-show', 'perform-and-share', 'keep-your-studio-in-sync', 'your-data'];
+/** the strip under each title: roughly how long, what you need, what you end with (times are rough, not measured) */
+const META = {
+  'getting-started': ['2 min', 'Any microphone', 'A sample on your shelf'],
+  'hum-to-song': ['2 min', 'A microphone', 'A song with a band, from your hum'],
+  'write-a-song-over-a-beat': ['5 min', 'Speakers or headphones', 'A song with a beat, chords and words'],
+  'sing-record-and-tune': ['5 min', 'A microphone and headphones', 'A vocal take, in key'],
+  'chords-tab-and-lyrics': ['5 min', 'A recording or a song file', 'Chords, tab and lyrics on one sheet'],
+  'record-guitar-and-voice': ['5 min', 'An interface or a microphone', 'A take on its own lane'],
+  'guitar-tones-and-rig': ['3 min', 'A guitar and an input', 'A tone saved as a preset'],
+  'split-song-into-stems': ['A few min', 'A song file you may use', 'Drums, bass, vocals and the rest, apart'],
+  'live-visuals-and-stage-show': ['5 min', 'A second screen (optional)', 'A show ready to run'],
+  'perform-and-share': ['5 min', 'A song to play', 'A performance, recorded and shareable'],
+  'keep-your-studio-in-sync': ['3 min', 'Chrome or Edge, a cloud-drive folder', 'The same studio on every computer'],
+  'your-data': ['2 min', 'Any computer', 'A backup zip you can open anywhere'],
+};
+/** the first page asks what you want to do, not which tool you want */
+const GOALS = [
+  ['⬢', 'Catch an idea', 'Record a sound and keep it', 'getting-started', '2 min'], ['🎵', 'Turn a hum into a song', 'A band plays it back', 'hum-to-song', '2 min'],
+  ['🥁', 'Write over a beat', 'Beat, chords and words', 'write-a-song-over-a-beat', '5 min'], ['🎤', 'Record and tune a vocal', 'Sing over the band', 'sing-record-and-tune', '5 min'],
+  ['🎸', 'Play through an amp', 'A full pedalboard', 'guitar-tones-and-rig', '3 min'], ['🎧', 'Learn a song', 'Split it, mute your part', 'split-song-into-stems', 'A few min'],
+  ['💡', 'Put on a show', 'Lights and an LED wall', 'live-visuals-and-stage-show', '5 min'], ['🔄', 'Keep it on every computer', 'Sync and back up', 'keep-your-studio-in-sync', '3 min'],
 ];
 
 /* ------------------------------------------------------------------ the pages
@@ -56,9 +90,9 @@ export const PAGES = [
     img: { src: 'start.webp', alt: 'The first page of the-daily.studio: a gold Record hexagon in a field of hexagons, under the words Begin with a sound, with Samples, Rooms and Control room underneath', w: 1280, h: 720 },
     sections: [
       { h: 'Start in a minute', ol: ['Open the studio and press the gold Record hexagon. Allow the microphone when your browser asks.', 'Hum, sing or play something. Press stop, trim the ends, and keep it as a sample.', 'Put the sample into a song, or pick a room (Writing room, Stage, Practice room or Control room) and keep going.'] },
-      { h: 'Pick a topic', topics: true }
+      { h: 'What do you want to do?', topics: true }
     ],
-    glanceKick: 'New lately', glanceTitle: 'What is new', glanceLast: true,
+    glanceKick: 'New lately', glanceTitle: 'What is new', glanceLast: true, glanceOff: true,
     glance: [['⬢', 'Record first', 'Press the gold hexagon, record a sound and keep it as a sample for any song.'], ['🚪', 'Rooms', 'Writing room, Stage, Practice room and Control room, put in order for how you play.'], ['🎯', 'Set up for you', 'Say whether you sing, play guitar, are new or produce, and the studio leads with what you need.'], ['🎚', 'Vocal tuning', 'Put a vocal in key, gently or hard, and get the original back any time.'], ['🔗', 'Send a song as a link', 'The chords, words and beat travel inside the link. Nothing is uploaded.']],
     limits: ['It is not a plugin host: there is no VST, AU or ASIO support, and the effects are built in.', 'It is not a full desktop DAW. It is a fast, private sketchpad and practice room that also records, mixes and exports.', 'The stem splitter, the chord finder and the tab transcriber are light, private tools that give good estimates, not studio-grade results.'],
     faq: [
@@ -70,7 +104,7 @@ export const PAGES = [
       ['How accurate are the chords and the tab?', 'They are estimates. Chords from a clear recording are usually good; dense mixes can fool them. On the built-in synthetic self-test the tab detector scores about 87 % F1, and real rooms and heavy distortion do worse.'],
       ['Who makes it?', 'Tehau (Tehau DeBarthe), a musician and software engineer, as an open-source project. The source, the licence and the third-party notices are public.']
     ],
-    related: ['getting-started', 'record-guitar-and-voice', 'keep-your-studio-in-sync']
+    related: []
   },
   {
     slug: 'getting-started', blurb: 'Pick what you want to do; a short guided session shows you how.', ico: '🧭', title: 'Getting started: your first song in two minutes',
@@ -298,6 +332,27 @@ export const PAGES = [
     related: ['getting-started', 'record-guitar-and-voice', 'perform-and-share']
   },
   {
+    slug: 'your-data', blurb: 'Take every song and recording out as plain files, any time.', ico: '🗜', title: 'Your data: back up and take your songs with you',
+    description: 'Back up every song, take and sample to one zip, and open it anywhere: plain text, JSON and WAV files. No account, no lock-in. What is in it and how to restore.',
+    h1: 'Your data, in plain files', eyebrow: 'Your data',
+    lead: 'Everything you make lives on your device, and it can leave as ordinary files: text, JSON and WAV. No account, nothing held back, and you can open it without the studio.',
+    glance: [['📝', 'song.md', 'Each song as plain text: title, key, tempo, chords bar by bar, lyrics. Open it in any editor.'], ['🧩', 'arrangement.json', 'The whole song as data: sections, band, mix and every take.'], ['🎙', 'WAV audio', 'Every take and sample as a WAV your DAW opens. Backups keep 16-bit; mixdowns are 24-bit.'], ['🎹', 'MIDI and chord sheets', 'The band’s parts as MIDI, and chords over lyrics as .txt or ChordPro.'], ['📁', 'A sync folder', 'Folder sync keeps the same files in a folder you choose, so they are yours too.']],
+    sections: [
+      { h: 'Back up and take it with you', ol: ['Open ☰ Songs ▸ All songs and press Back up all songs. You get one zip.', 'Unzip it. Every song has its own folder, with its text, its data and its audio.', 'Open song.md in any text editor, and drag the WAV files into any audio editor or DAW.', 'To bring it all back, open ☰ Songs ▸ Open a file and choose the zip.'] },
+      { h: 'Where your work lives', p: ['The studio keeps your songs, recordings and samples inside your browser, on your device. Nothing is kept on a server, and there is no account to lose. The catch is that a browser can clear its storage, for example in a private window, after clearing site data, or on Safari after about a week away. A backup zip, or a synced folder, is the copy that is really yours.'] },
+      { h: 'Take just one thing', p: ['One song, with its takes and backing track, can be saved on its own as a .daily-song.zip. A mixdown, a single take, a chord sheet (.txt or ChordPro) and the band’s parts as MIDI each have their own export.'] },
+      { h: 'The formats, written down', p: ['Every field of the backup is described in the project’s docs, in the file DATA_FORMAT.md in the studio’s repository on GitHub, with a real example from the app itself. The files say which version of the format they are, so they can still be read later.'] }
+    ],
+    limits: ['A backup does not contain this device’s settings (audio devices, input levels, layout) or your sync sign-in. Settings can be exported on their own.', 'Restoring a backup adds its songs as new copies, so restoring twice gives you two of each song. Samples are matched by id and are never doubled.', 'The zip is not encrypted. Keep it somewhere you trust.'],
+    faq: [
+      ['Can I leave and take everything with me?', 'Yes. Back up all songs gives you every song, take and sample as plain files. Nothing is converted to a format only the studio can read.'],
+      ['Can I open my songs without the studio?', 'Yes. song.md is plain text, arrangement.json is ordinary JSON and the audio is WAV. Any text editor and any audio editor will do.'],
+      ['Will the format change?', 'It is versioned. If it ever changes in a way that breaks old files, the version number changes and the studio keeps reading the old one.'],
+      ['Is anything uploaded when I back up?', 'No. The zip is made in your browser and saved to your computer. Nothing leaves your device.']
+    ],
+    related: ['keep-your-studio-in-sync', 'getting-started', 'record-guitar-and-voice']
+  },
+  {
     /* 2.53: who made it, and why: the story from Help ▸ About, as a page of its own that people and search engines can find */
     slug: 'about', about: true, photo: true, ico: '🎸',
     title: 'Tehau — Musician, Engineer & Creator of the-daily.studio', fullTitle: 'Tehau — Musician, Engineer & Creator of the-daily.studio',
@@ -391,18 +446,18 @@ a{color:var(--link);text-underline-offset:3px}a:focus-visible,summary:focus-visi
 header.top{position:sticky;top:0;z-index:20;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
 header.top .bar{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left))}
 .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:800 16px var(--display);letter-spacing:-.01em;flex:none}.brand svg{width:30px;height:30px}.brand .tld{color:var(--accent)}
-.menu{position:relative;margin-left:auto}.menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--raise);font:700 14px var(--sans)}.menu summary::-webkit-details-marker{display:none}.menu summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}.menu[open] summary::after{transform:rotate(225deg)}
-.menu nav.pages{position:absolute;right:0;top:calc(100% + 10px);width:min(560px,calc(100vw - 36px));display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);box-shadow:var(--shadow)}
+.menu{position:relative;margin-left:auto}.menu summary{white-space:nowrap;list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--raise);font:700 14px var(--sans)}.menu summary::-webkit-details-marker{display:none}.menu summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}.menu[open] summary::after{transform:rotate(225deg)}
+.menu nav.pages{position:absolute;right:0;top:calc(100% + 10px);width:min(660px,calc(100vw - 36px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);box-shadow:var(--shadow)}
 nav.pages a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--text);text-decoration:none;font:600 14.5px var(--sans)}nav.pages a:hover{background:var(--soft)}nav.pages a[aria-current]{background:var(--soft);color:var(--accent)}
 a.open{white-space:nowrap;display:inline-flex;align-items:center;padding:10px 18px;border-radius:999px;background:linear-gradient(158deg,#ffe08a,var(--accent2) 55%,#c4841a);color:var(--ink);font:800 14px var(--sans);text-decoration:none;box-shadow:0 6px 22px var(--glow)}a.open:hover{filter:brightness(1.06)}
 main{padding-top:30px;padding-bottom:64px}nav.crumbs{font-size:13px;color:var(--muted);margin-bottom:22px}nav.crumbs a{color:var(--muted)}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font:800 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);margin:0 0 16px}
-h1{font:800 clamp(34px,6.4vw,64px)/1.03 var(--display);letter-spacing:-.035em;margin:0 0 18px;max-width:18ch;text-wrap:balance}
-h2{font:800 clamp(24px,3.4vw,32px)/1.18 var(--display);letter-spacing:-.025em;margin:0 0 14px}
-p{margin:0 0 14px}p.lead{font-size:clamp(18px,2.3vw,22px);line-height:1.55;color:var(--muted);margin:0 0 26px;max-width:46ch;text-wrap:pretty}
-.ctas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 34px}.cta,.cta2,.cta3{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;font:800 15px var(--sans);text-decoration:none;transition:transform .15s,filter .15s,border-color .15s}
+h1{font:800 clamp(34px,6.4vw,64px)/1.05 var(--display);letter-spacing:-.03em;margin:0 0 18px;max-width:18ch;text-wrap:balance}
+h2{font:700 clamp(24px,3.4vw,30px)/1.2 var(--display);letter-spacing:-.012em;margin:0 0 16px;text-wrap:balance}
+p{margin:0 0 16px;text-wrap:pretty}.nb{white-space:nowrap}p.lead{font-size:clamp(18px,2.3vw,22px);line-height:1.55;color:var(--muted);margin:0 0 26px;max-width:46ch;text-wrap:pretty}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 34px}.cta,.cta2,.cta3{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;font:700 15px var(--sans);letter-spacing:-.005em;text-decoration:none;transition:transform .15s,filter .15s,border-color .15s}
 .cta{background:linear-gradient(158deg,#ffe08a,var(--accent2) 55%,#c4841a);color:var(--ink);box-shadow:0 10px 30px var(--glow)}.cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
-.cta2{border:1px solid var(--line);color:var(--text);background:var(--glass);backdrop-filter:blur(10px)}.cta2:hover{border-color:var(--accent)}.cta3{padding:14px 6px;color:var(--muted);font-weight:700}.cta3:hover{color:var(--text)}
+.cta2{border:1px solid var(--line);color:var(--text);background:var(--glass);backdrop-filter:blur(10px)}.cta2:hover{border-color:var(--accent)}.cta3{padding:14px 6px;color:var(--muted);font-weight:600}.cta2{font-weight:600;font-size:14.5px;padding:12px 20px}.cta3:hover{color:var(--text)}
 p.sub{font:600 20px/1.4 var(--sans);margin:0 0 4px}p.tag{font-size:14px;color:var(--muted);margin:0}
 .who{display:flex;align-items:center;gap:22px;margin:0 0 26px}.who img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:1px solid var(--line);box-shadow:var(--shadow);flex:none}
 figure{margin:0 0 30px}figure .frame{border-radius:20px;border:1px solid var(--line);background:var(--raise);box-shadow:var(--shadow);overflow:hidden}figure .dots{display:flex;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--soft)}figure .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}figure .dots i:nth-child(1){background:#ff6a6c}figure .dots i:nth-child(2){background:#f2b632}figure .dots i:nth-child(3){background:#46c47e}
@@ -410,7 +465,7 @@ figure img{display:block;width:100%;height:auto}figcaption{font-size:13px;color:
 nav.jump{position:sticky;top:57px;z-index:10;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px 40px;padding:8px 4px;background:linear-gradient(var(--bg) 60%,transparent)}nav.jump::-webkit-scrollbar{display:none}
 nav.jump a{flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--raise);color:var(--muted);text-decoration:none;font:700 13.5px var(--sans)}nav.jump a:hover{color:var(--text);border-color:var(--accent)}
 section[id],aside[id]{scroll-margin-top:118px}section.block{margin:0 0 64px}section.block>p,section.block>ul:not(.cards){max-width:68ch}
-.kick{font:800 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin:0 0 8px}
+.kick{font:700 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin:0 0 8px}
 ul,ol{margin:0 0 14px;padding-left:1.3em}li{margin:.4em 0}ol.num li::marker{font-weight:800;color:var(--accent)}
 ol.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px;max-width:760px}ol.steps li{margin:0;position:relative}
 ol.steps label{display:flex;gap:16px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}ol.steps label:hover{border-color:var(--accent);transform:translateY(-1px)}
@@ -419,45 +474,71 @@ ol.steps .n{flex:none;width:40px;height:40px;border-radius:13px;display:grid;pla
 ol.steps .tx{padding-top:7px}ol.steps input:checked~.n{background:var(--accent);font-size:0}ol.steps input:checked~.n::before{content:"✓";font-size:20px;color:var(--ink)}ol.steps input:checked~.tx{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}ol.steps label:has(input:checked){background:var(--soft)}
 .hint{font-size:13px;color:var(--muted);margin:12px 2px 0}.try{margin-top:20px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;list-style:none;padding:0;margin:18px 0 0}.cards li{margin:0}
-.card{height:100%;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);transition:border-color .15s,transform .15s,box-shadow .15s}.card .ico{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--soft);font-size:21px;line-height:1;margin-bottom:14px}.card b{display:block;font:800 16px/1.3 var(--display);margin-bottom:6px}.card .t{display:block;color:var(--muted);font-size:15px;line-height:1.55}
-a.card{display:block;color:inherit;text-decoration:none}a.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}a.card .go{display:inline-block;margin-top:10px;font:800 13px var(--sans);color:var(--accent)}
-p.links{display:flex;flex-wrap:wrap;gap:10px}
-aside.good{margin:0 0 64px;padding:22px 24px;border-radius:var(--r);background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--accent2);max-width:760px}aside.good h2{font-size:21px;margin:0 0 10px}aside.good ul{margin:0}
-.faq details{border:1px solid var(--line);border-radius:14px;background:var(--raise);margin:0 0 10px;max-width:760px;transition:border-color .15s}.faq details[open]{border-color:var(--accent)}.faq summary{cursor:pointer;padding:16px 50px 16px 18px;font-weight:700;list-style:none;position:relative}.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font:400 24px var(--sans);color:var(--accent)}.faq details[open] summary::after{content:"–"}.faq details p{margin:0;padding:0 18px 18px;color:var(--muted)}
-.end{margin-top:24px;padding:30px;border-radius:24px;background:linear-gradient(135deg,var(--soft),transparent),var(--raise);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.end p{margin:0;font:700 18px var(--display);letter-spacing:-.01em}
+.card{height:100%;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);transition:border-color .15s,transform .15s,box-shadow .15s}.card .ico{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--soft);font-size:21px;line-height:1;margin-bottom:14px}.card b{display:block;font:700 16px/1.35 var(--display);letter-spacing:-.005em;margin-bottom:8px;text-wrap:balance}.card .t{display:block;color:var(--muted);font-size:15px;line-height:1.6;text-wrap:pretty}
+a.card{display:block;color:inherit;text-decoration:none}a.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}a.card .go{display:inline-block;margin-top:12px;font:700 13px var(--sans);color:var(--accent)}
+p.links{display:flex;flex-wrap:wrap;gap:10px;max-width:none}
+aside.good{margin:0 0 64px;padding:22px 24px;border-radius:var(--r);background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--accent2);max-width:760px}aside.good h2{font-size:20px;margin:0 0 10px}aside.good ul{margin:0}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--raise);margin:0 0 10px;max-width:760px;transition:border-color .15s}.faq details[open]{border-color:var(--accent)}.faq summary{cursor:pointer;padding:16px 50px 16px 18px;font-weight:600;list-style:none;position:relative}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font:400 24px var(--sans);color:var(--accent)}.faq details[open] summary::after{content:"–"}.faq details p{margin:0;padding:0 18px 18px;color:var(--muted);line-height:1.65}
+.end{margin-top:24px;padding:30px;border-radius:24px;background:linear-gradient(135deg,var(--soft),transparent),var(--raise);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.end p{margin:0;font:700 18px/1.35 var(--display);letter-spacing:-.005em;text-wrap:balance}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}footer .wrap{padding-top:20px;padding-bottom:34px}footer a{color:var(--muted)}
+.menu nav.pages .grp{display:flex;flex-direction:column;gap:2px}.menu nav.pages .grp p{margin:4px 12px 2px;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.menu nav.pages .top1{grid-column:1/-1;flex-direction:row;gap:4px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:2px}
+h3.grp{font:700 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}h3.grp:first-of-type{margin-top:18px}
+.cards.tiles{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:0}.tiles .card{display:grid;grid-template-columns:44px 1fr;column-gap:14px;row-gap:2px;align-items:center;padding:14px 16px}.tiles .card .ico{grid-row:span 2;margin:0}.tiles .card b{margin:0;align-self:end}.tiles .card .t{font-size:14px;line-height:1.45;align-self:start}
+.faq details ul,.faq details ol{margin:0 18px 18px;padding-left:1.2em;color:var(--muted)}.faq details p+ul{margin-top:-6px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:-12px 0 30px;padding:0}.meta li{margin:0;display:inline-flex;align-items:baseline;gap:9px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--glass);font-size:14.5px;line-height:1.4}.meta b{font:700 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+ol.steps .tx b{display:block;font:700 17px/1.4 var(--sans);letter-spacing:-.005em}ol.steps .tx span{display:block;margin-top:3px;color:var(--muted);font-size:15.5px;line-height:1.55}ol.steps input:checked~.tx b,ol.steps input:checked~.tx span{color:var(--muted)}
+.goals{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.goals li{margin:0}.goals a{position:relative;display:block;height:100%;padding:18px 18px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);color:inherit;text-decoration:none;transition:border-color .15s,transform .15s,box-shadow .15s}.goals a:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.goals .ico{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--soft);font-size:20px;margin-bottom:12px}.goals b{display:block;font:700 16px/1.3 var(--display);margin-bottom:4px}.goals .t{display:block;color:var(--muted);font-size:14.5px;line-height:1.5}.goals .tm{position:absolute;top:16px;right:16px;font:700 11px var(--sans);letter-spacing:.06em;color:var(--muted);padding:4px 9px;border-radius:999px;border:1px solid var(--line)}
+.rail{display:none}.pnav{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card.pn{display:block;text-decoration:none;color:inherit;padding:18px 20px}.card.pn:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}.kick2{display:block;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px}
+@media (min-width:1000px){.layout.rail-on{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:64px;align-items:start}.layout.rail-on nav.jump{display:none}.rail{display:block}.rail .in{position:sticky;top:84px}.rail .kick{margin:0 0 10px}.rail a.r{display:block;padding:7px 14px;margin-left:-1px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none;font:600 14px var(--sans)}.rail a.r:hover{color:var(--text);border-left-color:var(--accent)}
+.rail .tryc{margin-top:26px;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise)}.rail .tryc b{display:block;font:700 15px var(--display);margin-bottom:6px}.rail .tryc span{display:block;color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:14px}.rail .tryc .cta{width:100%;justify-content:center;padding:11px 18px;font-size:14px}}
+@media (max-width:640px){.pnav{grid-template-columns:1fr}.goals{grid-template-columns:1fr 1fr}.goals a{padding:14px}.goals .tm{position:static;display:inline-block;margin-top:8px}.meta li{width:100%}}
 @media (max-width:420px){a.open .lg{display:none}}
-@media (max-width:640px){body{font-size:16px}.menu nav.pages{grid-template-columns:1fr}a.open{padding:9px 14px}.who{gap:14px}.who img{width:84px;height:84px}h1{max-width:none}.cards{grid-template-columns:1fr}.cta,.cta2{width:100%;justify-content:center}nav.jump{top:55px}section.block{margin-bottom:48px}.end{padding:22px}}
+@media (max-width:640px){body{font-size:16px}.menu nav.pages{grid-template-columns:1fr 1fr}.menu nav.pages .top1{flex-wrap:wrap}a.open{padding:9px 14px}.who{gap:14px}.who img{width:84px;height:84px}h1{max-width:none}.cards,.cards.tiles{grid-template-columns:1fr}.cta,.cta2{width:100%;justify-content:center}nav.jump{top:55px}section.block{margin-bottom:48px}.end{padding:22px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}`;
 
-const li = t => `<li>${esc(t)}</li>`;
-const card = (ico, t, d) => `<div class="card"><span class="ico" aria-hidden="true">${esc(ico)}</span><b>${esc(t)}</b><span class="t">${esc(d)}</span></div>`;
+/** visible text: like esc, but the brand name never breaks at its hyphen ("the-" / "daily.studio") */
+const nb = t => esc(t).replace(/the-daily\.studio/g, '<span class="nb">the-daily.studio</span>');
+const li = t => `<li>${nb(t)}</li>`;
+const card = (ico, t, d) => `<div class="card"><span class="ico" aria-hidden="true">${esc(ico)}</span><b>${nb(t)}</b><span class="t">${nb(d)}</span></div>`;
 const firstLine = p => p.blurb || p.description.split('. ')[0].replace(/\.$/, '') + '.';
-const topicCards = (list, pre) => `<ul class="cards">${list.map(p => `<li><a class="card" href="${pre}${p.slug}/"><span class="ico" aria-hidden="true">${esc(p.ico)}</span><b>${esc(p.h1)}</b><span class="t">${esc(firstLine(p))}</span><span class="go">Open →</span></a></li>`).join('')}</ul>`;
+const topicCards = (list, pre, cls = '') => `<ul class="cards ${cls}">${list.map(p => `<li><a class="card" href="${pre}${p.slug}/"><span class="ico" aria-hidden="true">${esc(p.ico)}</span><b>${nb(p.h1)}</b><span class="t">${nb(firstLine(p))}</span>${cls === 'tiles' ? '' : '<span class="go">Open →</span>'}</a></li>`).join('')}</ul>`;
 /** a section that is not the steps */
 function section(s, p) {
   let o = `<section class="block"><h2>${esc(s.h)}</h2>`;
-  if (s.topics) o += topicCards(PAGES.filter(x => x.slug !== 'guide' && !x.unlisted && !x.about), '');
-  if (s.p) o += s.p.map(t => `<p>${esc(t)}</p>`).join('');
+  if (s.topics) o += `<h3 class="grp">Start with a goal</h3><ul class="goals">${GOALS.map(([i, t, d, sl, m]) => `<li><a href="${sl}/"><span class="ico" aria-hidden="true">${i}</span><b>${esc(t)}</b><span class="t">${esc(d)}</span><span class="tm">${esc(m)}</span></a></li>`).join('')}</ul><h3 class="grp">More guides</h3>` + topicCards(FLOW.filter(sl => !GOALS.some(g => g[3] === sl)).map(sl => PAGES.find(x => x.slug === sl)), '', 'tiles');
+  if (s.p) o += s.p.map(t => `<p>${nb(t)}</p>`).join('');
   if (s.ul) o += `<ul>${s.ul.map(li).join('')}</ul>`;
   if (s.ol) o += `<ol class="num">${s.ol.map(li).join('')}</ol>`;
   if (s.links) o += `<p class="links">${s.links.map(([t, h]) => `<a class="cta2" href="${esc(h)}" rel="${/^https?:/.test(h) ? 'me noopener' : ''}">${esc(t)}</a>`).join(' ')}</p>`;
   return o + '</section>';
 }
+/** the sections after the steps, as one tidy list of closed rows: the page reads as steps, tools, limits, questions; the detail is one tap away */
+const more = rest => !rest.length ? '' : `<section class="block faq" id="more"><p class="kick">Detail</p><h2>More about this</h2>${rest.map(x => `<details><summary>${esc(x.h)}</summary>${[].concat(x.p || []).map(t => `<p>${nb(t)}</p>`).join('')}${x.ul ? `<ul>${x.ul.map(li).join('')}</ul>` : ''}${x.ol ? `<ol class="num">${x.ol.map(li).join('')}</ol>` : ''}</details>`).join('')}</section>`;
+/** a step reads as an instruction (bold) and its detail (quiet) */
+const stepText = t => { const m = /^(.{10,}?[.!?])\s+(.+)$/s.exec(t); return m ? `<b>${nb(m[1])}</b><span>${nb(m[2])}</span>` : `<b>${nb(t)}</b>`; };
 /** the steps: a card each, with a box to tick it off as you go (no script: a checkbox) */
 function steps(s, p, depth) {
-  return `<section class="block" id="steps"><p class="kick">Steps</p><h2>${esc(s.h)}</h2><ol class="steps">${s.ol.map((t, i) => `<li><label><input type="checkbox"><span class="n" aria-hidden="true">${i + 1}</span><span class="tx">${esc(t)}</span></label></li>`).join('')}</ol><p class="hint">Tick each step as you go.</p>${p.try ? `<p class="try"><a class="cta" href="${depth}?try=${esc(p.try)}">Try these steps in the studio →</a></p>` : ''}</section>`;
+  return `<section class="block" id="steps"><p class="kick">Steps</p><h2>${esc(s.h)}</h2><ol class="steps">${s.ol.map((t, i) => `<li><label><input type="checkbox"><span class="n" aria-hidden="true">${i + 1}</span><span class="tx">${stepText(t)}</span></label></li>`).join('')}</ol><p class="hint">Tick each step as you go.</p>${p.try ? `<p class="try"><a class="cta" href="${depth}?try=${esc(p.try)}">Try these steps in the studio →</a></p>` : ''}</section>`;
+}
+/** the foot of a guide: where to go next, and back */
+function nextUp(p) {
+  const i = FLOW.indexOf(p.slug); if (i < 0) return '';
+  const prev = i ? byRef(FLOW[i - 1]) : null, next = FLOW[i + 1] ? byRef(FLOW[i + 1]) : null, at = x => (x ? '../' + x.slug + '/' : '../');
+  const one = (k, x, href) => `<a class="card pn" href="${href}"><span class="kick2">${k}</span><b>${nb(x.h1)}</b><span class="t">${nb(firstLine(x))}</span></a>`;
+  return `<section class="block"><div class="pnav">${prev ? one('Before', prev, at(prev)) : '<a class="card pn" href="../"><span class="kick2">Before</span><b>All guides</b><span class="t">Every tool, grouped by what you want to do.</span></a>'}${next ? one('Next up', next, at(next)) : '<a class="card pn" href="../"><span class="kick2">Next up</span><b>All guides</b><span class="t">Pick another goal.</span></a>'}</div></section>`;
 }
 /** one complete static page (no script, its own strict policy) */
 export function renderPage(p, { version, modified }) {
   const url = pageUrl(p), mark = markSvg({ hex: 'currentColor', ink: 'currentColor', bars: false, k: 1.5 }), depth = p.slug === 'guide' ? '../' : '../../';
-  const nav = NAV.map(([h, t]) => `<a href="${depth}${h}"${(h === 'guide/' && p.slug === 'guide') || h.includes('/' + p.slug + '/') ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('');
+  const lnk = (h, t) => `<a href="${depth}${h}"${(h === 'guide/' && p.slug === 'guide') || h.includes('/' + p.slug + '/') ? ' aria-current="page"' : ''}>${esc(t)}</a>`;
+  const nav = `<div class="grp top1">${lnk('guide/', 'All guides')}${lnk('guide/getting-started/', 'Getting started')}${lnk('guide/about/', 'About')}</div>` + GROUPS.slice(1).map(([g, slugs]) => `<div class="grp"><p>${esc(g)}</p>${slugs.map(sl => lnk('guide/' + sl + '/', LABEL[sl])).join('')}</div>`).join('');
   const related = (p.related || []).map(r => byRef(r)).filter(Boolean);
   const imgTag = p.img ? `<figure><div class="frame"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><img src="${depth}guide/img/${esc(p.img.src)}" width="${p.img.w}" height="${p.img.h}" alt="${esc(p.img.alt)}" fetchpriority="high" decoding="async"></div><figcaption>${esc(p.img.alt.split(':')[0])}.</figcaption></figure>` : '';
   const stepIdx = p.sections.findIndex(x => x.ol), stepSec = stepIdx >= 0 ? p.sections[stepIdx] : null, rest = p.sections.filter((x, i) => i !== stepIdx);
-  const glance = p.glance ? `<section class="block" id="highlights"><p class="kick">${p.glanceKick || 'Highlights'}</p><h2>${esc(p.glanceTitle || 'What you can do')}</h2><ul class="cards">${p.glance.map(g => `<li>${card(...g)}</li>`).join('')}</ul></section>` : '';
-  const jump = [stepSec ? ['steps', 'Steps'] : null, p.glance && !p.glanceLast ? ['highlights', p.glanceTitle ? p.glanceTitle : 'Highlights'] : null, p.glance && p.glanceLast ? ['highlights', p.glanceTitle || 'Highlights'] : null, p.limits ? ['good', 'Good to know'] : null, p.faq ? ['questions', 'Questions'] : null].filter(Boolean);
+  const glance = p.glance && !p.glanceOff ? `<section class="block" id="highlights"><p class="kick">${p.glanceKick || 'Highlights'}</p><h2>${esc(p.glanceTitle || 'What you can do')}</h2><ul class="cards">${p.glance.map(g => `<li>${card(...g)}</li>`).join('')}</ul></section>` : '';
+  const jump = [stepSec ? ['steps', 'Steps'] : null, p.glance && !p.glanceOff && !p.glanceLast ? ['highlights', p.glanceTitle ? p.glanceTitle : 'Highlights'] : null, p.glance && !p.glanceOff && p.glanceLast ? ['highlights', p.glanceTitle || 'Highlights'] : null, rest.length && !p.about && p.slug !== 'guide' && !p.unlisted ? ['more', 'More detail'] : null, p.limits ? ['good', 'Good to know'] : null, p.faq ? ['questions', 'Questions'] : null].filter(Boolean);
   const jumpNav = jump.length > 2 ? `<nav class="jump" aria-label="On this page">${jump.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('')}</nav>` : '';
   const second = p.try ? `<a class="cta2" href="${depth}?try=${esc(p.try)}">Try it: a guided session</a>` : (p.slug === 'guide' ? `<a class="cta2" href="getting-started/">New here? Start here</a>` : '');
   return `<!doctype html>
@@ -469,22 +550,26 @@ export function renderPage(p, { version, modified }) {
 <link rel="preload" href="${depth}fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${depth}fonts/montserrat-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">${pageJsonLd(p, modified)}</script>
 <style>${CSS(depth)}</style></head><body>
-<header class="top"><div class="bar"><a class="brand" href="${depth}" aria-label="${SITE.name}: open the studio">${mark}<span>the-daily<span class="tld">.studio</span></span></a><details class="menu"><summary>Topics</summary><nav class="pages" aria-label="Guide topics">${nav}</nav></details><a class="open" href="${depth}">Open<span class="lg">&nbsp;the studio</span></a></div></header>
+<header class="top"><div class="bar"><a class="brand" href="${depth}" aria-label="${SITE.name}: open the studio">${mark}<span>the-daily<span class="tld">.studio</span></span></a><details class="menu"><summary>Guide menu</summary><nav class="pages" aria-label="Guide topics">${nav}</nav></details><a class="open" href="${depth}">Open<span class="lg">&nbsp;the studio</span></a></div></header>
 <main class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${depth}">${SITE.name}</a> › ${p.slug === 'guide' ? 'Guide' : `<a href="${depth}guide/">Guide</a> › ${esc(p.eyebrow || p.h1)}`}</nav>
 ${p.photo ? `<div class="who"><img src="${depth}${PERSON.photo}" width="448" height="448" alt="Tehau, musician, software engineer and independent creator" fetchpriority="high" decoding="async"><div><p class="eyebrow">${esc(p.eyebrow || 'About')}</p><h1>${esc(p.h1)}</h1><p class="sub">${esc(p.subtitle)}</p><p class="tag">${esc(PERSON.slogan)}</p></div></div>` : `<p class="eyebrow">${esc(p.eyebrow || 'Guide')}</p>
-<h1>${esc(p.h1)}</h1>`}
-<p class="lead">${esc(p.lead)}</p>
-<div class="ctas"><a class="cta" href="${depth}">Open the studio, free</a>${second}${p.slug === 'guide' || p.about ? '' : `<a class="cta3" href="${depth}guide/">All topics</a>`}</div>
+<h1>${nb(p.h1)}</h1>`}
+<p class="lead">${nb(p.lead)}</p>
+<div class="ctas"><a class="cta" href="${depth}">Open the studio, free</a>${second}${p.slug === 'guide' || p.about ? '' : `<a class="cta3" href="${depth}guide/">All guides</a>`}</div>
+${META[p.slug] ? `<ul class="meta"><li><b>About</b>${esc(META[p.slug][0])}</li><li><b>You need</b>${esc(META[p.slug][1])}</li><li><b>You end with</b>${esc(META[p.slug][2])}</li></ul>` : ''}
 ${imgTag}
+<div class="layout${jump.length > 2 ? ' rail-on' : ''}"><div class="col">
 ${jumpNav}
 ${stepSec ? steps(stepSec, p, depth) : ''}
 ${p.glance && !p.glanceLast ? glance : ''}
-${rest.map(x => section(x, p)).join('\n')}
+${p.about || p.slug === 'guide' || p.unlisted ? rest.map(x => section(x, p)).join('\n') : more(rest)}
 ${p.glance && p.glanceLast ? glance : ''}
 ${p.limits ? `<aside class="good" id="good" aria-labelledby="good-${p.slug}"><h2 id="good-${p.slug}">Good to know</h2><ul>${p.limits.map(li).join('')}</ul></aside>` : ''}
 ${p.faq ? `<section class="block faq" id="questions"><p class="kick">Questions</p><h2>Quick answers</h2>${p.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>` : ''}
-${related.length ? `<section class="block"><p class="kick">Keep going</p><h2>Keep reading</h2>${topicCards(related, p.slug === 'guide' ? '' : '../')}</section>` : ''}
+${nextUp(p)}
+</div>${jump.length > 2 ? `<aside class="rail" aria-label="On this page"><div class="in"><p class="kick">On this page</p>${jump.map(([id, t]) => `<a class="r" href="#${id}">${esc(t)}</a>`).join('')}${p.try ? `<div class="tryc"><b>Learn it by doing</b><span>A short guided session walks you through it in the studio.</span><a class="cta" href="${depth}?try=${esc(p.try)}">Try it</a></div>` : ''}</div></aside>` : ''}
+</div>
 <div class="end"><p>Free, private, in your browser. Nothing to install.</p><a class="cta" href="${depth}">Open the studio</a></div>
 </main>
 <footer><div class="wrap">${SITE.name} v${esc(version)} · free and open source (MIT) · no account, no tracking, your audio stays on your device unless you send it · <a href="${depth}legal/">Licences, notices and privacy</a> · <a href="${SITE.repo}" rel="noopener noreferrer">Source on GitHub</a> · by <a href="${SITE.authorUrl}" rel="author">${esc(SITE.author)}</a></div></footer>

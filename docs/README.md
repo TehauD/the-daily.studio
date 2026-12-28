@@ -16,6 +16,7 @@
 | [HARDWARE_CHECKLIST.md](HARDWARE_CHECKLIST.md) | release manager, testers | the pass with a real interface, microphone, camera, MIDI keyboard and phone |
 | [SECURITY_MODEL.md](SECURITY_MODEL.md) | reviewers | trust boundaries, permissions, data inventory, controls, residual risk |
 | [LICENSING.md](LICENSING.md) | maintainers, reviewers | the file-by-file licensing and provenance register, methods and patents, open items (checked by `npm run audit`) |
+| [DATA_FORMAT.md](DATA_FORMAT.md) | everyone | what the studio keeps, and the files you can take out: backup zip, `song.md`, `arrangement.json`, WAV, MIDI, sync folder |
 | [GITHUB.md](GITHUB.md) | whoever deploys | setting up Sign in with GitHub and the studio's GitHub sync |
 | [SEARCH_IDENTITY.md](SEARCH_IDENTITY.md) | the site owner | how the site says who made it (Tehau), the Search Console steps after a deploy, and the copy for the GitHub, LinkedIn and Instagram profiles |
 | [GAPS.md](GAPS.md) | maintainers | the gaps register: what the docs, tests and product do not cover yet, and what each release closed |
